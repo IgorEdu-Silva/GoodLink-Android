@@ -1,0 +1,16 @@
+12-16 10:34:53.078  9810  9810 E AndroidRuntime: Process: com.example.goodlink, PID: 9810
+12-16 10:34:53.078  9810  9810 E AndroidRuntime: java.lang.IllegalStateException: Fragment PopUpReport{c8d8d14} (8b5fdc5d-f113-4908-a247-b704e064fa5a) not attached to a context.
+12-16 10:34:53.078  9810  9810 E AndroidRuntime: 	at androidx.fragment.app.Fragment.requireContext(Fragment.java:972)
+12-16 10:34:53.078  9810  9810 E AndroidRuntime: 	at com.example.goodlink.feature.forum.ui.popup.PopUpReport.<init>(PopUpReport.java:36)
+12-16 10:34:53.078  9810  9810 E AndroidRuntime: 	at com.example.goodlink.feature.forum.ui.popup.PopUpReport.newInstance(PopUpReport.java:40)
+12-16 10:34:53.078  9810  9810 E AndroidRuntime: 	at com.example.goodlink.feature.forum.ui.adapter.AdapterRepository.reportRepository(AdapterRepository.java:225)
+12-16 10:34:53.078  9810  9810 E AndroidRuntime: 	at com.example.goodlink.feature.forum.ui.adapter.AdapterRepository.-$$Nest$mreportRepository(AdapterRepository.java:0)
+12-16 10:34:53.078  9810  9810 E AndroidRuntime: 	at com.example.goodlink.feature.forum.ui.adapter.AdapterRepository$6.onMenuItemClick(AdapterRepository.java:214)
+12-16 10:34:53.078  9810  9810 E AndroidRuntime: 	at android.widget.PopupMenu$1.onMenuItemSelected(PopupMenu.java:109)
+12-16 10:34:53.078  9810  9810 E AndroidRuntime: 	at com.android.internal.view.menu.MenuBuilder.dispatchMenuItemSelected(MenuBuilder.java:788)
+12-16 10:34:53.078  9810  9810 E AndroidRuntime: 	at com.android.internal.view.menu.MenuItemImpl.invoke(MenuItemImpl.java:160)
+12-16 10:34:53.078  9810  9810 E AndroidRuntime: 	at com.android.internal.view.menu.MenuBuilder.performItemAction(MenuBuilder.java:935)
+12-16 10:34:53.078  9810  9810 E AndroidRuntime: 	at com.android.internal.view.menu.MenuBuilder.performItemAction(MenuBuilder.java:925)
+12-16 10:34:53.078  9810  9810 E AndroidRuntime: 	at com.android.internal.view.menu.MenuPopup.onItemClick(MenuPopup.java:128)
+12-16 10:34:53.078  9810  9810 E AndroidRuntime: 	at android.widget.AdapterView.performItemClick(AdapterView.java:380)
+12-16 10:34:53.078  9810  9810 E AndroidRuntime: 	at android.widget.AbsListView.performItemClick(AbsListView.java:1375)

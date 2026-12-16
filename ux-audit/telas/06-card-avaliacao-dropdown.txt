@@ -1,0 +1,5 @@
+CheckedTextView id=text1 'Péssimo' [toque] [361,496][708,622]
+CheckedTextView id=text1 'Ruim' [toque] [361,622][708,748]
+CheckedTextView id=text1 'Regular' [toque] [361,748][708,874]
+CheckedTextView id=text1 'Bom' [toque] [361,874][708,1000]
+CheckedTextView id=text1 'Excelente' [toque] [361,1000][708,1126]

@@ -1,0 +1,6 @@
+CheckedTextView id=text1 'Programação' [toque] [52,682][1024,808]
+CheckedTextView id=text1 'Matemática' [toque] [52,808][1024,934]
+CheckedTextView id=text1 'Português' [toque] [52,934][1024,1060]
+CheckedTextView id=text1 'Ciência' [toque] [52,1060][1024,1186]
+CheckedTextView id=text1 'Geografia' [toque] [52,1186][1024,1312]
+CheckedTextView id=text1 'História' [toque] [52,1312][1024,1438]

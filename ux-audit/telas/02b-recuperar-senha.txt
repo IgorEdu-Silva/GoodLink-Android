@@ -1,0 +1,8 @@
+LinearLayout id=action_bar_root   [0,81][1080,2301]
+FrameLayout id=content   [0,81][1080,2301]
+ViewGroup id=forumScreen   [0,81][1080,2301]
+ImageButton id=BackToLogin  [toque] [10,111][102,203]
+EditText id=EmailForReset 'Email' [toque] [107,933][971,1064]
+Button id=ConfirmReset 'CONFIRMAR' [toque] [323,1176][755,1307]
+View id=statusBarBackground   [0,0][1080,81]
+View id=navigationBarBackground   [0,2301][1080,2340]
