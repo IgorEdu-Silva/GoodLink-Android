@@ -14,7 +14,8 @@ public final class ForumAccessPolicy {
     }
 
     public static boolean canAccessTab(int position, AuthState auth) {
-        if (position == 1) return auth == null || !auth.isAnonymous();
+        // O anônimo também abre Configurações (aba 1) para poder usar "Desconectar";
+        // os demais itens ficam desabilitados em FragmentPageUserSettings.
         return true;
     }
 }

@@ -1,6 +1,5 @@
 package com.example.goodlink.feature.forum.ui;
 
-import android.annotation.SuppressLint;
 import android.view.View;
 import android.widget.Toast;
 
@@ -47,7 +46,6 @@ public final class ForumUiBinder {
         fab.setEnabled(ForumAccessPolicy.canUseFab(authState));
         viewPager.setUserInputEnabled(ForumAccessPolicy.canSwipePages(authState));
 
-        disableRestrictedTabIfNeeded(authState);
         attachTabs();
 
         fab.setOnClickListener(v -> actions.openFormDialog());
@@ -58,18 +56,6 @@ public final class ForumUiBinder {
                 handlePageSelected(position, authState);
             }
         });
-    }
-
-    @SuppressLint("ClickableViewAccessibility")
-    private void disableRestrictedTabIfNeeded(AuthState authState) {
-        if (authState == null || !authState.isAnonymous()) return;
-
-        TabLayout.Tab restrictedTab = tabLayout.getTabAt(TAB_SETTINGS);
-        if (restrictedTab != null && restrictedTab.view != null) {
-            restrictedTab.view.setEnabled(false);
-            restrictedTab.view.setAlpha(0.4f);
-            restrictedTab.view.setOnTouchListener((v, event) -> true);
-        }
     }
 
     private void attachTabs() {

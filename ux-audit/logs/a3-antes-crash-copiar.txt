@@ -1,0 +1,7 @@
+12-16 13:53:23.632 16627 16627 E AndroidRuntime: FATAL EXCEPTION: main
+12-16 13:53:23.632 16627 16627 E AndroidRuntime: Process: com.example.goodlink, PID: 16627
+12-16 13:53:23.632 16627 16627 E AndroidRuntime: java.lang.RuntimeException: No properties to serialize found on class com.example.goodlink.core.domain.model.forum.RepositoryItem
+12-16 13:53:23.632 16627 16627 E AndroidRuntime: 	at com.google.firebase.firestore.util.CustomClassMapper$BeanMapper.<init>(CustomClassMapper.java:738)
+12-16 13:53:23.632 16627 16627 E AndroidRuntime: 	at com.google.firebase.firestore.util.CustomClassMapper.loadOrCreateBeanMapperForClass(CustomClassMapper.java:383)
+12-16 13:53:23.632 16627 16627 E AndroidRuntime: 	at com.google.firebase.firestore.util.CustomClassMapper.convertBean(CustomClassMapper.java:556)
+12-16 13:53:23.632 16627 16627 E AndroidRuntime: 	at com.google.firebase.firestore.util.CustomClassMapper.deserializeToClass(CustomClassMapper.java:259)

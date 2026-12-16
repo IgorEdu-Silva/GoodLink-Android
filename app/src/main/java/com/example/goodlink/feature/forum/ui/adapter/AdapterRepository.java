@@ -132,9 +132,12 @@ public class AdapterRepository extends RecyclerView.Adapter<AdapterRepository.Re
                 ArrayAdapter<String> ratingAdapter = getStringArrayAdapter();
                 holder.avaliacaoRepository.setAdapter(ratingAdapter);
 
+                // O Spinner dispara a posição 0 sozinho ao montar o card; só grava depois de um toque do usuário.
+                final boolean[] userTouchedRating = {false};
                 holder.avaliacaoRepository.setOnTouchListener(new View.OnTouchListener() {
                     @Override
                     public boolean onTouch(View v, MotionEvent event) {
+                        userTouchedRating[0] = true;
                         return false;
                     }
                 });
@@ -142,7 +145,7 @@ public class AdapterRepository extends RecyclerView.Adapter<AdapterRepository.Re
                 holder.avaliacaoRepository.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
                     @Override
                     public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                        if (position > 0) {
+                        if (userTouchedRating[0] && position >= 0) {
                             String rating = PortugueseResources.get(context).getString(RATING_OPTIONS[position]);
                             if (rating != null && !rating.isEmpty()) {
                                 String userId = fireStoreDataManager.getCurrentUserId();

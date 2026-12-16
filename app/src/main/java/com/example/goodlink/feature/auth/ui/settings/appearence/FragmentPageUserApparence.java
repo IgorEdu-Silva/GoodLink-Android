@@ -22,6 +22,7 @@ import android.widget.TextView;
 
 import com.example.goodlink.feature.auth.ui.settings.FragmentPageUserSettings;
 import com.example.goodlink.R;
+import com.example.goodlink.infrastructure.session.FontSettingsRepositoryImplementation;
 
 public class FragmentPageUserApparence extends Fragment {
     private ImageButton btnBackApparence, chanceFontSizeLess, chanceFontSizeMore;
@@ -40,6 +41,7 @@ public class FragmentPageUserApparence extends Fragment {
         initUi(view);
         setupListener(view);
         syncTheme();
+        chanceFontSize.setProgress((int) ((loadFontSize() - 10f) * 5));
 
         return view;
     }
@@ -150,14 +152,15 @@ public class FragmentPageUserApparence extends Fragment {
         Runtime.getRuntime().exit(0);
     }
 
+    // Mesmo arquivo e chave que o app lê ao abrir (FontSettingsRepositoryImplementation).
+    // commit() grava na hora, antes do restartApp() encerrar o processo.
     private void saveFontSize(float sizeSp) {
-        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(getContext());
-        prefs.edit().putFloat("font_size", sizeSp).apply();
+        SharedPreferences prefs = requireContext().getSharedPreferences("font_prefs", Context.MODE_PRIVATE);
+        prefs.edit().putFloat("font_size", sizeSp).commit();
     }
 
     private float loadFontSize() {
-        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(getContext());
-        return prefs.getFloat("font_size", 14f);
+        return new FontSettingsRepositoryImplementation(requireContext()).getFontSize();
     }
 
     private void updateFontSize(View view, float fontSizeSp) {
@@ -179,7 +182,10 @@ public class FragmentPageUserApparence extends Fragment {
         super.onDestroyView();
         View container = requireActivity().findViewById(R.id.containerAccount);
         Fragment current = getParentFragmentManager().findFragmentById(R.id.containerAccount);
-        if (container != null && current != null && current != this) {
+        // A lista de Configurações (tag "UserSettings") fica por baixo do container;
+        // mostrar o container com ela dentro cobre a tela e bloqueia os toques.
+        if (container != null && current != null && current != this
+                && !"UserSettings".equals(current.getTag())) {
             container.setVisibility(View.VISIBLE);
         }
     }

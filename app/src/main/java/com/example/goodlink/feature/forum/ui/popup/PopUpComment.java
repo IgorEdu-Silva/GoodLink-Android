@@ -21,6 +21,7 @@ import com.example.goodlink.R;
 import com.example.goodlink.core.domain.model.forum.Comment;
 import com.example.goodlink.core.domain.repository.CommentRepository;
 import com.example.goodlink.feature.forum.presentation.CommentPresenter;
+import com.example.goodlink.feature.forum.presentation.CommentActionHandler;
 import com.example.goodlink.feature.forum.presentation.mapper.CommentUiMapper;
 import com.example.goodlink.feature.forum.ui.adapter.AdapterComment;
 import com.example.goodlink.feature.forum.ui.model.CommentItemUi;
@@ -96,10 +97,11 @@ public class PopUpComment extends AppCompatActivity {
                 }
         );
 
+        CommentActionHandler reportHandler = new CommentActionHandler(getSupportFragmentManager());
         adapterComment = new AdapterComment(new AdapterComment.CommentActionListener() {
             @Override public void onLike(@NonNull String commentId) { presenter.toggleLike(commentId); }
             @Override public void onDislike(@NonNull String commentId) { presenter.toggleDislike(commentId); }
-            @Override public void onReport(@NonNull String repositoryId) { /* TODO */ }
+            @Override public void onReport(@NonNull String repositoryId) { reportHandler.onReport(repositoryId); }
         });
         commentsShow.setAdapter(adapterComment);
 

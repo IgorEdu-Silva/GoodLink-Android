@@ -434,7 +434,8 @@
             repositoryCollection.document(repositoryId).get()
                     .addOnSuccessListener(documentSnapshot -> {
                         if (documentSnapshot.exists()) {
-                            RepositoryItem repositoryItem = documentSnapshot.toObject(RepositoryItem.class);
+                            RepositoryDocument document = documentSnapshot.toObject(RepositoryDocument.class);
+                            RepositoryItem repositoryItem = RepositoryMapper.toDomain(documentSnapshot.getId(), document, false);
                             listener.onSuccess(repositoryItem);
                         } else {
                             listener.onFailure("Repository not found");

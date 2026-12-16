@@ -46,11 +46,6 @@ public class FragmentPageUserSettings extends Fragment {
     }
 
     private void initUI(View view) {
-        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
-        List<View> viewList = Arrays.asList(ico_config_account, ico_config_security, ico_config_apparence, ico_config_accessibility, ico_config_language, ico_config_notifications, ico_config_support, ico_config_news,
-                text_config_account, text_config_security, text_config_apparence, text_config_accessibility, text_config_language, text_config_notifications, text_config_support, text_config_news);
-        setViews(viewList, user != null && !user.isAnonymous());
-
         btnLogoutConfig = view.findViewById(R.id.btnLogoutConfig);
         ico_config_account = view.findViewById(R.id.ico_config_account);
         text_config_account = view.findViewById(R.id.text_config_account);
@@ -68,6 +63,12 @@ public class FragmentPageUserSettings extends Fragment {
         text_config_support = view.findViewById(R.id.text_config_support);
         ico_config_news = view.findViewById(R.id.ico_config_news);
         text_config_news = view.findViewById(R.id.text_config_news);
+
+        // Precisa vir depois dos findViewById: antes disso a lista só tinha nulos e nada era desabilitado.
+        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        List<View> viewList = Arrays.asList(ico_config_account, ico_config_security, ico_config_apparence, ico_config_accessibility, ico_config_language, ico_config_notifications, ico_config_support, ico_config_news,
+                text_config_account, text_config_security, text_config_apparence, text_config_accessibility, text_config_language, text_config_notifications, text_config_support, text_config_news);
+        setViews(viewList, user != null && !user.isAnonymous());
     }
 
     private void setupListener() {
