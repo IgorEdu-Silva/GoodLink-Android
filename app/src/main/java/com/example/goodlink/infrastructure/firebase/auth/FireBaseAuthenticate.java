@@ -35,6 +35,7 @@ public class FireBaseAuthenticate {
     private final FireBaseDataBase mDatabase;
     private LoginStateStorage loginStateStorage;
     private GoogleSignInClient mGoogleSignInClient;
+    private Context uiContext;
 
     public interface AuthenticationListener {
         void onLoginSuccess(FirebaseUser user);
@@ -50,6 +51,8 @@ public class FireBaseAuthenticate {
     public FireBaseAuthenticate(FireBaseDataBase database, Context context) {
         mAuth = FirebaseAuth.getInstance();
         mDatabase = database;
+        uiContext = context;
+        loginStateStorage = new LoginStateStorage(context);
 
         GoogleSignInOptions gso = new GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
                 .requestIdToken(context.getString(R.string.default_web_client_id))
@@ -67,12 +70,12 @@ public class FireBaseAuthenticate {
                             if (user.isEmailVerified()) {
                                 listener.onLoginSuccess(user);
                             } else {
-                                listener.onLoginFailure("Por favor, verifique seu email para fazer login.");
+                                listener.onLoginFailure(uiContext.getString(R.string.verifique_seu_email_para_login));
                                 mAuth.signOut();
                             }
                         }
                     } else {
-                        listener.onLoginFailure("Usuário não cadastrado");
+                        listener.onLoginFailure(uiContext.getString(R.string.email_ou_senha_incorretos));
                     }
                 });
     }
@@ -81,7 +84,7 @@ public class FireBaseAuthenticate {
 
     public void registerUser(String nome, String email, String password, final Context context, final RegistrationCallback callback) {
         if (TextUtils.isEmpty(email) || TextUtils.isEmpty(password)) {
-            Toast.makeText(context, "Registre-se para poder entrar.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(context, R.string.registre_se_para_entrar, Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -107,35 +110,35 @@ public class FireBaseAuthenticate {
                                                 @Override
                                                 public void onComplete(@NonNull Task<Void> task) {
                                                     if (task.isSuccessful()) {
-                                                        Toast.makeText(context, "E-mail de verificação enviado.", Toast.LENGTH_SHORT).show();
+                                                        Toast.makeText(context, R.string.email_de_verificacao_enviado, Toast.LENGTH_SHORT).show();
 
                                                         if (callback != null) {
                                                             callback.onRegistrationSuccess();
                                                         }
                                                     } else {
-                                                        Toast.makeText(context, "Falha ao enviar e-mail de verificação.", Toast.LENGTH_SHORT).show();
+                                                        Toast.makeText(context, R.string.falha_ao_enviar_email_de_verificacao, Toast.LENGTH_SHORT).show();
 
                                                         if (callback != null) {
-                                                            callback.onRegistrationFailure("Falha ao enviar e-mail de verificação.");
+                                                            callback.onRegistrationFailure(context.getString(R.string.falha_ao_enviar_email_de_verificacao));
                                                         }
                                                     }
                                                 }
                                             });
                                         } else {
-                                            Toast.makeText(context, "Falha ao atualizar o nome de usuário.", Toast.LENGTH_SHORT).show();
+                                            Toast.makeText(context, R.string.falha_ao_atualizar_nome, Toast.LENGTH_SHORT).show();
 
                                             if (callback != null) {
-                                                callback.onRegistrationFailure("Falha ao atualizar o nome de usuário.");
+                                                callback.onRegistrationFailure(context.getString(R.string.falha_ao_atualizar_nome));
                                             }
                                         }
                                     }
                                 });
                             }
                         } else {
-                            Toast.makeText(context, "Registro falhou.", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(context, R.string.registro_falhou, Toast.LENGTH_SHORT).show();
 
                             if (callback != null) {
-                                callback.onRegistrationFailure("Registro falhou.");
+                                callback.onRegistrationFailure(context.getString(R.string.registro_falhou));
                             }
                         }
                     }
@@ -161,7 +164,7 @@ public class FireBaseAuthenticate {
                                 }
                             });
                 } else {
-                    String errorMessage = "O email não está cadastrado.";
+                    String errorMessage = uiContext.getString(R.string.email_nao_cadastrado);
                     context.onResetFailure(errorMessage);
                 }
             }
@@ -185,7 +188,7 @@ public class FireBaseAuthenticate {
                             callback.onSuccess(user);
                         }
                     } else {
-                        callback.onFailure("Autenticação com Google falhou.");
+                        callback.onFailure(uiContext.getString(R.string.autenticacao_com_google_falhou));
                     }
                 });
     }
@@ -210,10 +213,11 @@ public class FireBaseAuthenticate {
                     if (task.isSuccessful()) {
                         FirebaseUser user = mAuth.getCurrentUser();
                         if (user != null){
+                            loginStateStorage.setLogin(true);
                             goToActivity(context, ForumActivity.class);
                         }
                     } else {
-                        Toast.makeText(context, "Falha ao ser conectar anonimamente.", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(context, R.string.falha_ao_conectar_anonimamente, Toast.LENGTH_SHORT).show();
                     }
                 });
     }

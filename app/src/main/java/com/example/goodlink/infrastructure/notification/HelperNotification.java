@@ -1,5 +1,6 @@
 package com.example.goodlink.infrastructure.notification;
 
+import com.example.goodlink.R;
 import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.NotificationChannel;
@@ -29,7 +30,7 @@ public class HelperNotification {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             if (ContextCompat.checkSelfPermission(activity, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
                 if (ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.POST_NOTIFICATIONS)) {
-                    Toast.makeText(activity, "Que peninha :(", Toast.LENGTH_LONG).show();
+                    Toast.makeText(activity, R.string.que_peninha, Toast.LENGTH_LONG).show();
                 } else {
                     ActivityCompat.requestPermissions(activity, new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQUEST_NOTIFICATION_PERMISSION);
                 }
@@ -104,7 +105,7 @@ public class HelperNotification {
                 savePermissionGranted(context, true);
             } else {
                 savePermissionGranted(context, false);
-                Toast.makeText(context, "Que peninha :(", Toast.LENGTH_LONG).show();
+                Toast.makeText(context, R.string.que_peninha, Toast.LENGTH_LONG).show();
             }
         }
     }

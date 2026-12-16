@@ -42,7 +42,7 @@
             android:layout_weight="0"
             android:paddingStart="10dp"
             android:gravity="start|center"
-            android:text="Configurações da conta"
+            android:text="@string/configuracoes_da_conta"
             android:textSize="14sp"
             tools:ignore="HardcodedText,RtlSymmetry,TextSizeCheck" />
 
@@ -69,7 +69,7 @@
                 android:layout_height="match_parent"
                 android:gravity="center|start"
                 android:paddingStart="10dp"
-                android:text="Conta"
+                android:text="@string/conta"
                 android:textSize="20sp"
                 tools:ignore="HardcodedText,RtlSymmetry" />
 
@@ -104,7 +104,7 @@
                 android:layout_height="match_parent"
                 android:gravity="center|start"
                 android:paddingStart="10dp"
-                android:text="Privacidade"
+                android:text="@string/privacidade"
                 android:textSize="20sp"
                 tools:ignore="HardcodedText,RtlSymmetry" />
         </LinearLayout>
@@ -121,7 +121,7 @@
             android:layout_weight="0"
             android:paddingStart="10dp"
             android:gravity="start|center"
-            android:text="Configurações do aplicativo"
+            android:text="@string/configuracoes_do_aplicativo"
             android:textSize="14sp"
             tools:ignore="HardcodedText,RtlSymmetry,TextSizeCheck" />
 
@@ -150,7 +150,7 @@
                 android:gravity="center|start"
                 android:importantForAccessibility="no"
                 android:paddingStart="10dp"
-                android:text="Aparência"
+                android:text="@string/apar_ncia"
                 android:textSize="20sp"
                 tools:ignore="HardcodedText,RtlSymmetry" />
         </LinearLayout>
@@ -185,7 +185,7 @@
                 android:layout_weight="1"
                 android:gravity="center|start"
                 android:paddingStart="10dp"
-                android:text="Acessibilidade"
+                android:text="@string/acessibilidade"
                 android:textSize="20sp"
                 tools:ignore="HardcodedText,RtlSymmetry" />
         </LinearLayout>
@@ -215,7 +215,7 @@
                 android:layout_weight="1"
                 android:gravity="center|start"
                 android:paddingStart="10dp"
-                android:text="Linguagem"
+                android:text="@string/linguagem"
                 android:textSize="20sp"
                 tools:ignore="HardcodedText,RtlSymmetry" />
         </LinearLayout>
@@ -249,7 +249,7 @@
                 android:layout_weight="1"
                 android:gravity="center|start"
                 android:paddingStart="10dp"
-                android:text="Notificações"
+                android:text="@string/notifica_es"
                 android:textSize="20sp"
                 tools:ignore="HardcodedText,RtlSymmetry" />
         </LinearLayout>
@@ -266,7 +266,7 @@
             android:layout_weight="0"
             android:paddingStart="10dp"
             android:gravity="start|center"
-            android:text="Suporte"
+            android:text="@string/suporte"
             android:textSize="14sp"
             tools:ignore="HardcodedText,RtlSymmetry,TextSizeCheck" />
 
@@ -294,7 +294,7 @@
                 android:layout_weight="1"
                 android:gravity="center|start"
                 android:paddingStart="10dp"
-                android:text="Suporte"
+                android:text="@string/suporte"
                 android:textSize="20sp"
                 tools:ignore="HardcodedText,RtlSymmetry" />
         </LinearLayout>
@@ -339,7 +339,7 @@
                 android:layout_weight="1"
                 android:gravity="center|start"
                 android:paddingStart="10dp"
-                android:text="Novidades"
+                android:text="@string/novidades"
                 android:textSize="20sp"
                 tools:ignore="HardcodedText,RtlSymmetry" />
         </LinearLayout>

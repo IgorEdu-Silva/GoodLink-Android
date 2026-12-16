@@ -4,7 +4,6 @@ import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.content.res.Configuration;
 import android.os.Bundle;
 
 import androidx.appcompat.app.AppCompatDelegate;
@@ -73,7 +72,6 @@ public class FragmentPageUserApparence extends Fragment {
         syncThemeToggle.setOnCheckedChangeListener((buttonView, isChecked) -> {
             saveThemeSyncPreference(isChecked);
             applyTheme(isChecked);
-            restartApp();
         });
 
         chanceFontSize.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
@@ -124,7 +122,6 @@ public class FragmentPageUserApparence extends Fragment {
         syncThemeToggle.setOnCheckedChangeListener((buttonView, isChecked) -> {
             saveThemeSyncPreference(isChecked);
             applyTheme(isChecked);
-            restartApp();
         });
 
         applyTheme(isSyncEnabled);
@@ -137,11 +134,7 @@ public class FragmentPageUserApparence extends Fragment {
 
     private void applyTheme(boolean isChecked) {
         AppCompatDelegate.setDefaultNightMode(
-                isChecked ?
-                        ((getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES ?
-                                AppCompatDelegate.MODE_NIGHT_YES :
-                                AppCompatDelegate.MODE_NIGHT_NO)
-                        : AppCompatDelegate.MODE_NIGHT_NO);
+                isChecked ? AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM : AppCompatDelegate.MODE_NIGHT_NO);
     }
 
     private void restartApp() {
@@ -185,7 +178,8 @@ public class FragmentPageUserApparence extends Fragment {
     public void onDestroyView() {
         super.onDestroyView();
         View container = requireActivity().findViewById(R.id.containerAccount);
-        if (container != null) {
+        Fragment current = getParentFragmentManager().findFragmentById(R.id.containerAccount);
+        if (container != null && current != null && current != this) {
             container.setVisibility(View.VISIBLE);
         }
     }

@@ -26,11 +26,13 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.goodlink.feature.user.ui.dialog.FragmentDialogForm;
 import com.example.goodlink.core.domain.model.forum.RepositoryItem;
 import com.example.goodlink.infrastructure.firebase.database.FireBaseDataBase;
 import com.example.goodlink.infrastructure.firebase.firestore.FireStoreDataManager;
 import com.example.goodlink.feature.forum.presentation.FilterViewModel;
 import com.example.goodlink.R;
+import com.example.goodlink.infrastructure.locale.PortugueseResources;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.database.DatabaseReference;
@@ -101,7 +103,7 @@ public class FragmentPageRepository extends Fragment {
                     Repository.addAll(repositories);
                     adapter.notifyDataSetChanged();
                     repositoryFull = new ArrayList<>(Repository);
-                    Toast.makeText(getContext(), "Repositórios carregados com sucesso", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(getContext(), R.string.repositorios_carregados, Toast.LENGTH_SHORT).show();
                 } else {
                     firestoreDataManager.getUserIdToNameMap(new FireStoreDataManager.OnUserIdToNameMapListener() {
 
@@ -109,6 +111,7 @@ public class FragmentPageRepository extends Fragment {
                         public void onUserIdToNameMapLoaded(Map<String, String> map) {
 
                             userIdToNameMap = map;
+                            setupRecyclerView();
 
                             firestoreDataManager.getRepositoryFromFirestore(new FireStoreDataManager.OnRepositoryLoadedListener() {
 
@@ -145,6 +148,10 @@ public class FragmentPageRepository extends Fragment {
         });
 
         filterViewModel = new ViewModelProvider(requireActivity()).get(FilterViewModel.class);
+
+        requireActivity().getSupportFragmentManager().setFragmentResultListener(
+                FragmentDialogForm.RESULT_REPOSITORY_CREATED, getViewLifecycleOwner(),
+                (requestKey, result) -> reloadRepositories());
 
         searchView.setFocusable(true);
         searchView.setFocusableInTouchMode(true);
@@ -228,8 +235,8 @@ public class FragmentPageRepository extends Fragment {
 
     private void showSortMenu(View view) {
         PopupMenu popupMenu = new PopupMenu(requireContext(), view);
-        popupMenu.getMenu().add(Menu.NONE, 0, Menu.NONE, "Ordenar por Ordem Alfabética");
-        popupMenu.getMenu().add(Menu.NONE, 1, Menu.NONE, "Ordenar por Data");
+        popupMenu.getMenu().add(Menu.NONE, 0, Menu.NONE, R.string.ordenar_por_ordem_alfab_tica);
+        popupMenu.getMenu().add(Menu.NONE, 1, Menu.NONE, R.string.ordenar_por_data);
 
         popupMenu.setOnMenuItemClickListener(item -> {
             int itemId = item.getItemId();
@@ -280,15 +287,22 @@ public class FragmentPageRepository extends Fragment {
         PopupMenu popupMenu = new PopupMenu(requireContext(), anchorView);
         Menu menu = popupMenu.getMenu();
 
+        // As categorias ficam gravadas em português; o menu mostra o nome no idioma do app
+        // e filtra pelo valor gravado.
         List<String> categories = getCategoryList();
-        for (String category : categories) {
-            menu.add(category);
+        List<String> storedValues = java.util.Arrays.asList(
+                PortugueseResources.get(requireContext()).getStringArray(R.array.categories));
+        String[] displayNames = getResources().getStringArray(R.array.categories);
+        for (int i = 0; i < categories.size(); i++) {
+            String category = categories.get(i);
+            int index = storedValues.indexOf(category);
+            menu.add(Menu.NONE, i, Menu.NONE, index >= 0 ? displayNames[index] : category);
         }
 
         popupMenu.setOnMenuItemClickListener(new PopupMenu.OnMenuItemClickListener() {
             @Override
             public boolean onMenuItemClick(MenuItem item) {
-                String category = item.getTitle().toString();
+                String category = categories.get(item.getItemId());
                 filterRepositoriesByCategory(category);
                 return true;
             }
@@ -306,13 +320,13 @@ public class FragmentPageRepository extends Fragment {
                 Repository.clear();
                 Repository.addAll(repositories);
                 adapter.notifyDataSetChanged();
-                Toast.makeText(getContext(), "Repositórios recarregadas com sucesso", Toast.LENGTH_SHORT).show();
+                Toast.makeText(getContext(), R.string.repositorios_recarregados, Toast.LENGTH_SHORT).show();
             }
 
             @Override
             public void onRepositoriesLoadFailed(String errorMessage) {
                 Log.e("FragmentPageRepository", "Erro ao carregar repositórios do Firestore: " + errorMessage);
-                Toast.makeText(getContext(), "Erro ao recarregar repositórios", Toast.LENGTH_SHORT).show();
+                Toast.makeText(getContext(), R.string.erro_ao_recarregar_repositorios, Toast.LENGTH_SHORT).show();
             }
         });
     }

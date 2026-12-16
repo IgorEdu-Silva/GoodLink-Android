@@ -2,6 +2,9 @@ package com.example.goodlink.app;
 
 import android.app.Application;
 import android.content.Context;
+import android.preference.PreferenceManager;
+
+import androidx.appcompat.app.AppCompatDelegate;
 
 import com.example.goodlink.core.domain.settings.FontSettingsGateway;
 import com.example.goodlink.core.domain.usecase.GetFontSizeUseCase;
@@ -15,6 +18,9 @@ public class ApplicationClass extends Application {
     public void onCreate() {
         super.onCreate();
         FirebaseInitializer.init(this);
+        boolean syncTheme = PreferenceManager.getDefaultSharedPreferences(this).getBoolean("sync_theme", true);
+        AppCompatDelegate.setDefaultNightMode(
+                syncTheme ? AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM : AppCompatDelegate.MODE_NIGHT_NO);
 
     }
 

@@ -38,6 +38,7 @@ import com.example.goodlink.feature.forum.ui.popup.PopUpComment;
 import com.example.goodlink.feature.forum.ui.popup.PopUpDescription;
 import com.example.goodlink.feature.forum.ui.popup.PopUpReport;
 import com.example.goodlink.R;
+import com.example.goodlink.infrastructure.locale.PortugueseResources;
 import com.google.firebase.database.DatabaseReference;
 
 import java.util.ArrayList;
@@ -142,7 +143,7 @@ public class AdapterRepository extends RecyclerView.Adapter<AdapterRepository.Re
                     @Override
                     public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
                         if (position > 0) {
-                            String rating = parent.getItemAtPosition(position).toString();
+                            String rating = PortugueseResources.get(context).getString(RATING_OPTIONS[position]);
                             if (rating != null && !rating.isEmpty()) {
                                 String userId = fireStoreDataManager.getCurrentUserId();
                                 String repositoryId = repository.id();
@@ -171,6 +172,13 @@ public class AdapterRepository extends RecyclerView.Adapter<AdapterRepository.Re
 
                     @Override
                     public void onNothingSelected(AdapterView<?> parent) {}
+                });
+
+                holder.comentariosRepositories.setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        showPopUpCommentActivity(repository.id());
+                    }
                 });
 
                 holder.menuIcon.setOnClickListener(new View.OnClickListener() {
@@ -230,7 +238,7 @@ public class AdapterRepository extends RecyclerView.Adapter<AdapterRepository.Re
         ClipboardManager clipboard = (ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
         ClipData clip = ClipData.newPlainText(label, text);
         clipboard.setPrimaryClip(clip);
-        Toast.makeText(context, label + " copiado para a área de transferência.", Toast.LENGTH_SHORT).show();
+        Toast.makeText(context, context.getString(R.string.copiado_para_area_de_transferencia, label), Toast.LENGTH_SHORT).show();
     }
 
     private void copyLinkBoth(String repositoryId) {
@@ -240,8 +248,8 @@ public class AdapterRepository extends RecyclerView.Adapter<AdapterRepository.Re
             public void onSuccess(RepositoryItem repositoryItem) {
                 String linkCanal = repositoryItem.channelUrl();
                 String linkRepository = repositoryItem.embedUrl();
-                String textToCopy = "Link do criador: " + linkCanal + "\nLink do repositório: " + linkRepository;
-                copyTextToClipboard("Ambos os links", textToCopy);
+                String textToCopy = context.getString(R.string.links_criador_e_repositorio, linkCanal, linkRepository);
+                copyTextToClipboard(context.getString(R.string.ambos_os_links), textToCopy);
             }
 
             @Override
@@ -257,7 +265,7 @@ public class AdapterRepository extends RecyclerView.Adapter<AdapterRepository.Re
             @Override
             public void onSuccess(RepositoryItem managerRepository) {
                 String linkRepository = managerRepository.embedUrl();
-                copyTextToClipboard("Link do repositório", linkRepository);
+                copyTextToClipboard(context.getString(R.string.link_do_repositorio), linkRepository);
             }
 
             @Override
@@ -273,7 +281,7 @@ public class AdapterRepository extends RecyclerView.Adapter<AdapterRepository.Re
             @Override
             public void onSuccess(RepositoryItem managerRepository) {
                 String linkCanal = managerRepository.channelUrl();
-                copyTextToClipboard("Link do canal", linkCanal);
+                copyTextToClipboard(context.getString(R.string.link_do_canal), linkCanal);
             }
 
             @Override
@@ -322,15 +330,17 @@ public class AdapterRepository extends RecyclerView.Adapter<AdapterRepository.Re
         }
     }
 
+    private static final int[] RATING_OPTIONS = {
+            R.string.p_ssimo, R.string.ruim, R.string.regular, R.string.bom, R.string.excelente
+    };
+
     @NonNull
     private ArrayAdapter<String> getStringArrayAdapter() {
         List<String> ratingOptions = new ArrayList<>();
 
-        ratingOptions.add("Péssimo");
-        ratingOptions.add("Ruim");
-        ratingOptions.add("Regular");
-        ratingOptions.add("Bom");
-        ratingOptions.add("Excelente");
+        for (int option : RATING_OPTIONS) {
+            ratingOptions.add(context.getString(option));
+        }
 
         ArrayAdapter<String> ratingAdapter = new ArrayAdapter<>(context, android.R.layout.simple_spinner_item, ratingOptions);
         ratingAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
@@ -339,7 +349,7 @@ public class AdapterRepository extends RecyclerView.Adapter<AdapterRepository.Re
 
     @NonNull
     private SpannableString getSpannableString(String descricao) {
-        String descricaoResumida = descricao.substring(0, 40) + "... Ver mais";
+        String descricaoResumida = descricao.substring(0, 40) + context.getString(R.string.ver_mais_sufixo);
         SpannableString spannableString = new SpannableString(descricaoResumida);
         ClickableSpan clickableSpan = new ClickableSpan() {
             @Override
@@ -391,7 +401,7 @@ public class AdapterRepository extends RecyclerView.Adapter<AdapterRepository.Re
         private final TextView nomeUsuarioTextView;
         private final TextView dataPubTextView;
         private final Spinner avaliacaoRepository;
-//        private final TextView comentariosRepositories;
+        private final TextView comentariosRepositories;
         private final ImageView menuIcon;
 
 
@@ -403,7 +413,7 @@ public class AdapterRepository extends RecyclerView.Adapter<AdapterRepository.Re
             nomeUsuarioTextView = itemView.findViewById(R.id.nomeUsuario_Repository);
             dataPubTextView = itemView.findViewById(R.id.dataPub_Repository);
             avaliacaoRepository = itemView.findViewById(R.id.ratingBar);
-//            comentariosRepositories = itemView.findViewById(R.id.commentsRepositories);
+            comentariosRepositories = itemView.findViewById(R.id.commentsRepositories);
             menuIcon = itemView.findViewById(R.id.menuOptionsRepository);
 
         }

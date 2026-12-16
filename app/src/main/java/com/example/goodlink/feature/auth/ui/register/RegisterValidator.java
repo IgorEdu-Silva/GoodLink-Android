@@ -1,17 +1,21 @@
 package com.example.goodlink.feature.auth.ui.register;
 
+import androidx.annotation.StringRes;
+
+import com.example.goodlink.R;
+
 public final class RegisterValidator {
     private RegisterValidator() {}
 
     public static ValidationResult validate(String nome, String email, String senha, boolean aceitouTermos) {
         if (isBlank(nome) || isBlank(email) || isBlank(senha)) {
-            return ValidationResult.error("Por favor, preencha todos os campos");
+            return ValidationResult.error(R.string.preencha_todos_os_campos);
         }
         if (senha.length() < 12) {
-            return ValidationResult.error("A senha deve ter no mínimo 12 caracteres");
+            return ValidationResult.error(R.string.senha_minimo_12_caracteres);
         }
         if (!aceitouTermos) {
-            return ValidationResult.error("Por favor, aceite os termos e condições");
+            return ValidationResult.error(R.string.aceite_os_termos);
         }
         return ValidationResult.ok();
     }
@@ -22,14 +26,14 @@ public final class RegisterValidator {
 
     public static final class ValidationResult {
         public final boolean ok;
-        public final String message;
+        @StringRes public final int message;
 
-        private ValidationResult(boolean ok, String message) {
+        private ValidationResult(boolean ok, @StringRes int message) {
             this.ok = ok;
             this.message = message;
         }
 
-        public static ValidationResult ok() { return new ValidationResult(true, null); }
-        public static ValidationResult error(String msg) { return new ValidationResult(false, msg); }
+        public static ValidationResult ok() { return new ValidationResult(true, 0); }
+        public static ValidationResult error(@StringRes int msg) { return new ValidationResult(false, msg); }
     }
 }

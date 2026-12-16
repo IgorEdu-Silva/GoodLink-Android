@@ -1,0 +1,8 @@
+LinearLayout   [toque] [565,186][1080,312]
+LinearLayout id=content   [565,186][1080,312]
+TextView id=title 'Sort'  [607,223][954,275]
+ImageView id=submenuarrow   [975,217][1038,280]
+LinearLayout   [toque] [565,312][1080,438]
+LinearLayout id=content   [565,312][1080,438]
+TextView id=title 'Filter'  [607,349][954,401]
+ImageView id=submenuarrow   [975,343][1038,406]

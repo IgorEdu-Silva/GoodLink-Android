@@ -24,6 +24,7 @@ import com.example.goodlink.infrastructure.firebase.firestore.FireStoreDataManag
 import com.example.goodlink.R;
 import com.example.goodlink.infrastructure.firebase.forum.dto.RepositoryDocument;
 import com.example.goodlink.infrastructure.ui.KeyboardUtils;
+import com.example.goodlink.infrastructure.locale.PortugueseResources;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.database.DatabaseReference;
@@ -108,10 +109,10 @@ public class FragmentPageForm extends Fragment {
                 String nomeCanal = nomeCanalEditText.getText().toString().trim();
                 String iframe = iframeEditText.getText().toString().trim();
                 String urlCanal = urlCanalEditText.getText().toString().trim();
-                String categoria = categoriaSpinner.getSelectedItem().toString().trim();
+                String categoria = PortugueseResources.get(requireContext()).getStringArray(R.array.categories)[categoriaSpinner.getSelectedItemPosition()];
 
                 if (titulo.isEmpty() || descricao.isEmpty() || nomeCanal.isEmpty() || iframe.isEmpty() || urlCanal.isEmpty() || categoria.isEmpty()) {
-                    Toast.makeText(getActivity(), "Por favor, preencha todos os campos.", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(getActivity(), R.string.preencha_todos_os_campos_ponto, Toast.LENGTH_SHORT).show();
                     return;
                 }
 
@@ -135,16 +136,16 @@ public class FragmentPageForm extends Fragment {
                         public void onRepositoryCreated(String repositoryId) {
                             repository.add(repositoryItem);
                             adapterRepository.notifyDataSetChanged();
-                            Toast.makeText(getActivity(), "Repositório criada com sucesso!", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(getActivity(), R.string.repositorio_criado_com_sucesso, Toast.LENGTH_SHORT).show();
                         }
 
                         @Override
                         public void onRepositoryCreationFailed(String errorMessage) {
-                            Toast.makeText(getActivity(), "Erro ao criar a repositório: " + errorMessage, Toast.LENGTH_SHORT).show();
+                            Toast.makeText(getActivity(), getString(R.string.erro_ao_criar_repositorio, errorMessage), Toast.LENGTH_SHORT).show();
                         }
                     });
                 } else {
-                    Toast.makeText(getActivity(), "Por favor, faça login para enviar os dados.", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(getActivity(), R.string.faca_login_para_enviar, Toast.LENGTH_SHORT).show();
                 }
             }
         });
@@ -182,13 +183,7 @@ public class FragmentPageForm extends Fragment {
     }
 
     private void loadCategories() {
-        List<String> categories = new ArrayList<>();
-        categories.add("Programação");
-        categories.add("Matemática");
-        categories.add("Português");
-        categories.add("Ciência");
-        categories.add("Geografia");
-        categories.add("História");
+        List<String> categories = new ArrayList<>(java.util.Arrays.asList(getResources().getStringArray(R.array.categories)));
 
         ArrayAdapter<String> adapter = new ArrayAdapter<>(requireContext(),
                 android.R.layout.simple_spinner_item, categories);

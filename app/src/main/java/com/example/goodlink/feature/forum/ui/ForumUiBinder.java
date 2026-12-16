@@ -83,7 +83,7 @@ public final class ForumUiBinder {
         if (!ForumAccessPolicy.canAccessTab(position, authState)) {
             viewPager.setCurrentItem(TAB_HOME, false);
             Toast.makeText(activity,
-                    "Esta aba está desabilitada para acesso anônimo",
+                    R.string.aba_desabilitada_anonimo,
                     Toast.LENGTH_SHORT).show();
             return;
         }

@@ -60,7 +60,7 @@ public class FragmentPageUserAccountResetPassword extends Fragment {
         if (!hasPasswordProvider) {
             view.findViewById(R.id.inputCurrentPassword).setEnabled(false);
             view.findViewById(R.id.inputNewPassword).setEnabled(false);
-            Toast.makeText(requireContext(), "Redefinição de senha não disponível para o seu login", Toast.LENGTH_SHORT).show();
+            Toast.makeText(requireContext(), R.string.redefinicao_de_senha_indisponivel, Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -85,10 +85,10 @@ public class FragmentPageUserAccountResetPassword extends Fragment {
             if (user != null) {
                 user.updatePassword(newPassword).addOnCompleteListener(task -> {
                     if (task.isSuccessful()) {
-                        Toast.makeText(getContext(), "Senha alterada com sucesso", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(getContext(), R.string.senha_alterada_com_sucesso, Toast.LENGTH_SHORT).show();
                         requireActivity().getSupportFragmentManager().popBackStack();
                     } else {
-                        Toast.makeText(getContext(), "Erro ao alterar a senha", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(getContext(), R.string.erro_ao_alterar_a_senha, Toast.LENGTH_SHORT).show();
                     }
                 });
 

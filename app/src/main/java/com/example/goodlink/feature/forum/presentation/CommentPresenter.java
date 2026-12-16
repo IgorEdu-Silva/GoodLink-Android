@@ -2,6 +2,9 @@ package com.example.goodlink.feature.forum.presentation;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.StringRes;
+
+import com.example.goodlink.R;
 
 import com.example.goodlink.core.domain.model.forum.Comment;
 import com.example.goodlink.core.domain.model.forum.Reaction;
@@ -20,8 +23,8 @@ public final class CommentPresenter {
 
     public interface View {
         void render(@NonNull List<Comment> comments);
-        void showMessage(@NonNull String message);
-        void showError(@NonNull String message);
+        void showMessage(@StringRes int messageRes);
+        void showError(@StringRes int messageRes, Object... formatArgs);
     }
 
     private final GetCommentsUseCase getComments;
@@ -65,27 +68,31 @@ public final class CommentPresenter {
 
             @Override
             public void onError(@NonNull String message) {
-                view.showError("Erro ao carregar comentários: " + message);
+                view.showError(R.string.erro_ao_carregar_comentarios, message);
             }
         });
     }
 
     public void sendComment(@NonNull String text) {
         if (userName == null || userName.trim().isEmpty()) {
-            view.showError("Nome do usuário indisponível.");
+            view.showError(R.string.nome_do_usuario_indisponivel);
             return;
         }
 
         addComment.execute(repositoryId, userName, text, new CommentRepository.Callback<Void>() {
             @Override
             public void onSuccess(@NonNull Void ignored) {
-                view.showMessage("Comentário enviado com sucesso!");
+                view.showMessage(R.string.comentario_enviado);
                 load();
             }
 
             @Override
             public void onError(@NonNull String message) {
-                view.showError("Erro ao enviar comentário: " + message);
+                if (AddCommentUseCase.ERROR_EMPTY_COMMENT.equals(message)) {
+                    view.showError(R.string.erro_comentario_vazio);
+                } else {
+                    view.showError(R.string.erro_ao_enviar_comentario, message);
+                }
             }
         });
     }
@@ -116,7 +123,7 @@ public final class CommentPresenter {
             }
 
             @Override public void onError(@NonNull String message) {
-                view.showError("Erro ao atualizar reação: " + message);
+                view.showError(R.string.erro_ao_atualizar_reacao, message);
                 load(); // rollback por recarga
             }
         });

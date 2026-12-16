@@ -3,6 +3,10 @@ package com.example.goodlink.feature.forum.ui.login;
 import android.app.Activity;
 import android.util.Log;
 
+import androidx.annotation.StringRes;
+
+import com.example.goodlink.R;
+
 import com.example.goodlink.infrastructure.fcm.FcmTokenProvider;
 import com.example.goodlink.infrastructure.firebase.auth.FireBaseAuthenticate;
 import com.example.goodlink.infrastructure.session.LoginStateStorage;
@@ -12,6 +16,7 @@ public final class LoginController {
 
     public interface Ui {
         void showToast(String message);
+        void showToast(@StringRes int messageRes, Object... formatArgs);
         void onNavigateToForum();
     }
 
@@ -54,7 +59,7 @@ public final class LoginController {
 
     public void loginWithGoogleToken(String idToken) {
         if (idToken == null || idToken.trim().isEmpty()) {
-            ui.showToast("Erro ao autenticar com Google");
+            ui.showToast(R.string.erro_ao_autenticar_com_google);
             return;
         }
 
@@ -65,7 +70,7 @@ public final class LoginController {
                 tokenProvider.fetchAndPersist(new FcmTokenProvider.Callback() {
                     @Override public void onSuccess(String token) { ui.onNavigateToForum(); }
                     @Override public void onFailure(Exception e) {
-                        ui.showToast("Reinicie o aplicativo");
+                        ui.showToast(R.string.reinicie_o_aplicativo);
                         Log.e("LoginController", "Erro ao obter token FCM", e);
                     }
                 });

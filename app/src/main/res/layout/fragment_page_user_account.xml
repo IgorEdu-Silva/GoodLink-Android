@@ -57,7 +57,7 @@
             android:layout_height="20dp"
             android:paddingStart="10dp"
             android:gravity="start|center"
-            android:text="Informações da conta"
+            android:text="@string/informacoes_da_conta"
             android:textSize="14sp"
             tools:ignore="HardcodedText,RtlSymmetry,TextSizeCheck" />
 
@@ -141,7 +141,7 @@
             android:layout_height="20dp"
             android:paddingStart="10dp"
             android:gravity="start|center"
-            android:text="Dificuldades com o login?"
+            android:text="@string/dificuldades_com_o_login"
             android:textSize="14sp"
             tools:ignore="HardcodedText,RtlSymmetry,TextSizeCheck" />
 
@@ -176,7 +176,7 @@
             android:layout_height="20dp"
             android:paddingStart="10dp"
             android:gravity="start|center"
-            android:text="Gerenciamento de conta"
+            android:text="@string/gerenciamento_de_conta"
             android:textSize="14sp"
             tools:ignore="HardcodedText,RtlSymmetry,TextSizeCheck" />
 

@@ -125,6 +125,26 @@
         app:layout_constraintVertical_bias="0.0"
         tools:ignore="RtlCompat,VisualLintBounds" />
 
+    <TextView
+        android:id="@+id/commentsRepositories"
+        android:layout_width="0dp"
+        android:layout_height="40dp"
+        android:layout_alignParentStart="true"
+        android:layout_alignParentTop="true"
+        android:layout_alignParentEnd="true"
+        android:layout_alignParentBottom="true"
+        android:gravity="center"
+        android:text="@string/coment_rios"
+        android:textColor="@color/light_blue"
+        android:textSize="12sp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toStartOf="@+id/ratingBar"
+        app:layout_constraintHorizontal_bias="0.0"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_bias="1.0"
+        tools:ignore="VisualLintOverlap,TextContrastCheck" />
+
     <Spinner
         android:id="@+id/ratingBar"
         android:layout_width="180dp"

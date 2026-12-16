@@ -21,8 +21,8 @@ public final class FcmMessagingLocal {
 
     public static void showEngagement(Context context) {
         show(context,
-                "Gostou do que viu?",
-                "Ajude mais pessoas da comunidade e compartilhe um pouco do seu conhecimento!");
+                context.getString(R.string.notificacao_engajamento_titulo),
+                context.getString(R.string.notificacao_engajamento_texto));
     }
 
     public static void show(Context context, String title, String messageBody) {

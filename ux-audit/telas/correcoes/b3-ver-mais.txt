@@ -1,0 +1,4 @@
+FrameLayout id=content   [54,726][1026,1614]
+ViewGroup id=popUpDescription   [54,726][1026,1614]
+TextView id=fullDescription 'Jogo diário de adivinhar uma palavra de cinco letras em português. Ótimo para vocabulário, ortografia e acentuação.'  [101,770][976,1569]
+Button id=closeButton  [toque] [871,770][976,875]

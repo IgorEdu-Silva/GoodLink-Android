@@ -3,6 +3,10 @@ package com.example.goodlink.feature.auth.ui.register;
 import android.app.Activity;
 import android.util.Log;
 
+import androidx.annotation.StringRes;
+
+import com.example.goodlink.R;
+
 import com.example.goodlink.infrastructure.fcm.FcmTokenProvider;
 import com.example.goodlink.infrastructure.firebase.auth.FireBaseAuthenticate;
 
@@ -10,6 +14,7 @@ public final class RegisterController {
 
     public interface Ui {
         void showToast(String message);
+        void showToast(@StringRes int messageRes, Object... formatArgs);
         void onNavigateToLogin();
     }
 
@@ -43,7 +48,7 @@ public final class RegisterController {
 
                     @Override
                     public void onFailure(Exception e) {
-                        ui.showToast("Reinicie o aplicativo");
+                        ui.showToast(R.string.reinicie_o_aplicativo);
                         Log.e("RegisterController", "Erro ao obter token FCM", e);
                     }
                 });

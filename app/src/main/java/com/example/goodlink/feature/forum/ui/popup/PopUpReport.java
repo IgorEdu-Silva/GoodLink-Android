@@ -17,7 +17,7 @@ import androidx.core.content.ContextCompat;
 import androidx.fragment.app.DialogFragment;
 
 import com.example.goodlink.R;
-import com.example.goodlink.infrastructure.session.FontSettingsRepositoryImplementation;
+import com.example.goodlink.infrastructure.locale.PortugueseResources;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -33,8 +33,6 @@ public class PopUpReport extends DialogFragment {
     private String repositoryId;
     private RadioGroup optionsReport;
     private RadioButton firstOption, secondOption, thirdOption, forthOption, fifthOption;
-    private final FontSettingsRepositoryImplementation fontRepo = new FontSettingsRepositoryImplementation(this.requireContext());
-    private final float fontSize = fontRepo.getFontSize();
 
     public static PopUpReport newInstance(String repositoryId) {
         PopUpReport fragment = new PopUpReport();
@@ -142,16 +140,16 @@ public class PopUpReport extends DialogFragment {
         int selectedId = optionsReport.getCheckedRadioButtonId();
 
         if (selectedId == -1) {
-            Toast.makeText(getContext(), "Por favor, selecione uma opção para o relatório.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(getContext(), R.string.selecione_uma_opcao_relatorio, Toast.LENGTH_SHORT).show();
             return;
         }
 
-        RadioButton selectedRadioButton = getView().findViewById(selectedId);
-        String reportText = selectedRadioButton.getText().toString();
+        // O motivo é gravado sempre em português, mesmo com o app em inglês.
+        String reportText = PortugueseResources.get(requireContext()).getString(reportTextRes(selectedId));
 
         FirebaseUser currentUser = mAuth.getCurrentUser();
         if (currentUser == null) {
-            Toast.makeText(getContext(), "Nenhum usuário logado.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(getContext(), R.string.nenhum_usuario_logado, Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -168,10 +166,18 @@ public class PopUpReport extends DialogFragment {
         db.collection("reports")
                 .add(report)
                 .addOnSuccessListener(documentReference -> {
-                    Toast.makeText(getContext(), "Relatório enviado com sucesso!", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(getContext(), R.string.relatorio_enviado, Toast.LENGTH_SHORT).show();
                     dismiss();
                 })
-                .addOnFailureListener(e -> Toast.makeText(getContext(), "Falha ao enviar relatório. Tente novamente.", Toast.LENGTH_SHORT).show());
+                .addOnFailureListener(e -> Toast.makeText(getContext(), R.string.falha_ao_enviar_relatorio, Toast.LENGTH_SHORT).show());
+    }
+
+    private static int reportTextRes(int radioButtonId) {
+        if (radioButtonId == R.id.firstOption) return R.string.conte_do_sexual;
+        if (radioButtonId == R.id.secondOption) return R.string.conte_do_violento_ou_repulsivo;
+        if (radioButtonId == R.id.thirdOption) return R.string.conte_do_preconceituoso;
+        if (radioButtonId == R.id.forthOption) return R.string.spam_ou_enganoso;
+        return R.string.desinforma_o;
     }
 
     @Override

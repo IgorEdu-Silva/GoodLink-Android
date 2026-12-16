@@ -57,7 +57,7 @@
             android:layout_height="40dp"
             android:paddingStart="10dp"
             android:gravity="start|center"
-            android:text="Contraste"
+            android:text="@string/contraste"
             android:textColor="?android:attr/textColorPrimary"
             android:textSize="20sp"
             tools:ignore="HardcodedText,RtlSymmetry,TextSizeCheck" />
@@ -138,7 +138,7 @@
             android:layout_height="40dp"
             android:gravity="start|center"
             android:paddingStart="10dp"
-            android:text="Tamanho do zoom"
+            android:text="@string/tamanho_do_zoom"
             android:textColor="?android:attr/textColorPrimary"
             android:textSize="20sp"
             tools:ignore="HardcodedText,RtlSymmetry,TextSizeCheck" />

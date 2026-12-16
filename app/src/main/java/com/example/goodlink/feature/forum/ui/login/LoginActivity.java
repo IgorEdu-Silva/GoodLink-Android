@@ -127,7 +127,7 @@ public class LoginActivity extends AppCompatActivity implements LoginController.
     private void signInWithGoogle() {
         if (authenticator.getGoogleSignInClient() == null) {
             Log.e("LoginActivity", "GoogleSignInClient não configurado");
-            showToast("Erro ao configurar Google Sign-In");
+            showToast(R.string.erro_ao_configurar_google);
             return;
         }
 
@@ -152,7 +152,7 @@ public class LoginActivity extends AppCompatActivity implements LoginController.
         try {
             GoogleSignInAccount account = task.getResult(ApiException.class);
             if (account == null) {
-                showToast("Erro ao autenticar com Google");
+                showToast(R.string.erro_ao_autenticar_com_google);
                 return;
             }
 
@@ -161,7 +161,7 @@ public class LoginActivity extends AppCompatActivity implements LoginController.
 
         } catch (ApiException e) {
             Log.e("LoginActivity", "Erro na autenticação com Google: " + e.getStatusCode(), e);
-            showToast("Erro ao se registrar com Google");
+            showToast(R.string.erro_ao_se_registrar_com_google);
         }
     }
 
@@ -169,6 +169,11 @@ public class LoginActivity extends AppCompatActivity implements LoginController.
     @Override
     public void showToast(String message) {
         Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
+    }
+
+    @Override
+    public void showToast(int messageRes, Object... formatArgs) {
+        showToast(getString(messageRes, formatArgs));
     }
 
     @Override

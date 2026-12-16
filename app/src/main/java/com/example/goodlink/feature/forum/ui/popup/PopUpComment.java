@@ -84,11 +84,12 @@ public class PopUpComment extends AppCompatActivity {
                         adapterComment.submitList(ui);
                     }
 
-                    @Override public void showMessage(@NonNull String message) {
-                        Toast.makeText(PopUpComment.this, message, Toast.LENGTH_SHORT).show();
+                    @Override public void showMessage(int messageRes) {
+                        Toast.makeText(PopUpComment.this, messageRes, Toast.LENGTH_SHORT).show();
                     }
 
-                    @Override public void showError(@NonNull String message) {
+                    @Override public void showError(int messageRes, Object... formatArgs) {
+                        String message = getString(messageRes, formatArgs);
                         Toast.makeText(PopUpComment.this, message, Toast.LENGTH_SHORT).show();
                         Log.e("PopUpComment", message);
                     }
@@ -153,7 +154,7 @@ public class PopUpComment extends AppCompatActivity {
         currentUser = mAuth.getCurrentUser();
 
         if (repositoryId == null || currentUser == null) {
-            Toast.makeText(this, "Usuário ou repositório inválido!", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.usuario_ou_repositorio_invalido, Toast.LENGTH_SHORT).show();
             return false;
         }
 

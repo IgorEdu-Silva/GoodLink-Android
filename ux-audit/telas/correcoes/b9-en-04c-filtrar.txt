@@ -1,0 +1,7 @@
+TextView id=title 'Filter'  [607,227][1038,271]
+LinearLayout   [toque] [565,312][1080,438]
+LinearLayout id=content   [565,312][1080,438]
+TextView id=title 'Filter by category'  [607,349][1038,401]
+LinearLayout   [toque] [565,438][1080,564]
+LinearLayout id=content   [565,438][1080,564]
+TextView id=title 'Filter by favorites'  [607,475][1038,527]

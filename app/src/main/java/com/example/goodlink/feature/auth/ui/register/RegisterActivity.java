@@ -116,6 +116,11 @@ public class RegisterActivity extends AppCompatActivity implements RegisterContr
     }
 
     @Override
+    public void showToast(int messageRes, Object... formatArgs) {
+        showToast(getString(messageRes, formatArgs));
+    }
+
+    @Override
     public void onNavigateToLogin() {
         RegisterNavigator.toLogin(this);
     }

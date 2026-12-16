@@ -17,7 +17,7 @@ public final class LoginTextLinks {
 
     public static SpannableString buildRegisterLink(String text, int color, Runnable onRegisterClick) {
         SpannableString s = new SpannableString(text);
-        applyFirstMatch(s, "registre-se", color, onRegisterClick);
+        applyFirstMatch(s, "registre-se|sign up", color, onRegisterClick);
         return s;
     }
 

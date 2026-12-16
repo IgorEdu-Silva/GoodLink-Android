@@ -400,7 +400,7 @@
                 android:gravity="fill_horizontal"
                 android:lineSpacingExtra="16dp"
                 android:lineSpacingMultiplier="0.6"
-                android:text="@string/_4_armazenamento_e_compartilhamento_de_dados"
+                android:text="@string/_5_direitos_dos_usuarios"
                 android:textSize="20sp"
                 android:textStyle="bold"
                 tools:ignore="RtlCompat"

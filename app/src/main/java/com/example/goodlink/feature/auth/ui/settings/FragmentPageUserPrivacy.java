@@ -72,7 +72,7 @@ public class FragmentPageUserPrivacy extends Fragment {
         btnPrivacyToggle.setOnCheckedChangeListener((buttonView, isChecked) -> {
             crashlytics.setCrashlyticsCollectionEnabled(isChecked);
             prefs.edit().putBoolean("crashlytics_enabled", isChecked).apply();
-            String msg = isChecked ? "Crashlytics Habilitado" : "Crashlytics Desabilitado";
+            String msg = getString(isChecked ? R.string.crashlytics_habilitado : R.string.crashlytics_desabilitado);
             Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show();
         });
 

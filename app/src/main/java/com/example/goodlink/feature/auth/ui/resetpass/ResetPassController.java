@@ -2,12 +2,17 @@ package com.example.goodlink.feature.auth.ui.resetpass;
 
 import android.util.Log;
 
+import androidx.annotation.StringRes;
+
+import com.example.goodlink.R;
+
 import com.example.goodlink.infrastructure.firebase.auth.FireBaseAuthenticate;
 
 public final class ResetPassController {
 
     public interface Ui {
         void showToast(String message);
+        void showToast(@StringRes int messageRes, Object... formatArgs);
         void onNavigateBackToLogin();
     }
 
@@ -29,7 +34,7 @@ public final class ResetPassController {
         authenticator.resetPassword(email, new FireBaseAuthenticate.ResetPasswordListener() {
             @Override
             public void onResetSuccess() {
-                ui.showToast("Email de redefinição de senha enviado com sucesso.");
+                ui.showToast(R.string.email_de_redefinicao_enviado);
                 ui.onNavigateBackToLogin();
             }
 
@@ -39,9 +44,9 @@ public final class ResetPassController {
 
                 // mínimo: traduzir essa mensagem específica
                 if (errorMessage != null && errorMessage.contains("There is no user record corresponding to this identifier")) {
-                    ui.showToast("O email não está cadastrado.");
+                    ui.showToast(R.string.email_nao_cadastrado);
                 } else {
-                    ui.showToast("Erro ao redefinir a senha: " + errorMessage);
+                    ui.showToast(R.string.erro_ao_redefinir_a_senha, errorMessage);
                 }
             }
         });

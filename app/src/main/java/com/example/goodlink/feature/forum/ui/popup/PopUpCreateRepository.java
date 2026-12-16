@@ -51,9 +51,9 @@ public class PopUpCreateRepository extends Fragment {
                 String repositoryName = editTextRepositoryName.getText().toString().trim();
                 if (!repositoryName.isEmpty()) {
                     dismiss();
-                    Toast.makeText(context, "Repositório salva: " + repositoryName, Toast.LENGTH_SHORT).show();
+                    Toast.makeText(context, context.getString(R.string.repositorio_salvo, repositoryName), Toast.LENGTH_SHORT).show();
                 } else {
-                    Toast.makeText(context, "Digite um nome para o repositório", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(context, R.string.digite_um_nome_para_o_repositorio, Toast.LENGTH_SHORT).show();
                 }
             }
         });

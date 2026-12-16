@@ -45,6 +45,11 @@ public class ResetPassActivity extends AppCompatActivity implements ResetPassCon
     }
 
     @Override
+    public void showToast(int messageRes, Object... formatArgs) {
+        showToast(getString(messageRes, formatArgs));
+    }
+
+    @Override
     public void onNavigateBackToLogin() {
         ResetPassNavigator.toLogin(this);
     }

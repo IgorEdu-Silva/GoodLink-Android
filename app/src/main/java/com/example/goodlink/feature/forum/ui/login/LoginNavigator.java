@@ -11,7 +11,7 @@ public final class LoginNavigator {
     private LoginNavigator(){}
 
     public static void toForum(Activity a) { goFinish(a, ForumActivity.class); }
-    public static void toRegister(Activity a) { goFinish(a, RegisterActivity.class); }
+    public static void toRegister(Activity a) { a.startActivity(new Intent(a, RegisterActivity.class)); }
     public static void toResetPass(Activity a) { a.startActivity(new Intent(a, ResetPassActivity.class)); }
 
     private static void goFinish(Activity a, Class<?> c) {

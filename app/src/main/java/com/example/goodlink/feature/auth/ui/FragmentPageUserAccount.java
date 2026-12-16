@@ -73,7 +73,7 @@ public class FragmentPageUserAccount extends Fragment {
                                     .reauthenticate(cred)
                                     .addOnCompleteListener(r -> performAccountDeletion());
                         } catch (ApiException ex) {
-                            Toast.makeText(requireContext(), "Reautenticação Google falhou", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(requireContext(), R.string.reautenticacao_google_falhou, Toast.LENGTH_SHORT).show();
                         }
                     }
                 }
@@ -99,10 +99,10 @@ public class FragmentPageUserAccount extends Fragment {
 
         deleteAccount.setOnClickListener(v -> {
             AlertDialog.Builder builder = new AlertDialog.Builder(context);
-            builder.setTitle("Confirmar exclusão")
-                    .setMessage("Tem certeza de que deseja excluir sua conta? Esta ação é irreversível.")
-                    .setPositiveButton("Excluir", (dialog, which) -> performAccountDeletion())
-                    .setNegativeButton("Cancelar", (dialog, which) -> dialog.dismiss());
+            builder.setTitle(R.string.confirmar_exclusao)
+                    .setMessage(R.string.confirmar_exclusao_mensagem)
+                    .setPositiveButton(R.string.excluir, (dialog, which) -> performAccountDeletion())
+                    .setNegativeButton(R.string.cancelar, (dialog, which) -> dialog.dismiss());
 
             AlertDialog dialog = builder.create();
             if (dialog.getWindow() != null) {
@@ -118,7 +118,7 @@ public class FragmentPageUserAccount extends Fragment {
 
         user.delete().addOnCompleteListener(task -> {
             if (task.isSuccessful()) {
-                Toast.makeText(requireContext(), "Conta excluída com sucesso", Toast.LENGTH_SHORT).show();
+                Toast.makeText(requireContext(), R.string.conta_excluida_com_sucesso, Toast.LENGTH_SHORT).show();
                 FirebaseAuth.getInstance().signOut();
                 requireActivity().finish();
             }
@@ -126,7 +126,7 @@ public class FragmentPageUserAccount extends Fragment {
             if (e instanceof FirebaseAuthRecentLoginRequiredException) {
                 reauthenticateAndDelete(user);
             } else {
-                Toast.makeText(requireContext(), "Erro ao excluir: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                Toast.makeText(requireContext(), getString(R.string.erro_ao_excluir, e.getMessage()), Toast.LENGTH_SHORT).show();
             }
         });
     }
@@ -151,7 +151,7 @@ public class FragmentPageUserAccount extends Fragment {
                                 requireActivity(), providerBuilder.build()
                         )
                         .addOnSuccessListener(authResult -> performAccountDeletion())
-                        .addOnFailureListener(err -> Toast.makeText(requireContext(), "Falha ao reautenticar via GitHub", Toast.LENGTH_SHORT).show());
+                        .addOnFailureListener(err -> Toast.makeText(requireContext(), R.string.falha_ao_reautenticar_github, Toast.LENGTH_SHORT).show());
                 return;
             }
         }
@@ -164,17 +164,17 @@ public class FragmentPageUserAccount extends Fragment {
         input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
 
         new AlertDialog.Builder(requireContext())
-                .setTitle("Reautenticar")
-                .setMessage("Digite sua senha atual:")
+                .setTitle(R.string.reautenticar)
+                .setMessage(R.string.digite_sua_senha_atual)
                 .setView(input)
                 .setPositiveButton("OK", (d, w) -> {
                     String pwd = input.getText().toString();
                     AuthCredential cred = EmailAuthProvider.getCredential(user.getEmail(), pwd);
                     user.reauthenticate(cred)
                             .addOnCompleteListener(r -> performAccountDeletion())
-                            .addOnFailureListener(e -> Toast.makeText(requireContext(), "Senha incorreta", Toast.LENGTH_SHORT).show());
+                            .addOnFailureListener(e -> Toast.makeText(requireContext(), R.string.senha_incorreta, Toast.LENGTH_SHORT).show());
                 })
-                .setNegativeButton("Cancelar", null)
+                .setNegativeButton(R.string.cancelar, null)
                 .show();
     }
 
@@ -191,11 +191,11 @@ public class FragmentPageUserAccount extends Fragment {
 
             Log.d("FragmentDebug", "Nome: " + userName + ", Email: " + email);
 
-            accountUserNamePreview.setText(userName != null ? userName : "Nome não disponível");
-            accountEmailPreview.setText(email != null ? email : "Email não disponível");
+            accountUserNamePreview.setText(userName != null ? userName : getString(R.string.nome_nao_disponivel));
+            accountEmailPreview.setText(email != null ? email : getString(R.string.email_nao_disponivel));
         } else {
-            accountUserNamePreview.setText("Usuário não logado");
-            accountEmailPreview.setText("Usuário não logado");
+            accountUserNamePreview.setText(R.string.usuario_nao_logado);
+            accountEmailPreview.setText(R.string.usuario_nao_logado);
         }
     }
 

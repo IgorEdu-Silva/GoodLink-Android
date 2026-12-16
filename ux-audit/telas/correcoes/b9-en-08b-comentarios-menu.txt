@@ -1,0 +1,4 @@
+LinearLayout   [toque] [565,216][1080,342]
+LinearLayout id=content   [565,216][1080,342]
+TextView id=title 'Sort'  [607,253][954,305]
+ImageView id=submenuarrow   [975,247][1038,310]

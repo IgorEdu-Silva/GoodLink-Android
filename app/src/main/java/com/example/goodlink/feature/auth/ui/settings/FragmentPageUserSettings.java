@@ -153,12 +153,12 @@ public class FragmentPageUserSettings extends Fragment {
 
     private void openSupport() {
 //        navigateToFragment(new FragmentPageUserSupport(), "UserSupport");
-        Toast.makeText(getContext(), "Aba em desenvolvimento...", Toast.LENGTH_SHORT).show();
+        Toast.makeText(getContext(), R.string.aba_em_desenvolvimento, Toast.LENGTH_SHORT).show();
     }
 
     private void openNews() {
 //        navigateToFragment(new FragmentPageUserNews(), "UserNews");
-        Toast.makeText(getContext(), "Aba em desenvolvimento...", Toast.LENGTH_SHORT).show();
+        Toast.makeText(getContext(), R.string.aba_em_desenvolvimento, Toast.LENGTH_SHORT).show();
     }
 
     private void logoutAccount() {

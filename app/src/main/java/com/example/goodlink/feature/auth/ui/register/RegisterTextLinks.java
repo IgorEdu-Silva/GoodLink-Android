@@ -34,11 +34,11 @@ public final class RegisterTextLinks {
         SpannableString s = new SpannableString(text);
 
         // Ajuste os regex conforme o texto real no layout (acentos etc).
-        applyFirstMatch(s, "termos", color, onTerms);
-        applyFirstMatch(s, "politica|política", color, onPolicy);
+        applyFirstMatch(s, "termos|terms", color, onTerms);
+        applyFirstMatch(s, "politica|política|policy", color, onPolicy);
 
         if (includeLogin) {
-            applyFirstMatch(s, "entrar", color, onLogin);
+            applyFirstMatch(s, "entrar|log in", color, onLogin);
         }
 
         return s;

@@ -7,6 +7,9 @@ import com.example.goodlink.core.domain.repository.CommentRepository;
 import java.util.Objects;
 
 public final class AddCommentUseCase {
+    /** Código de erro quando o comentário está vazio (a tela converte em texto traduzido). */
+    public static final String ERROR_EMPTY_COMMENT = "EMPTY_COMMENT";
+
     private final CommentRepository repo;
 
     public AddCommentUseCase(@NonNull CommentRepository repo) {
@@ -19,7 +22,7 @@ public final class AddCommentUseCase {
                         @NonNull CommentRepository.Callback<Void> cb) {
         String trimmed = text.trim();
         if (trimmed.isEmpty()) {
-            cb.onError("Comentário não pode estar vazio!");
+            cb.onError(ERROR_EMPTY_COMMENT);
             return;
         }
         repo.addComment(repositoryId, userName, trimmed, cb);

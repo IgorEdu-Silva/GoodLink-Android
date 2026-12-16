@@ -23,8 +23,20 @@ import androidx.core.content.ContextCompat;
 import androidx.fragment.app.DialogFragment;
 
 import com.example.goodlink.R;
+import android.annotation.SuppressLint;
+import android.widget.EditText;
+import android.widget.Toast;
+import com.example.goodlink.core.domain.model.forum.RepositoryItem;
+import com.example.goodlink.infrastructure.firebase.firestore.FireStoreDataManager;
+import com.example.goodlink.infrastructure.firebase.forum.dto.RepositoryDocument;
+import com.example.goodlink.infrastructure.locale.PortugueseResources;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 
 public class FragmentDialogForm extends DialogFragment {
+    public static final String RESULT_REPOSITORY_CREATED = "repository_created";
     private ImageButton btnBackForm;
 
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -84,6 +96,52 @@ public class FragmentDialogForm extends DialogFragment {
         view.post(() -> updateSpinnerOnThemeChange(spinner));
 
         btnBackForm.setOnClickListener(v -> dismiss());
+        btnSend.setOnClickListener(v -> sendRepository(view, spinner));
+    }
+
+    private void sendRepository(View view, Spinner spinner) {
+        String titulo = ((EditText) view.findViewById(R.id.titleOfLink)).getText().toString().trim();
+        String descricao = ((EditText) view.findViewById(R.id.descriptionContent)).getText().toString().trim();
+        String iframe = ((EditText) view.findViewById(R.id.urlFromContent)).getText().toString().trim();
+        String nomeCanal = ((EditText) view.findViewById(R.id.nameOfCreator)).getText().toString().trim();
+        String urlCanal = ((EditText) view.findViewById(R.id.urlFromCreator)).getText().toString().trim();
+        int categoriaPos = spinner.getSelectedItemPosition();
+        String categoria = categoriaPos >= 0
+                ? PortugueseResources.get(requireContext()).getStringArray(R.array.categories)[categoriaPos]
+                : "";
+
+        if (titulo.isEmpty() || descricao.isEmpty() || nomeCanal.isEmpty() || iframe.isEmpty() || urlCanal.isEmpty() || categoria.isEmpty()) {
+            Toast.makeText(getActivity(), R.string.preencha_todos_os_campos_ponto, Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        FirebaseUser currentUser = FirebaseAuth.getInstance().getCurrentUser();
+        if (currentUser == null) {
+            Toast.makeText(getActivity(), R.string.faca_login_para_enviar, Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        @SuppressLint("SimpleDateFormat") String dataPub = new SimpleDateFormat("dd/MM/yyyy").format(new Date());
+        FireStoreDataManager fireStoreDataManager = new FireStoreDataManager();
+        String userId = currentUser.getUid();
+        RepositoryItem repositoryItem = new RepositoryItem(fireStoreDataManager.generateRepositoryId(), titulo, descricao,
+                nomeCanal, iframe, urlCanal, categoria, userId, dataPub, false);
+
+        fireStoreDataManager.createRepository(userId, RepositoryDocument.from(repositoryItem), new FireStoreDataManager.OnRepositoryCreatedListener() {
+            @Override
+            public void onRepositoryCreated(String repositoryId) {
+                if (!isAdded()) return;
+                Toast.makeText(getActivity(), R.string.repositorio_criado_com_sucesso, Toast.LENGTH_SHORT).show();
+                requireActivity().getSupportFragmentManager().setFragmentResult(RESULT_REPOSITORY_CREATED, new Bundle());
+                dismiss();
+            }
+
+            @Override
+            public void onRepositoryCreationFailed(String errorMessage) {
+                if (!isAdded()) return;
+                Toast.makeText(getActivity(), getString(R.string.erro_ao_criar_repositorio, errorMessage), Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 
     private void updateSpinnerOnThemeChange(Spinner spinner) {

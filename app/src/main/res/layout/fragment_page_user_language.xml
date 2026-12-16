@@ -81,7 +81,6 @@
                 android:id="@+id/btnFlagBrasil"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:enabled="false"
                 android:gravity="center|end"
                 tools:ignore="TouchTargetSizeCheck,DuplicateSpeakableTextCheck" />
 
@@ -116,7 +115,6 @@
                 android:id="@+id/btnFlagUS"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:enabled="false"
                 android:gravity="center|end"
                 tools:ignore="TouchTargetSizeCheck" />
 
