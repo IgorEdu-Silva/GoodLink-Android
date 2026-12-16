@@ -70,7 +70,7 @@
     <string name="copiar_nome_do_canal">Copiar nome do canal</string>
     <string name="copiar_nome_do_repositorio">Copiar nome do repositório</string>
     <string name="copiar_link_do_criador">Copiar link do criador</string>
-    <string name="copiar_link_da_repositorio">Copiar link da repositório</string>
+    <string name="copiar_link_da_repositorio">Copiar link do repositório</string>
     <string name="copiar_link_do_canal_e_da_repositorio">Copiar link do criador e do repositório</string>
     <string name="op_o_1">Opção 1</string>
     <string name="remover_dos_favoritos">Remover dos favoritos\n</string>
@@ -286,4 +286,16 @@
         <item>Geografia</item>
         <item>História</item>
     </string-array>
+    <string name="buscar_links">Buscar links…</string>
+    <string name="diminuir">Diminuir</string>
+    <string name="aumentar">Aumentar</string>
+    <string name="entrar_sem_conta">Entrar sem conta</string>
+    <string name="entrar_com_google">Entrar com Google</string>
+    <string name="entrar_com_github">Entrar com GitHub</string>
+    <string name="fechar">Fechar</string>
+    <string name="like">Curtir</string>
+    <string name="dislike">Não curtir</string>
+    <string name="opcional">Opcional</string>
+    <string name="tela_cheia">Tela cheia</string>
+    <string name="sair_da_tela_cheia">Sair da tela cheia</string>
 </resources>

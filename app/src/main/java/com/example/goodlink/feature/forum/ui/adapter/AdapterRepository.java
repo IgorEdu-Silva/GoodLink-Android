@@ -45,6 +45,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
+import androidx.core.graphics.ColorUtils;
+import com.google.android.material.color.MaterialColors;
 
 public class AdapterRepository extends RecyclerView.Adapter<AdapterRepository.RepositoryViewHolder> {
     private final List<RepositoryItem> repositories;
@@ -95,6 +97,15 @@ public class AdapterRepository extends RecyclerView.Adapter<AdapterRepository.Re
                 holder.tituloTextView.setText(repository.title());
                 holder.nomeCanalTextView.setText(repository.channelName());
 
+                // Categoria antes da descrição (gravada em PT; mostrada no idioma do app).
+                String categoria = localizedCategory(repository.category());
+                holder.categoriaTextView.setText(categoria);
+                holder.categoriaTextView.setVisibility(categoria.isEmpty() ? View.GONE : View.VISIBLE);
+
+                // Realce do toque no "Ver mais" na cor primária (azul) do tema, no lugar do roxo padrão.
+                int primary = MaterialColors.getColor(context, androidx.appcompat.R.attr.colorPrimary, Color.parseColor("#0099DD"));
+                holder.descricaoTextView.setHighlightColor(ColorUtils.setAlphaComponent(primary, 0x40));
+
                 String descricao = repository.description();
                 if (descricao != null) {
                     if (descricao.length() > 40) {
@@ -110,24 +121,37 @@ public class AdapterRepository extends RecyclerView.Adapter<AdapterRepository.Re
                     holder.descricaoTextView.setMovementMethod(null);
                 }
 
-                holder.nomeCanalTextView.setOnClickListener(new View.OnClickListener() {
-                    @Override
-                    public void onClick(View v) {
-                        if (clickListener != null) {
-                            clickListener.onItemClick(repository.channelUrl());
+                // O link do criador é opcional: sem link, o nome do criador vira texto comum.
+                boolean hasChannelUrl = !repository.channelUrl().trim().isEmpty();
+                holder.nomeCanalTextView.setTextAppearance(hasChannelUrl ? R.style.GoodLink_Text_CardLink : R.style.GoodLink_Text_CardMeta);
+                if (hasChannelUrl) {
+                    holder.nomeCanalTextView.setOnClickListener(new View.OnClickListener() {
+                        @Override
+                        public void onClick(View v) {
+                            if (clickListener != null) {
+                                clickListener.onItemClick(repository.channelUrl());
+                            }
                         }
-                    }
-                });
+                    });
+                } else {
+                    holder.nomeCanalTextView.setOnClickListener(null);
+                    holder.nomeCanalTextView.setClickable(false);
+                }
 
-                holder.tituloTextView.setOnClickListener(new View.OnClickListener() {
-                    @Override
-                    public void onClick(View v) {
-                        if (clickListener != null) {
-                            clickListener.onItemClick(repository.embedUrl());
-
+                // O link do conteúdo é opcional: sem link, o título não abre nada.
+                if (!repository.embedUrl().trim().isEmpty()) {
+                    holder.tituloTextView.setOnClickListener(new View.OnClickListener() {
+                        @Override
+                        public void onClick(View v) {
+                            if (clickListener != null) {
+                                clickListener.onItemClick(repository.embedUrl());
+                            }
                         }
-                    }
-                });
+                    });
+                } else {
+                    holder.tituloTextView.setOnClickListener(null);
+                    holder.tituloTextView.setClickable(false);
+                }
 
                 ArrayAdapter<String> ratingAdapter = getStringArrayAdapter();
                 holder.avaliacaoRepository.setAdapter(ratingAdapter);
@@ -215,6 +239,9 @@ public class AdapterRepository extends RecyclerView.Adapter<AdapterRepository.Re
             popupMenu.getMenu().findItem(R.id.favority).setTitle(R.string.remover_dos_favoritos);
         }
 
+        // "Copiar link do repositório" só aparece quando a publicação tem esse link.
+        popupMenu.getMenu().findItem(R.id.copyLinkRepository).setVisible(!repository.embedUrl().trim().isEmpty());
+
         popupMenu.setOnMenuItemClickListener(new PopupMenu.OnMenuItemClickListener() {
             @Override
             public boolean onMenuItemClick(MenuItem item) {
@@ -223,16 +250,8 @@ public class AdapterRepository extends RecyclerView.Adapter<AdapterRepository.Re
                 if (itemId == R.id.favority) {
                     favorityRepository(repository);
                     return true;
-                } else if (itemId == R.id.copy) {
-                    return true;
-                } else if (itemId == R.id.copyLinkCanal) {
-                    copyLinkCanal(repository.id());
-                    return true;
                 } else if (itemId == R.id.copyLinkRepository) {
                     copyLinkRepository(repository.id());
-                    return true;
-                } else if (itemId == R.id.copyLinkBoth) {
-                    copyLinkBoth(repository.id());
                     return true;
                 } else if (itemId == R.id.report) {
                     reportRepository(repository.id());
@@ -261,25 +280,6 @@ public class AdapterRepository extends RecyclerView.Adapter<AdapterRepository.Re
         Toast.makeText(context, toastMessage, Toast.LENGTH_SHORT).show();
     }
 
-    private void copyLinkBoth(String repositoryId) {
-        FireStoreDataManager fireStoreDataManager = new FireStoreDataManager();
-        fireStoreDataManager.getLinksRepositories(repositoryId, new FireStoreDataManager.FireStoreDataListener<RepositoryItem>() {
-            @Override
-            public void onSuccess(RepositoryItem repositoryItem) {
-                String linkCanal = repositoryItem.channelUrl();
-                String linkRepository = repositoryItem.embedUrl();
-                String textToCopy = context.getString(R.string.links_criador_e_repositorio, linkCanal, linkRepository);
-                copyTextToClipboard(context.getString(R.string.ambos_os_links), textToCopy,
-                        context.getString(R.string.ambos_os_links_copiados));
-            }
-
-            @Override
-            public void onFailure(String errorMessage) {
-                Log.e(TAG, "Error fetching repository details: " + errorMessage);
-            }
-        });
-    }
-
     private void copyLinkRepository(String repositoryId) {
         FireStoreDataManager fireStoreDataManager = new FireStoreDataManager();
         fireStoreDataManager.getLinksRepositories(repositoryId, new FireStoreDataManager.FireStoreDataListener<RepositoryItem>() {
@@ -287,22 +287,6 @@ public class AdapterRepository extends RecyclerView.Adapter<AdapterRepository.Re
             public void onSuccess(RepositoryItem managerRepository) {
                 String linkRepository = managerRepository.embedUrl();
                 copyTextToClipboard(context.getString(R.string.link_do_repositorio), linkRepository);
-            }
-
-            @Override
-            public void onFailure(String errorMessage) {
-                Log.e(TAG, "Error fetching repository details: " + errorMessage);
-            }
-        });
-    }
-
-    private void copyLinkCanal(String repositoryId) {
-        FireStoreDataManager fireStoreDataManager = new FireStoreDataManager();
-        fireStoreDataManager.getLinksRepositories(repositoryId, new FireStoreDataManager.FireStoreDataListener<RepositoryItem>() {
-            @Override
-            public void onSuccess(RepositoryItem managerRepository) {
-                String linkCanal = managerRepository.channelUrl();
-                copyTextToClipboard(context.getString(R.string.link_do_canal), linkCanal);
             }
 
             @Override
@@ -351,6 +335,18 @@ public class AdapterRepository extends RecyclerView.Adapter<AdapterRepository.Re
         }
     }
 
+    // A categoria é gravada com o nome em PT; mostra o nome equivalente no idioma atual do app.
+    @NonNull
+    private String localizedCategory(String saved) {
+        if (saved == null || saved.trim().isEmpty()) return "";
+        String[] pt = PortugueseResources.get(context).getStringArray(R.array.categories);
+        String[] local = context.getResources().getStringArray(R.array.categories);
+        for (int i = 0; i < pt.length && i < local.length; i++) {
+            if (saved.equals(pt[i])) return local[i];
+        }
+        return saved;
+    }
+
     private static final int[] RATING_OPTIONS = {
             R.string.p_ssimo, R.string.ruim, R.string.regular, R.string.bom, R.string.excelente
     };
@@ -392,7 +388,8 @@ public class AdapterRepository extends RecyclerView.Adapter<AdapterRepository.Re
             public void updateDrawState(@NonNull TextPaint ds) {
                 super.updateDrawState(ds);
                 ds.setUnderlineText(false);
-                ds.setColor(Color.parseColor("#0099DD"));
+                // Cor primária do tema (claro/escuro) no lugar do ciano fixo, para manter o contraste nos dois temas.
+                ds.setColor(MaterialColors.getColor(context, androidx.appcompat.R.attr.colorPrimary, Color.parseColor("#0099DD")));
 
             }
         };
@@ -428,6 +425,7 @@ public class AdapterRepository extends RecyclerView.Adapter<AdapterRepository.Re
     public class RepositoryViewHolder extends RecyclerView.ViewHolder {
         private final TextView tituloTextView;
         private final TextView descricaoTextView;
+        private final TextView categoriaTextView;
         private final TextView nomeCanalTextView;
         private final TextView nomeUsuarioTextView;
         private final TextView dataPubTextView;
@@ -440,6 +438,7 @@ public class AdapterRepository extends RecyclerView.Adapter<AdapterRepository.Re
             super(itemView);
             tituloTextView = itemView.findViewById(R.id.titulo_Repository);
             descricaoTextView = itemView.findViewById(R.id.descricao_Repository);
+            categoriaTextView = itemView.findViewById(R.id.categoria_Repository);
             nomeCanalTextView = itemView.findViewById(R.id.nomeCanal_Repository);
             nomeUsuarioTextView = itemView.findViewById(R.id.nomeUsuario_Repository);
             dataPubTextView = itemView.findViewById(R.id.dataPub_Repository);

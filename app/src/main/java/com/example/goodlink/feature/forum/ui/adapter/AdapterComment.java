@@ -12,6 +12,7 @@ import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.goodlink.R;
+import com.google.android.material.button.MaterialButton;
 import com.example.goodlink.feature.forum.ui.model.CommentItemUi;
 
 import java.util.Objects;
@@ -39,14 +40,24 @@ public class AdapterComment extends ListAdapter<CommentItemUi, AdapterComment.Vi
         holder.commentTextView.setText(item.text);
         holder.nameUserTextView.setText(item.userName);
 
-        holder.btnWithLikeComment.setBackgroundResource(
+        // Ícone cheio quando o usuário já curtiu/não curtiu; vazio quando não.
+        setIcon(holder.btnWithLikeComment,
                 item.likedByMe ? R.drawable.with_like : R.drawable.without_like);
-        holder.btnWithDislikeComment.setBackgroundResource(
+        setIcon(holder.btnWithDislikeComment,
                 item.dislikedByMe ? R.drawable.with_dislike : R.drawable.without_dislike);
 
         holder.btnCommentReport.setOnClickListener(v -> listener.onReport(item.repositoryId));
         holder.btnWithLikeComment.setOnClickListener(v -> listener.onLike(item.id));
         holder.btnWithDislikeComment.setOnClickListener(v -> listener.onDislike(item.id));
+    }
+
+    // Os botões são MaterialButton (estilo de ícone M3); o ícone troca, o fundo fica o do tema.
+    private static void setIcon(Button button, int drawableRes) {
+        if (button instanceof MaterialButton) {
+            ((MaterialButton) button).setIconResource(drawableRes);
+        } else {
+            button.setBackgroundResource(drawableRes);
+        }
     }
 
     public interface CommentActionListener {

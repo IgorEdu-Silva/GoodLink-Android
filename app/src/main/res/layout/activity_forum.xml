@@ -10,7 +10,13 @@
     <com.google.android.material.tabs.TabLayout
         android:id="@+id/tabLayoutInfo"
         android:layout_width="match_parent"
-        android:layout_height="60dp"
+        android:layout_height="64dp"
+        style="@style/Widget.Material3.TabLayout"
+        android:background="?attr/colorSurfaceContainer"
+        app:tabIndicatorColor="?attr/colorPrimary"
+        app:tabIndicatorFullWidth="false"
+        app:tabIconTint="@color/tab_icon_tint"
+        app:tabRippleColor="?attr/colorPrimaryContainer"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.0"
@@ -74,11 +80,10 @@
         android:clickable="true"
         android:importantForAccessibility="no"
         android:src="@drawable/write_pencil"
-        app:layout_constraintBottom_toBottomOf="parent"
+        android:layout_margin="16dp"
+        app:backgroundTint="?attr/colorPrimaryContainer"
+        app:tint="?attr/colorOnPrimaryContainer"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.954"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.877" />
+        app:layout_constraintBottom_toTopOf="@+id/tabLayoutInfo" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

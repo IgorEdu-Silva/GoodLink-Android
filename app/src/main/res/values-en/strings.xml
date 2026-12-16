@@ -287,4 +287,16 @@
         <item>Geography</item>
         <item>History</item>
     </string-array>
+    <string name="buscar_links">Search links…</string>
+    <string name="diminuir">Decrease</string>
+    <string name="aumentar">Increase</string>
+    <string name="entrar_sem_conta">Continue without an account</string>
+    <string name="entrar_com_google">Sign in with Google</string>
+    <string name="entrar_com_github">Sign in with GitHub</string>
+    <string name="fechar">Close</string>
+    <string name="like">Like</string>
+    <string name="dislike">Dislike</string>
+    <string name="opcional">Optional</string>
+    <string name="tela_cheia">Full screen</string>
+    <string name="sair_da_tela_cheia">Exit full screen</string>
 </resources>

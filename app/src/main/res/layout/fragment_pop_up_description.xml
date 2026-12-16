@@ -1,40 +1,56 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Pop-up da descrição completa (M3). A altura acompanha o texto até um limite; passou disso, o texto rola.
+     O botão ao lado do fechar alterna entre pop-up e tela cheia (PopUpDescription). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/popUpDescription"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/white"
-    tools:context=".feature.forum.ui.popup.PopUpDescription">
+    android:orientation="vertical"
+    android:paddingHorizontal="24dp"
+    android:paddingTop="8dp"
+    android:paddingBottom="24dp">
 
-    <Button
-        android:id="@+id/closeButton"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
-        android:background="@drawable/close"
-        app:layout_constraintBottom_toBottomOf="@+id/fullDescription"
-        app:layout_constraintEnd_toEndOf="@+id/fullDescription"
-        app:layout_constraintHorizontal_bias="1.0"
-        app:layout_constraintStart_toStartOf="@+id/fullDescription"
-        app:layout_constraintTop_toTopOf="@+id/fullDescription"
-        app:layout_constraintVertical_bias="0.0"
-        tools:ignore="SpeakableTextPresentCheck,VisualLintOverlap,TouchTargetSizeCheck" />
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="end"
+        android:layout_marginEnd="-12dp"
+        android:orientation="horizontal">
 
-    <TextView
-        android:id="@+id/fullDescription"
-        android:layout_width="0dp"
+        <Button
+            android:id="@+id/fullscreenButton"
+            style="@style/GoodLink.Button.Icon"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:contentDescription="@string/tela_cheia"
+            app:icon="@drawable/ic_open_in_full" />
+
+        <Button
+            android:id="@+id/closeButton"
+            style="@style/GoodLink.Button.Icon"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:contentDescription="@string/fechar"
+            app:icon="@drawable/close" />
+    </LinearLayout>
+
+    <!-- 0dp + peso: no pop-up (altura livre) mede o texto; com altura limitada/tela cheia, ocupa o resto e rola. -->
+    <ScrollView
+        android:id="@+id/descriptionScroll"
+        android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:gravity="center"
-        android:importantForAutofill="no"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHeight_percent="0.9"
-        app:layout_constraintHorizontal_bias="0.487"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.493"
-        app:layout_constraintWidth_percent="0.9"
-        tools:ignore="LabelFor,TextFields,SpeakableTextPresentCheck,VisualLintTextFieldSize" />
+        android:layout_weight="1"
+        android:fadeScrollbars="false"
+        android:scrollbarStyle="outsideOverlay">
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+        <TextView
+            android:id="@+id/fullDescription"
+            android:importantForAutofill="no"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:lineSpacingMultiplier="1.15"
+            android:textAppearance="?attr/textAppearanceBodyLarge"
+            android:textColor="?attr/colorOnSurface" />
+    </ScrollView>
+</LinearLayout>

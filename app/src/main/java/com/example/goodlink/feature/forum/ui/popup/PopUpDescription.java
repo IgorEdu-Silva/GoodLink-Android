@@ -1,24 +1,33 @@
 package com.example.goodlink.feature.forum.ui.popup;
 
+import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
 import android.util.DisplayMetrics;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.Window;
 import android.widget.Button;
 import android.widget.TextView;
 
 import androidx.annotation.Nullable;
-import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.DialogFragment;
 
 import com.example.goodlink.R;
+import com.google.android.material.button.MaterialButton;
+import com.google.android.material.color.MaterialColors;
 
 public class PopUpDescription extends DialogFragment {
     private String fullDescriptionText;
     private static final String FULL_DESCRIPTION_KEY = "fullDescription";
+    private static final String FULLSCREEN_KEY = "fullscreen";
+    // No modo pop-up, a altura acompanha o texto até esta fração da tela; passou disso, o texto rola.
+    private static final float MAX_POPUP_HEIGHT = 0.6f;
+
+    private boolean fullscreen;
+    private View rootView;
+    private MaterialButton fullscreenButton;
 
     public PopUpDescription() {
     }
@@ -36,78 +45,75 @@ public class PopUpDescription extends DialogFragment {
         super.onCreate(savedInstanceState);
         setStyle(DialogFragment.STYLE_NORMAL, R.style.customDialogStyle);
         setCancelable(false);
+        if (savedInstanceState != null) {
+            fullscreen = savedInstanceState.getBoolean(FULLSCREEN_KEY, false);
+        }
     }
-
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.fragment_pop_up_description, container, false);
+        rootView = inflater.inflate(R.layout.fragment_pop_up_description, container, false);
 
-        ConstraintLayout popUpDescription = view.findViewById(R.id.popUpDescription);
-
-        TextView fullDescriptionTextView = view.findViewById(R.id.fullDescription);
-        Button closeButton = view.findViewById(R.id.closeButton);
-
-        int nightModeFlags = getContext().getResources().getConfiguration().uiMode &
-                android.content.res.Configuration.UI_MODE_NIGHT_MASK;
-
-        switch (nightModeFlags) {
-            case android.content.res.Configuration.UI_MODE_NIGHT_YES:
-                fullDescriptionTextView.setTextColor(ContextCompat.getColor(getContext(), R.color.white));
-                fullDescriptionTextView.setBackgroundColor(ContextCompat.getColor(getContext(), R.color.black_background));
-                popUpDescription.setBackgroundColor(ContextCompat.getColor(getContext(), R.color.black_background));
-                break;
-
-            case android.content.res.Configuration.UI_MODE_NIGHT_NO:
-                fullDescriptionTextView.setTextColor(ContextCompat.getColor(getContext(), R.color.black));
-                fullDescriptionTextView.setBackgroundColor(ContextCompat.getColor(getContext(), R.color.white_background));
-                popUpDescription.setBackgroundColor(ContextCompat.getColor(getContext(), R.color.white_background));
-                break;
-
-            case android.content.res.Configuration.UI_MODE_NIGHT_UNDEFINED:
-                break;
-        }
-
-        closeButton.setBackgroundTintList(ContextCompat.getColorStateList(getContext(), R.color.light_blue));
+        // Cores e fundo vêm do tema M3 (layout + customDialogStyle), nos modos claro e escuro.
+        TextView fullDescriptionTextView = rootView.findViewById(R.id.fullDescription);
+        Button closeButton = rootView.findViewById(R.id.closeButton);
+        fullscreenButton = rootView.findViewById(R.id.fullscreenButton);
 
         if (getArguments() != null) {
             fullDescriptionText = getArguments().getString(FULL_DESCRIPTION_KEY);
-            Log.d("PopUpDescription", "Full Description: " + fullDescriptionText);
         }
 
         if (fullDescriptionTextView != null) {
             fullDescriptionTextView.setText(fullDescriptionText);
-            Log.d("PopUpDescription", "TextView set with text: " + fullDescriptionText);
         }
 
-        closeButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                dismiss();
-            }
+        closeButton.setOnClickListener(v -> dismiss());
+        fullscreenButton.setOnClickListener(v -> {
+            fullscreen = !fullscreen;
+            applyWindowSize();
         });
 
-        return view;
+        return rootView;
+    }
+
+    @Override
+    public void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putBoolean(FULLSCREEN_KEY, fullscreen);
     }
 
     @Override
     public void onStart() {
         super.onStart();
-        DisplayMetrics displayMetrics = new DisplayMetrics();
-        getActivity().getWindowManager().getDefaultDisplay().getMetrics(displayMetrics);
-        int screenWidth = displayMetrics.widthPixels;
-        int screenHeight = displayMetrics.heightPixels;
-        int dialogWidth = (int) (screenWidth * 0.9);
-        int dialogHeight = (int) (screenHeight * 0.4);
+        applyWindowSize();
+    }
 
-        if (screenWidth > 1080 && screenHeight > 2400) {
-            dialogHeight = (int) (screenHeight * 0.25);
+    // Pop-up: 90% da largura e altura do texto (até MAX_POPUP_HEIGHT da tela). Tela cheia: a tela toda.
+    private void applyWindowSize() {
+        if (getDialog() == null || getDialog().getWindow() == null || getActivity() == null) return;
+        Window window = getDialog().getWindow();
+
+        fullscreenButton.setIconResource(fullscreen ? R.drawable.ic_close_fullscreen : R.drawable.ic_open_in_full);
+        fullscreenButton.setContentDescription(getString(fullscreen ? R.string.sair_da_tela_cheia : R.string.tela_cheia));
+
+        if (fullscreen) {
+            window.setBackgroundDrawable(new ColorDrawable(MaterialColors.getColor(rootView,
+                    com.google.android.material.R.attr.colorSurfaceContainerHigh)));
+            window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+            return;
         }
 
-        if (getDialog() != null && getDialog().getWindow() != null) {
-            getDialog().getWindow().setLayout(dialogWidth, dialogHeight);
-            getDialog().getWindow().getDecorView().requestLayout();
-        }
+        DisplayMetrics displayMetrics = getResources().getDisplayMetrics();
+        int dialogWidth = (int) (displayMetrics.widthPixels * 0.9);
+        int maxHeight = (int) (displayMetrics.heightPixels * MAX_POPUP_HEIGHT);
+
+        rootView.measure(
+                View.MeasureSpec.makeMeasureSpec(dialogWidth, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        int dialogHeight = Math.min(rootView.getMeasuredHeight(), maxHeight);
+
+        window.setBackgroundDrawable(ContextCompat.getDrawable(requireContext(), R.drawable.dialog_background));
+        window.setLayout(dialogWidth, dialogHeight);
     }
 }

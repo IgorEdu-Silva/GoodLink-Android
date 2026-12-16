@@ -1,365 +1,277 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+<!-- Configurações (Material 3): seções com rótulo e itens agrupados em cards, no estilo do Settings do Android 16.
+     Tudo rola, para caber com qualquer tamanho de fonte. Os IDs são os que o FragmentPageUserSettings usa. -->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/fragmentPageUserSettings"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:fillViewport="true"
     tools:context=".feature.auth.ui.settings.FragmentPageUserSettings">
-
-    <TextView
-        android:id="@+id/textConfigName"
-        android:layout_width="180dp"
-        android:layout_height="35dp"
-        android:gravity="center"
-        android:text="@string/configura_es"
-        android:textSize="20sp"
-        android:textStyle="bold"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.497"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.014"
-        tools:ignore="TextSizeCheck" />
 
     <LinearLayout
         android:id="@+id/containerConfigApp"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:layout_marginTop="30dp"
-        app:layout_constraintBottom_toTopOf="@+id/btnLogoutConfig"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/textConfigName"
-        app:layout_constraintWidth_percent="0.98">
+        android:paddingHorizontal="16dp"
+        android:paddingBottom="24dp">
+
+        <TextView
+            android:id="@+id/textConfigName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="64dp"
+            android:gravity="center_vertical"
+            android:text="@string/configura_es"
+            android:textAppearance="@style/GoodLink.Text.ScreenTitle" />
 
         <TextView
             android:id="@+id/topic_app_account"
             android:layout_width="match_parent"
-            android:layout_height="20dp"
-            android:layout_weight="0"
-            android:paddingStart="10dp"
-            android:gravity="start|center"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:paddingHorizontal="16dp"
+            android:paddingBottom="8dp"
             android:text="@string/configuracoes_da_conta"
-            android:textSize="14sp"
-            tools:ignore="HardcodedText,RtlSymmetry,TextSizeCheck" />
+            android:textAppearance="@style/GoodLink.Text.SectionLabel" />
 
-        <LinearLayout
-            android:id="@+id/containerConfigAccount"
+        <com.google.android.material.card.MaterialCardView
+            style="@style/GoodLink.Card.Group"
             android:layout_width="match_parent"
-            android:layout_height="10dp"
-            android:layout_weight="0.3"
-            android:orientation="horizontal">
+            android:layout_height="wrap_content">
 
-            <ImageView
-                android:id="@+id/ico_config_account"
-                android:layout_width="50dp"
-                android:layout_height="match_parent"
-                android:layout_weight="0"
-                android:importantForAccessibility="no"
-                android:scaleType="center"
-                android:src="@drawable/account"
-                tools:ignore="ContentDescription,InefficientWeight,NestedWeights" />
-
-            <TextView
-                android:id="@+id/text_config_account"
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:gravity="center|start"
-                android:paddingStart="10dp"
-                android:text="@string/conta"
-                android:textSize="20sp"
-                tools:ignore="HardcodedText,RtlSymmetry" />
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
 
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
 
-        </LinearLayout>
+                    <ImageView
+                        android:id="@+id/ico_config_account"
+                        style="@style/GoodLink.Settings.ItemIcon"
+                        android:src="@drawable/account" />
 
-        <FrameLayout
-            android:id="@+id/container_config_acocunt"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
+                    <TextView
+                        android:id="@+id/text_config_account"
+                        style="@style/GoodLink.Settings.ItemText"
+                        android:text="@string/conta" />
+                </LinearLayout>
+                <com.google.android.material.divider.MaterialDivider
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="56dp" />
 
-        <LinearLayout
-            android:id="@+id/containerConfigSecurity"
-            android:layout_width="match_parent"
-            android:layout_height="10dp"
-            android:layout_weight="0.3"
-            android:orientation="horizontal">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
 
-            <ImageView
-                android:id="@+id/ico_config_security"
-                android:layout_width="50dp"
-                android:layout_height="match_parent"
-                android:layout_weight="0"
-                android:importantForAccessibility="no"
-                android:scaleType="center"
-                android:src="@drawable/security"
-                tools:ignore="ContentDescription,InefficientWeight,NestedWeights" />
+                    <ImageView
+                        android:id="@+id/ico_config_security"
+                        style="@style/GoodLink.Settings.ItemIcon"
+                        android:src="@drawable/security" />
 
-            <TextView
-                android:id="@+id/text_config_security"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:gravity="center|start"
-                android:paddingStart="10dp"
-                android:text="@string/privacidade"
-                android:textSize="20sp"
-                tools:ignore="HardcodedText,RtlSymmetry" />
-        </LinearLayout>
+                    <TextView
+                        android:id="@+id/text_config_security"
+                        style="@style/GoodLink.Settings.ItemText"
+                        android:text="@string/privacidade" />
+                </LinearLayout>
 
-        <FrameLayout
-            android:id="@+id/container_config_privacy"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
 
         <TextView
             android:id="@+id/topic_app_theme"
             android:layout_width="match_parent"
-            android:layout_height="20dp"
-            android:layout_weight="0"
-            android:paddingStart="10dp"
-            android:gravity="start|center"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:paddingHorizontal="16dp"
+            android:paddingBottom="8dp"
             android:text="@string/configuracoes_do_aplicativo"
-            android:textSize="14sp"
-            tools:ignore="HardcodedText,RtlSymmetry,TextSizeCheck" />
+            android:textAppearance="@style/GoodLink.Text.SectionLabel" />
 
-        <LinearLayout
-            android:id="@+id/containerConfigTheme"
+        <com.google.android.material.card.MaterialCardView
+            style="@style/GoodLink.Card.Group"
             android:layout_width="match_parent"
-            android:layout_height="10dp"
-            android:layout_weight="0.3"
-            android:orientation="horizontal">
+            android:layout_height="wrap_content">
 
-            <ImageView
-                android:id="@+id/ico_config_apparence"
-                android:layout_width="50dp"
-                android:layout_height="match_parent"
-                android:layout_weight="0"
-                android:importantForAccessibility="no"
-                android:scaleType="center"
-                android:src="@drawable/theme"
-                tools:ignore="ContentDescription,NestedWeights" />
-
-            <TextView
-                android:id="@+id/text_config_apparence"
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:gravity="center|start"
-                android:importantForAccessibility="no"
-                android:paddingStart="10dp"
-                android:text="@string/apar_ncia"
-                android:textSize="20sp"
-                tools:ignore="HardcodedText,RtlSymmetry" />
-        </LinearLayout>
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
 
-        <FrameLayout
-            android:id="@+id/container_config_apparence"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
 
-        <LinearLayout
-            android:id="@+id/containerConfigAccessibility"
-            android:layout_width="match_parent"
-            android:layout_height="10dp"
-            android:layout_weight="0.3"
-            android:orientation="horizontal">
+                    <ImageView
+                        android:id="@+id/ico_config_apparence"
+                        style="@style/GoodLink.Settings.ItemIcon"
+                        android:src="@drawable/theme" />
 
-            <ImageView
-                android:id="@+id/ico_config_accessibility"
-                android:layout_width="50dp"
-                android:layout_height="match_parent"
-                android:layout_weight="0"
-                android:contentDescription="TODO"
-                android:importantForAccessibility="no"
-                android:scaleType="center"
-                android:src="@drawable/accessibility"
-                tools:ignore="ContentDescription,HardcodedText,NestedWeights" />
+                    <TextView
+                        android:id="@+id/text_config_apparence"
+                        style="@style/GoodLink.Settings.ItemText"
+                        android:text="@string/apar_ncia" />
+                </LinearLayout>
+                <com.google.android.material.divider.MaterialDivider
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="56dp" />
 
-            <TextView
-                android:id="@+id/text_config_accessibility"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:gravity="center|start"
-                android:paddingStart="10dp"
-                android:text="@string/acessibilidade"
-                android:textSize="20sp"
-                tools:ignore="HardcodedText,RtlSymmetry" />
-        </LinearLayout>
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
 
-        <LinearLayout
-            android:id="@+id/containerConfigLanguage"
-            android:layout_width="match_parent"
-            android:layout_height="10dp"
-            android:layout_weight="0.3"
-            android:orientation="horizontal">
+                    <ImageView
+                        android:id="@+id/ico_config_accessibility"
+                        style="@style/GoodLink.Settings.ItemIcon"
+                        android:src="@drawable/accessibility" />
 
-            <ImageView
-                android:id="@+id/ico_config_language"
-                android:layout_width="50dp"
-                android:layout_height="match_parent"
-                android:layout_weight="0"
-                android:contentDescription="TODO"
-                android:importantForAccessibility="no"
-                android:scaleType="center"
-                android:src="@drawable/language"
-                tools:ignore="ContentDescription,HardcodedText,NestedWeights" />
+                    <TextView
+                        android:id="@+id/text_config_accessibility"
+                        style="@style/GoodLink.Settings.ItemText"
+                        android:text="@string/acessibilidade" />
+                </LinearLayout>
+                <com.google.android.material.divider.MaterialDivider
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="56dp" />
 
-            <TextView
-                android:id="@+id/text_config_language"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:gravity="center|start"
-                android:paddingStart="10dp"
-                android:text="@string/linguagem"
-                android:textSize="20sp"
-                tools:ignore="HardcodedText,RtlSymmetry" />
-        </LinearLayout>
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
 
-        <FrameLayout
-            android:id="@+id/container_config_language"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
+                    <ImageView
+                        android:id="@+id/ico_config_language"
+                        style="@style/GoodLink.Settings.ItemIcon"
+                        android:src="@drawable/language" />
 
-        <LinearLayout
-            android:id="@+id/containerConfigNotifications"
-            android:layout_width="match_parent"
-            android:layout_height="10dp"
-            android:layout_weight="0.3"
-            android:orientation="horizontal">
+                    <TextView
+                        android:id="@+id/text_config_language"
+                        style="@style/GoodLink.Settings.ItemText"
+                        android:text="@string/linguagem" />
+                </LinearLayout>
+                <com.google.android.material.divider.MaterialDivider
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="56dp" />
 
-            <ImageView
-                android:id="@+id/ico_config_notifications"
-                android:layout_width="50dp"
-                android:layout_height="match_parent"
-                android:layout_weight="0"
-                android:importantForAccessibility="no"
-                android:scaleType="center"
-                android:src="@drawable/notifications"
-                tools:ignore="ContentDescription,NestedWeights" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
 
-            <TextView
-                android:id="@+id/text_config_notifications"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:gravity="center|start"
-                android:paddingStart="10dp"
-                android:text="@string/notifica_es"
-                android:textSize="20sp"
-                tools:ignore="HardcodedText,RtlSymmetry" />
-        </LinearLayout>
+                    <ImageView
+                        android:id="@+id/ico_config_notifications"
+                        style="@style/GoodLink.Settings.ItemIcon"
+                        android:src="@drawable/notifications" />
 
-        <FrameLayout
-            android:id="@+id/container_config_notification"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
+                    <TextView
+                        android:id="@+id/text_config_notifications"
+                        style="@style/GoodLink.Settings.ItemText"
+                        android:text="@string/notifica_es" />
+                </LinearLayout>
+
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
 
         <TextView
             android:id="@+id/topic_app_support"
             android:layout_width="match_parent"
-            android:layout_height="20dp"
-            android:layout_weight="0"
-            android:paddingStart="10dp"
-            android:gravity="start|center"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:paddingHorizontal="16dp"
+            android:paddingBottom="8dp"
             android:text="@string/suporte"
-            android:textSize="14sp"
-            tools:ignore="HardcodedText,RtlSymmetry,TextSizeCheck" />
+            android:textAppearance="@style/GoodLink.Text.SectionLabel" />
 
-        <LinearLayout
-            android:id="@+id/containerConfigSupport"
+        <com.google.android.material.card.MaterialCardView
+            style="@style/GoodLink.Card.Group"
             android:layout_width="match_parent"
-            android:layout_height="10dp"
-            android:layout_weight="0.3"
-            android:orientation="horizontal">
+            android:layout_height="wrap_content">
 
-            <ImageView
-                android:id="@+id/ico_config_support"
-                android:layout_width="50dp"
-                android:layout_height="match_parent"
-                android:layout_weight="0"
-                android:importantForAccessibility="no"
-                android:scaleType="center"
-                android:src="@drawable/support"
-                tools:ignore="ContentDescription,NestedWeights" />
-
-            <TextView
-                android:id="@+id/text_config_support"
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:gravity="center|start"
-                android:paddingStart="10dp"
-                android:text="@string/suporte"
-                android:textSize="20sp"
-                tools:ignore="HardcodedText,RtlSymmetry" />
-        </LinearLayout>
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
 
-        <FrameLayout
-            android:id="@+id/container_config_support"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:id="@+id/ico_config_support"
+                        style="@style/GoodLink.Settings.ItemIcon"
+                        android:src="@drawable/support" />
+
+                    <TextView
+                        android:id="@+id/text_config_support"
+                        style="@style/GoodLink.Settings.ItemText"
+                        android:text="@string/suporte" />
+                </LinearLayout>
+
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
 
         <TextView
             android:id="@+id/topic_app_news"
             android:layout_width="match_parent"
-            android:layout_height="20dp"
-            android:layout_weight="0"
-            android:paddingStart="10dp"
-            android:gravity="start|center"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:paddingHorizontal="16dp"
+            android:paddingBottom="8dp"
             android:text="@string/novidades"
-            android:textSize="14sp"
-            tools:ignore="HardcodedText,RtlSymmetry,TextSizeCheck" />
+            android:textAppearance="@style/GoodLink.Text.SectionLabel" />
 
-        <LinearLayout
-            android:id="@+id/containerConfigNews"
+        <com.google.android.material.card.MaterialCardView
+            style="@style/GoodLink.Card.Group"
             android:layout_width="match_parent"
-            android:layout_height="10dp"
-            android:layout_weight="0.3"
-            android:orientation="horizontal">
+            android:layout_height="wrap_content">
 
-            <ImageView
-                android:id="@+id/ico_config_news"
-                android:layout_width="50dp"
-                android:layout_height="match_parent"
-                android:layout_weight="0"
-                android:importantForAccessibility="no"
-                android:scaleType="center"
-                android:src="@drawable/news"
-                tools:ignore="ContentDescription,NestedWeights" />
-
-            <TextView
-                android:id="@+id/text_config_news"
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:gravity="center|start"
-                android:paddingStart="10dp"
-                android:text="@string/novidades"
-                android:textSize="20sp"
-                tools:ignore="HardcodedText,RtlSymmetry" />
-        </LinearLayout>
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
 
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:id="@+id/ico_config_news"
+                        style="@style/GoodLink.Settings.ItemIcon"
+                        android:src="@drawable/news" />
+
+                    <TextView
+                        android:id="@+id/text_config_news"
+                        style="@style/GoodLink.Settings.ItemText"
+                        android:text="@string/novidades" />
+                </LinearLayout>
+
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnLogoutConfig"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:minHeight="56dp"
+            android:text="@string/desconectar" />
     </LinearLayout>
-
-    <Button
-        android:id="@+id/btnLogoutConfig"
-        android:layout_width="0dp"
-        android:layout_height="50dp"
-        android:background="@drawable/border"
-        android:gravity="center"
-        android:text="@string/desconectar"
-        android:textAllCaps="false"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.992"
-        app:layout_constraintWidth_percent="0.95"
-        tools:ignore="TextContrastCheck,VisualLintButtonSize" />
-
-</androidx.constraintlayout.widget.ConstraintLayout>
+</androidx.core.widget.NestedScrollView>

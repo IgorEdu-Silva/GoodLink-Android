@@ -22,6 +22,7 @@ import com.example.goodlink.infrastructure.notification.HelperNotification;
 import android.content.Context;
 import com.example.goodlink.infrastructure.session.FontSettingsRepositoryImplementation;
 import com.example.goodlink.infrastructure.ui.font.FontScaleApplier;
+import com.google.android.material.color.MaterialColors;
 
 public class RegisterActivity extends AppCompatActivity implements RegisterController.Ui {
 
@@ -84,7 +85,8 @@ public class RegisterActivity extends AppCompatActivity implements RegisterContr
     }
 
     private void setupLinks() {
-        int linkColor = 0xFF0099DD;
+        // Cor primária do tema (claro/escuro) no lugar do ciano fixo.
+        int linkColor = MaterialColors.getColor(this, androidx.appcompat.R.attr.colorPrimary, 0xFF0099DD);
 
         checkBoxServices.setText(
                 RegisterTextLinks.build(

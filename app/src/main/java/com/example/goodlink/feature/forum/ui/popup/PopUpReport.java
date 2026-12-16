@@ -12,8 +12,6 @@ import android.widget.RadioGroup;
 import android.widget.Toast;
 
 import androidx.annotation.Nullable;
-import androidx.constraintlayout.widget.ConstraintLayout;
-import androidx.core.content.ContextCompat;
 import androidx.fragment.app.DialogFragment;
 
 import com.example.goodlink.R;
@@ -64,7 +62,6 @@ public class PopUpReport extends DialogFragment {
                              Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_pop_up_report, container, false);
 
-        ConstraintLayout popUpReport = view.findViewById(R.id.popUpReport);
         optionsReport = view.findViewById((R.id.optionsReport));
         firstOption = view.findViewById(R.id.firstOption);
         secondOption = view.findViewById(R.id.secondOption);
@@ -75,49 +72,14 @@ public class PopUpReport extends DialogFragment {
         Button closeButton = view.findViewById(R.id.closeButton);
         sendReport = view.findViewById(R.id.sendReport);
         sendReport.setEnabled(false);
-        sendReport.setTextColor(ContextCompat.getColor(getContext(), R.color.gray));
-
-        int nightModeFlags = getContext().getResources().getConfiguration().uiMode &
-                android.content.res.Configuration.UI_MODE_NIGHT_MASK;
-
-        switch (nightModeFlags) {
-            case android.content.res.Configuration.UI_MODE_NIGHT_YES:
-                popUpReport.setBackgroundColor(ContextCompat.getColor(getContext(), R.color.black_background));
-                firstOption.setTextColor(ContextCompat.getColor(getContext(), R.color.white));
-                secondOption.setTextColor(ContextCompat.getColor(getContext(), R.color.white));
-                thirdOption.setTextColor(ContextCompat.getColor(getContext(), R.color.white));
-                forthOption.setTextColor(ContextCompat.getColor(getContext(), R.color.white));
-                fifthOption.setTextColor(ContextCompat.getColor(getContext(), R.color.white));
-                optionsReport.setBackgroundColor(ContextCompat.getColor(getContext(), R.color.black_background));
-                closeButton.setTextColor(ContextCompat.getColor(getContext(), R.color.white));
-                break;
-
-            case android.content.res.Configuration.UI_MODE_NIGHT_NO:
-                popUpReport.setBackgroundColor(ContextCompat.getColor(getContext(), R.color.white_background));
-                firstOption.setTextColor(ContextCompat.getColor(getContext(), R.color.black));
-                secondOption.setTextColor(ContextCompat.getColor(getContext(), R.color.black));
-                thirdOption.setTextColor(ContextCompat.getColor(getContext(), R.color.black));
-                forthOption.setTextColor(ContextCompat.getColor(getContext(), R.color.black));
-                fifthOption.setTextColor(ContextCompat.getColor(getContext(), R.color.black));
-                optionsReport.setBackgroundColor(ContextCompat.getColor(getContext(), R.color.white_background));
-                closeButton.setTextColor(ContextCompat.getColor(getContext(), R.color.black));
-                break;
-
-            case android.content.res.Configuration.UI_MODE_NIGHT_UNDEFINED:
-                break;
-        }
+        // Cores vêm do tema M3 (layout + customDialogStyle); o estado desabilitado do botão já fica apagado.
 
         optionsReport.setOnCheckedChangeListener(new RadioGroup.OnCheckedChangeListener() {
             @Override
             public void onCheckedChanged(RadioGroup group, int checkedId) {
                 sendReport.setEnabled(true);
-                sendReport.setTextColor(ContextCompat.getColor(getContext(), nightModeFlags == android.content.res.Configuration.UI_MODE_NIGHT_YES ?
-                        R.color.white : R.color.black));
             }
         });
-
-        closeButton.setBackgroundTintList(ContextCompat.getColorStateList(getContext(), R.color.light_blue));
-        sendReport.setBackgroundTintList(ContextCompat.getColorStateList(getContext(), R.color.light_blue));
 
         closeButton.setOnClickListener(new View.OnClickListener() {
             @Override

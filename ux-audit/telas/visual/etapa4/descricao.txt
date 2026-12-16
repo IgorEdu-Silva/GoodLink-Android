@@ -1,0 +1,4 @@
+FrameLayout id=content   [54,726][1026,1614]
+LinearLayout id=popUpDescription   [54,726][1026,1614]
+Button id=closeButton 'Fechar' [toque] [869,747][995,873]
+TextView id=fullDescription 'Série de estratégia em tempo real que atravessa civilizações da Idade da Pedra à Idade Moderna. Boa porta de entrada para discutir economia, guerra e tecnologia ao longo dos séculos.'  [117,873][963,1182]

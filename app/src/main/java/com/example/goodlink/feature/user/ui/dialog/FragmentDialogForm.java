@@ -1,10 +1,6 @@
 package com.example.goodlink.feature.user.ui.dialog;
 
 import android.app.Dialog;
-import android.app.UiModeManager;
-import android.content.Context;
-import android.content.res.ColorStateList;
-import android.os.Build;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -19,7 +15,6 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.core.content.ContextCompat;
 import androidx.fragment.app.DialogFragment;
 
 import com.example.goodlink.R;
@@ -34,6 +29,7 @@ import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import com.google.android.material.color.MaterialColors;
 
 public class FragmentDialogForm extends DialogFragment {
     public static final String RESULT_REPOSITORY_CREATED = "repository_created";
@@ -50,10 +46,7 @@ public class FragmentDialogForm extends DialogFragment {
 
         btnBackForm = view.findViewById(R.id.btnBackForm);
         Button btnSend = view.findViewById(R.id.btnSend_Form);
-        int colorBtn = ContextCompat.getColor(requireContext(), R.color.light_blue);
-        int textColorBtn = ContextCompat.getColor(requireContext(), isDarkMode() ? R.color.white : R.color.black);
-        btnSend.setTextColor(textColorBtn);
-        btnSend.setBackgroundTintList(ColorStateList.valueOf(colorBtn));
+        // Botão e textos usam as cores do tema M3 do app (claro/escuro), não as do sistema.
 
         Spinner spinner = view.findViewById(R.id.categories);
 
@@ -68,7 +61,7 @@ public class FragmentDialogForm extends DialogFragment {
 
         setSpinnerTextColor(spinner);
 
-        int textColor = ContextCompat.getColor(requireContext(), R.color.black);
+        int textColor = themeTextColor(spinner);
 
         if (view instanceof TextView) {
             ((TextView) spinner.getSelectedView()).setTextColor(textColor);
@@ -77,7 +70,7 @@ public class FragmentDialogForm extends DialogFragment {
         spinner.post(() -> {
            View selectedView = spinner.getSelectedView();
            if (selectedView instanceof TextView) {
-                ((TextView) spinner.getSelectedView()).setTextColor(getResources().getColor(R.color.black));
+                ((TextView) spinner.getSelectedView()).setTextColor(textColor);
            }
         });
 
@@ -110,7 +103,7 @@ public class FragmentDialogForm extends DialogFragment {
                 ? PortugueseResources.get(requireContext()).getStringArray(R.array.categories)[categoriaPos]
                 : "";
 
-        if (titulo.isEmpty() || descricao.isEmpty() || nomeCanal.isEmpty() || iframe.isEmpty() || urlCanal.isEmpty() || categoria.isEmpty()) {
+        if (titulo.isEmpty() || descricao.isEmpty() || nomeCanal.isEmpty() || categoria.isEmpty()) {
             Toast.makeText(getActivity(), R.string.preencha_todos_os_campos_ponto, Toast.LENGTH_SHORT).show();
             return;
         }
@@ -164,29 +157,16 @@ public class FragmentDialogForm extends DialogFragment {
 
 
     private void setSpinnerTextColor(Spinner spinner) {
-        int color = getResources().getColor(getSpinnerTextColor());
+        int color = themeTextColor(spinner);
         View selectedView = spinner.getSelectedView();
         if (selectedView instanceof TextView) {
             ((TextView) selectedView).setTextColor(color);
         }
     }
 
-    private int getSpinnerTextColor() {
-        if (isDarkMode()) {
-            return R.color.white;
-        } else {
-            return R.color.black;
-        }
-    }
-
-    private boolean isDarkMode() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            UiModeManager uiModeManager = (UiModeManager) requireContext().getSystemService(Context.UI_MODE_SERVICE);
-            int currentMode = uiModeManager.getNightMode();
-            return currentMode == UiModeManager.MODE_NIGHT_YES;
-        } else {
-            return false;
-        }
+    // Cor de texto do tema do app (colorOnSurface), que segue o claro/escuro escolhido no app.
+    private int themeTextColor(View view) {
+        return MaterialColors.getColor(view, com.google.android.material.R.attr.colorOnSurface);
     }
 
     @Override

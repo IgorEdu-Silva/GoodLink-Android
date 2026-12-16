@@ -1,0 +1,8 @@
+FrameLayout id=content   [0,81][1080,2301]
+LinearLayout id=popUpDescription   [0,81][1080,2301]
+Button id=fullscreenButton 'Sair da tela cheia' [toque] [797,102][923,228]
+Button id=closeButton 'Fechar' [toque] [923,102][1049,228]
+ScrollView id=descriptionScroll   [63,228][1017,2238]
+TextView id=fullDescription 'Jogo diário de adivinhar uma palavra de cinco letras em português. Ótimo para vocabulário, ortografia e acentuação.'  [63,228][1017,411]
+View id=statusBarBackground   [0,0][1080,81]
+View id=navigationBarBackground   [0,2301][1080,2340]

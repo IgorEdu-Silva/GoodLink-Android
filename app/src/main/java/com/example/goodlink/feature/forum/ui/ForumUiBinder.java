@@ -30,6 +30,7 @@ public final class ForumUiBinder {
     private ViewPager2 viewPager;
     private TabLayout tabLayout;
     private FloatingActionButton fab;
+    private int lastSelectedPage = -1;
 
     public ForumUiBinder(AppCompatActivity activity, UiActions actions) {
         this.activity = activity;
@@ -77,9 +78,30 @@ public final class ForumUiBinder {
         fab.setVisibility(position == TAB_SETTINGS ? View.GONE : View.VISIBLE);
 
         View container = activity.findViewById(R.id.containerAccount);
+        FragmentManager fm = activity.getSupportFragmentManager();
+
+        // Quando a Activity é recriada (ex.: troca de tema na Aparência), o ViewPager2 reenvia a aba atual.
+        // Nesse primeiro aviso, se havia uma subpágina aberta (pilha restaurada), ela continua visível,
+        // para o "Voltar" do sistema voltar a Configurações em vez de fechar o app.
+        boolean firstDispatch = lastSelectedPage == -1;
+        lastSelectedPage = position;
+        if (firstDispatch && position == TAB_SETTINGS && fm.getBackStackEntryCount() > 0
+                && fm.findFragmentById(R.id.containerAccount) != null) {
+            if (container != null) {
+                container.setVisibility(View.VISIBLE);
+                // O aviso que esconde o container ao esvaziar a pilha se perde na recriação; registra de novo.
+                fm.addOnBackStackChangedListener(() -> {
+                    if (fm.findFragmentById(R.id.containerAccount) == null
+                            && container.getVisibility() == View.VISIBLE) {
+                        container.setVisibility(View.INVISIBLE);
+                    }
+                });
+            }
+            return;
+        }
+
         if (container != null) container.setVisibility(View.INVISIBLE);
 
-        FragmentManager fm = activity.getSupportFragmentManager();
         if (fm.getBackStackEntryCount() > 0) {
             fm.popBackStackImmediate(null, FragmentManager.POP_BACK_STACK_INCLUSIVE);
         }

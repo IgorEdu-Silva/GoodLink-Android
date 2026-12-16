@@ -24,6 +24,9 @@ import com.example.goodlink.feature.auth.ui.settings.FragmentPageUserSettings;
 import com.example.goodlink.R;
 import com.example.goodlink.infrastructure.session.FontSettingsRepositoryImplementation;
 
+import java.util.Map;
+import java.util.WeakHashMap;
+
 public class FragmentPageUserApparence extends Fragment {
     private ImageButton btnBackApparence, chanceFontSizeLess, chanceFontSizeMore;
     private Button btnResetDefault, btnConfirmChangeFontSize;
@@ -32,6 +35,9 @@ public class FragmentPageUserApparence extends Fragment {
     private Switch syncThemeToggle;
     private SeekBar chanceFontSize;
     private float pendingFontSize;
+    // Tamanho salvo (com o qual a tela foi desenhada) e o tamanho original de cada texto, base da prévia.
+    private float savedFontSize = 14f;
+    private final Map<TextView, Float> baseTextSizesPx = new WeakHashMap<>();
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
@@ -41,7 +47,8 @@ public class FragmentPageUserApparence extends Fragment {
         initUi(view);
         setupListener(view);
         syncTheme();
-        chanceFontSize.setProgress((int) ((loadFontSize() - 10f) * 5));
+        savedFontSize = loadFontSize() > 0f ? loadFontSize() : 14f;
+        chanceFontSize.setProgress((int) ((savedFontSize - 10f) * 5));
 
         return view;
     }
@@ -163,18 +170,29 @@ public class FragmentPageUserApparence extends Fragment {
         return new FontSettingsRepositoryImplementation(requireContext()).getFontSize();
     }
 
+    // Prévia: escala cada texto da tela na proporção entre o tamanho escolhido e o salvo (a tela já está
+    // desenhada com o salvo, ver FontScaleApplier). Assim título, rótulos e botões mantêm a hierarquia,
+    // em vez de todos ficarem com o mesmo tamanho.
     private void updateFontSize(View view, float fontSizeSp) {
+        float ratio = fontSizeSp / savedFontSize;
+        applyPreviewScale(view, ratio);
+    }
+
+    private void applyPreviewScale(View view, float ratio) {
         if (view instanceof TextView) {
             TextView textView = (TextView) view;
             if (textView.getAutoSizeTextType() == TextView.AUTO_SIZE_TEXT_TYPE_NONE) {
-                // A tela já está com a escala da fonte salva; compensa para a prévia mostrar o tamanho real.
-                float currentScale = textView.getResources().getConfiguration().fontScale;
-                textView.setTextSize(TypedValue.COMPLEX_UNIT_SP, fontSizeSp / currentScale);
+                Float basePx = baseTextSizesPx.get(textView);
+                if (basePx == null) {
+                    basePx = textView.getTextSize();
+                    baseTextSizesPx.put(textView, basePx);
+                }
+                textView.setTextSize(TypedValue.COMPLEX_UNIT_PX, basePx * ratio);
             }
         } else if (view instanceof ViewGroup) {
             ViewGroup group = (ViewGroup) view;
             for (int i = 0; i < group.getChildCount(); i++) {
-                updateFontSize(group.getChildAt(i), fontSizeSp);
+                applyPreviewScale(group.getChildAt(i), ratio);
             }
         }
     }

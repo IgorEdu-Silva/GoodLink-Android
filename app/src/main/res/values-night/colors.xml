@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Material 3: paleta gerada a partir do ciano da marca #0099DD (esquema Fidelity), tema escuro. -->
+    <color name="md_primary">#8CCDFF</color>
+    <color name="md_on_primary">#00344E</color>
+    <color name="md_primary_container">#0199DD</color>
+    <color name="md_on_primary_container">#002C44</color>
+    <color name="md_secondary">#A7CBE9</color>
+    <color name="md_on_secondary">#08344C</color>
+    <color name="md_secondary_container">#254A64</color>
+    <color name="md_on_secondary_container">#95B9D7</color>
+    <color name="md_tertiary">#FFB871</color>
+    <color name="md_on_tertiary">#4A2800</color>
+    <color name="md_tertiary_container">#D17C0B</color>
+    <color name="md_on_tertiary_container">#402200</color>
+    <color name="md_error">#FFB4AB</color>
+    <color name="md_on_error">#690005</color>
+    <color name="md_error_container">#93000A</color>
+    <color name="md_on_error_container">#FFDAD6</color>
+    <color name="md_background">#0F1418</color>
+    <color name="md_on_background">#DFE3E9</color>
+    <color name="md_surface">#0F1418</color>
+    <color name="md_on_surface">#DFE3E9</color>
+    <color name="md_surface_variant">#3F4850</color>
+    <color name="md_on_surface_variant">#BEC8D2</color>
+    <color name="md_outline">#88929B</color>
+    <color name="md_outline_variant">#3F4850</color>
+    <color name="md_inverse_surface">#DFE3E9</color>
+    <color name="md_inverse_on_surface">#2C3135</color>
+    <color name="md_inverse_primary">#006493</color>
+    <color name="md_surface_container_lowest">#0A0F13</color>
+    <color name="md_surface_container_low">#171C20</color>
+    <color name="md_surface_container">#1B2024</color>
+    <color name="md_surface_container_high">#262A2F</color>
+    <color name="md_surface_container_highest">#30353A</color>
+    <color name="md_surface_dim">#0F1418</color>
+    <color name="md_surface_bright">#353A3E</color>
+</resources>
