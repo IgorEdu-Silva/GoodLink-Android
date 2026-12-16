@@ -14,3 +14,6 @@
 .cxx
 local.properties
 app/src/main/java/com/example/goodlink/estructure.json
+
+# Firebase config (não versionar)
+app/google-services.json
