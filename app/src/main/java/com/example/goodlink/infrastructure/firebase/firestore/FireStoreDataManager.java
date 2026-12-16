@@ -355,6 +355,15 @@
             }
         }
 
+        // Lê a avaliação já dada pelo usuário (users/{userId}/userRatings/{repositoryId}); null se ainda não avaliou.
+        public void getRepositoryRating(String userId, String repositoryId, OnRepositoryRatingLoadedListener listener) {
+            usersCollection.document(userId).collection("userRatings").document(repositoryId)
+                    .get()
+                    .addOnSuccessListener(snapshot -> listener.onRatingLoaded(
+                            snapshot.exists() ? snapshot.getString("rating") : null))
+                    .addOnFailureListener(e -> Log.e(TAG, "Error loading rating for repository: " + repositoryId, e));
+        }
+
         public void saveUserComment(String userComment, String repositoryId, String userName,  OnCommentSavedListener listener) {
             String commentId = db.collection("userComments").document().getId();
             SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault());
@@ -530,6 +539,10 @@
         public interface OnRepositoryRatingSavedListener {
             void onRepositoryRatingSaved(String repositoryId);
             void onRepositoryRatingSaveFailed(String errorMessage);
+        }
+
+        public interface OnRepositoryRatingLoadedListener {
+            void onRatingLoaded(String rating);
         }
 
         public interface OnCommentsLoadedListener {

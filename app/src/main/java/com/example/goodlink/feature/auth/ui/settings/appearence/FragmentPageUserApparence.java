@@ -167,7 +167,9 @@ public class FragmentPageUserApparence extends Fragment {
         if (view instanceof TextView) {
             TextView textView = (TextView) view;
             if (textView.getAutoSizeTextType() == TextView.AUTO_SIZE_TEXT_TYPE_NONE) {
-                textView.setTextSize(TypedValue.COMPLEX_UNIT_SP, fontSizeSp);
+                // A tela já está com a escala da fonte salva; compensa para a prévia mostrar o tamanho real.
+                float currentScale = textView.getResources().getConfiguration().fontScale;
+                textView.setTextSize(TypedValue.COMPLEX_UNIT_SP, fontSizeSp / currentScale);
             }
         } else if (view instanceof ViewGroup) {
             ViewGroup group = (ViewGroup) view;

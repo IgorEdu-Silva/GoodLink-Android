@@ -3,13 +3,11 @@ package com.example.goodlink.feature.forum.ui.popup;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.util.Log;
-import android.util.TypedValue;
 import android.view.MenuInflater;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.PopupMenu;
-import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -35,8 +33,17 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import android.content.Context;
+import com.example.goodlink.infrastructure.ui.font.FontScaleApplier;
 
 public class PopUpComment extends AppCompatActivity {
+
+    // Aplica o tamanho de fonte salvo (Aparência) a esta tela; o Application sozinho não repassa a escala às Activities.
+    @Override
+    protected void attachBaseContext(Context base) {
+        super.attachBaseContext(FontScaleApplier.wrap(base, new FontSettingsRepositoryImplementation(base).getFontSize()));
+    }
+
 
     private EditText commentAdd;
     private Button sendButton;
@@ -50,7 +57,6 @@ public class PopUpComment extends AppCompatActivity {
     private String userName;
     private FirebaseUser currentUser;
 
-    private float fontSize;
 
     private CommentPresenter presenter;
     private final CommentUiMapper mapper = new CommentUiMapper();
@@ -113,10 +119,6 @@ public class PopUpComment extends AppCompatActivity {
 
         btnBack.setOnClickListener(v -> finish());
 
-        FontSettingsRepositoryImplementation fontRepo = new FontSettingsRepositoryImplementation(this);
-        fontSize = fontRepo.getFontSize();
-        applyFont(commentAdd);
-
         initializeMenu();
     }
 
@@ -166,11 +168,5 @@ public class PopUpComment extends AppCompatActivity {
         String fcmToken = sharedPreferences.getString("fcm_token", null); // se for usar depois
 
         return true;
-    }
-
-    private void applyFont(View v) {
-        if (v instanceof TextView) {
-            ((TextView) v).setTextSize(TypedValue.COMPLEX_UNIT_SP, fontSize);
-        }
     }
 }

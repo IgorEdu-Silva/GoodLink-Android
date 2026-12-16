@@ -145,8 +145,9 @@ public class AdapterRepository extends RecyclerView.Adapter<AdapterRepository.Re
                 holder.avaliacaoRepository.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
                     @Override
                     public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                        if (userTouchedRating[0] && position >= 0) {
-                            String rating = PortugueseResources.get(context).getString(RATING_OPTIONS[position]);
+                        // Posição 0 é "Avaliar" (sem nota): não grava nada.
+                        if (userTouchedRating[0] && position > 0) {
+                            String rating = PortugueseResources.get(context).getString(RATING_OPTIONS[position - 1]);
                             if (rating != null && !rating.isEmpty()) {
                                 String userId = fireStoreDataManager.getCurrentUserId();
                                 String repositoryId = repository.id();
@@ -176,6 +177,18 @@ public class AdapterRepository extends RecyclerView.Adapter<AdapterRepository.Re
                     @Override
                     public void onNothingSelected(AdapterView<?> parent) {}
                 });
+
+                // Mostra a nota já dada pelo usuário. A tag evita aplicar a resposta num card reciclado para outra publicação.
+                final String boundRepositoryId = repository.id();
+                holder.avaliacaoRepository.setTag(boundRepositoryId);
+                String currentUserId = fireStoreDataManager.getCurrentUserId();
+                if (currentUserId != null && boundRepositoryId != null) {
+                    fireStoreDataManager.getRepositoryRating(currentUserId, boundRepositoryId, savedRating -> {
+                        if (!boundRepositoryId.equals(holder.avaliacaoRepository.getTag())) return;
+                        int index = ratingIndexOf(savedRating);
+                        if (index >= 0) holder.avaliacaoRepository.setSelection(index + 1, false);
+                    });
+                }
 
                 holder.comentariosRepositories.setOnClickListener(new View.OnClickListener() {
                     @Override
@@ -238,10 +251,14 @@ public class AdapterRepository extends RecyclerView.Adapter<AdapterRepository.Re
     }
 
     private void copyTextToClipboard(String label, String text) {
+        copyTextToClipboard(label, text, context.getString(R.string.copiado_para_area_de_transferencia, label));
+    }
+
+    private void copyTextToClipboard(String label, String text, String toastMessage) {
         ClipboardManager clipboard = (ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
         ClipData clip = ClipData.newPlainText(label, text);
         clipboard.setPrimaryClip(clip);
-        Toast.makeText(context, context.getString(R.string.copiado_para_area_de_transferencia, label), Toast.LENGTH_SHORT).show();
+        Toast.makeText(context, toastMessage, Toast.LENGTH_SHORT).show();
     }
 
     private void copyLinkBoth(String repositoryId) {
@@ -252,7 +269,8 @@ public class AdapterRepository extends RecyclerView.Adapter<AdapterRepository.Re
                 String linkCanal = repositoryItem.channelUrl();
                 String linkRepository = repositoryItem.embedUrl();
                 String textToCopy = context.getString(R.string.links_criador_e_repositorio, linkCanal, linkRepository);
-                copyTextToClipboard(context.getString(R.string.ambos_os_links), textToCopy);
+                copyTextToClipboard(context.getString(R.string.ambos_os_links), textToCopy,
+                        context.getString(R.string.ambos_os_links_copiados));
             }
 
             @Override
@@ -337,9 +355,19 @@ public class AdapterRepository extends RecyclerView.Adapter<AdapterRepository.Re
             R.string.p_ssimo, R.string.ruim, R.string.regular, R.string.bom, R.string.excelente
     };
 
+    // Índice da nota gravada (sempre em PT no Firestore) em RATING_OPTIONS; -1 se não houver.
+    private int ratingIndexOf(String savedRating) {
+        if (savedRating == null) return -1;
+        for (int i = 0; i < RATING_OPTIONS.length; i++) {
+            if (savedRating.equals(PortugueseResources.get(context).getString(RATING_OPTIONS[i]))) return i;
+        }
+        return -1;
+    }
+
     @NonNull
     private ArrayAdapter<String> getStringArrayAdapter() {
         List<String> ratingOptions = new ArrayList<>();
+        ratingOptions.add(context.getString(R.string.avaliar));
 
         for (int option : RATING_OPTIONS) {
             ratingOptions.add(context.getString(option));

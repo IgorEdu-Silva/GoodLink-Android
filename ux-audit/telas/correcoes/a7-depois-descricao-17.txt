@@ -1,0 +1,4 @@
+FrameLayout id=content   [54,726][1026,1614]
+ViewGroup id=popUpDescription   [54,726][1026,1614]
+TextView id=fullDescription 'A história do Tetris e os conceitos por trás dele: tetraminós, rotações, combinatória e por que o jogo é estudado como problema computacional difícil.'  [101,770][976,1569]
+Button id=closeButton  [toque] [871,770][976,875]

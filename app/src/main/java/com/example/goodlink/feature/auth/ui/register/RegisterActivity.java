@@ -19,8 +19,18 @@ import com.example.goodlink.infrastructure.firebase.auth.FireBaseAuthenticate;
 import com.example.goodlink.infrastructure.firebase.database.FireBaseDataBase;
 import com.example.goodlink.infrastructure.fcm.FCMMessagingService;
 import com.example.goodlink.infrastructure.notification.HelperNotification;
+import android.content.Context;
+import com.example.goodlink.infrastructure.session.FontSettingsRepositoryImplementation;
+import com.example.goodlink.infrastructure.ui.font.FontScaleApplier;
 
 public class RegisterActivity extends AppCompatActivity implements RegisterController.Ui {
+
+    // Aplica o tamanho de fonte salvo (Aparência) a esta tela; o Application sozinho não repassa a escala às Activities.
+    @Override
+    protected void attachBaseContext(Context base) {
+        super.attachBaseContext(FontScaleApplier.wrap(base, new FontSettingsRepositoryImplementation(base).getFontSize()));
+    }
+
 
     private EditText editTextName, editTextEmail, editTextPassword;
     private CheckBox checkBoxServices;

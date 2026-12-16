@@ -1,39 +1,26 @@
 package com.example.goodlink.feature.forum.ui.popup;
 
-import android.content.Context;
 import android.os.Bundle;
 import android.util.DisplayMetrics;
 import android.util.Log;
-import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.TextView;
 
-import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.DialogFragment;
 
 import com.example.goodlink.R;
-import com.example.goodlink.infrastructure.session.FontSettingsRepositoryImplementation;
 
 public class PopUpDescription extends DialogFragment {
     private String fullDescriptionText;
     private static final String FULL_DESCRIPTION_KEY = "fullDescription";
-    private FontSettingsRepositoryImplementation fontRepo;
-    private float fontSize;
 
     public PopUpDescription() {
-    }
-
-    @Override
-    public void onAttach(@NonNull Context context) {
-        super.onAttach(context);
-        fontRepo = new FontSettingsRepositoryImplementation(context);
-        fontSize = fontRepo.getFontSize();
     }
 
     public static PopUpDescription newInstance(String fullDescription) {
@@ -101,15 +88,7 @@ public class PopUpDescription extends DialogFragment {
             }
         });
 
-        applyFont(fullDescriptionTextView);
-
         return view;
-    }
-
-    private void applyFont(View v) {
-        if (v instanceof TextView) {
-            ((TextView) v).setTextSize(TypedValue.COMPLEX_UNIT_SP, fontSize);
-        }
     }
 
     @Override

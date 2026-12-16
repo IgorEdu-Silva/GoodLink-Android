@@ -50,6 +50,7 @@
     <string name="ordenar_por_ordem_alfab_tica">Sort alphabetically</string>
     <string name="ordenar_por_data">Sort by date</string>
     <string name="avaliado">Rated</string>
+    <string name="avaliar">Rate</string>
     <string name="insira_seu_coment_rio">Enter your comment</string>
     <string name="fcm_message">FCM Message</string>
     <string name="programa_o">Programming</string>
@@ -270,6 +271,7 @@
     <string name="aba_desabilitada_anonimo">This tab is disabled for anonymous access</string>
     <string name="copiado_para_area_de_transferencia">%1$s copied to the clipboard.</string>
     <string name="ambos_os_links">Both links</string>
+    <string name="ambos_os_links_copiados">Both links copied to the clipboard.</string>
     <string name="link_do_repositorio">Repository link</string>
     <string name="link_do_canal">Channel link</string>
     <string name="links_criador_e_repositorio">Creator link: %1$s\nRepository link: %2$s</string>

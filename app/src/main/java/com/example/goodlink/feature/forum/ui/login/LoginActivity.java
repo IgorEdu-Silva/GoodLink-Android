@@ -28,8 +28,18 @@ import com.google.android.gms.auth.api.signin.GoogleSignIn;
 import com.google.android.gms.auth.api.signin.GoogleSignInAccount;
 import com.google.android.gms.common.api.ApiException;
 import com.google.android.gms.tasks.Task;
+import android.content.Context;
+import com.example.goodlink.infrastructure.session.FontSettingsRepositoryImplementation;
+import com.example.goodlink.infrastructure.ui.font.FontScaleApplier;
 
 public class LoginActivity extends AppCompatActivity implements LoginController.Ui {
+
+    // Aplica o tamanho de fonte salvo (Aparência) a esta tela; o Application sozinho não repassa a escala às Activities.
+    @Override
+    protected void attachBaseContext(Context base) {
+        super.attachBaseContext(FontScaleApplier.wrap(base, new FontSettingsRepositoryImplementation(base).getFontSize()));
+    }
+
 
     private static final int RC_SIGN_IN_GOOGLE = 9001;
 

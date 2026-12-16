@@ -11,8 +11,18 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.example.goodlink.R;
 import com.example.goodlink.infrastructure.firebase.auth.FireBaseAuthenticate;
 import com.example.goodlink.infrastructure.firebase.database.FireBaseDataBase;
+import android.content.Context;
+import com.example.goodlink.infrastructure.session.FontSettingsRepositoryImplementation;
+import com.example.goodlink.infrastructure.ui.font.FontScaleApplier;
 
 public class ResetPassActivity extends AppCompatActivity implements ResetPassController.Ui {
+
+    // Aplica o tamanho de fonte salvo (Aparência) a esta tela; o Application sozinho não repassa a escala às Activities.
+    @Override
+    protected void attachBaseContext(Context base) {
+        super.attachBaseContext(FontScaleApplier.wrap(base, new FontSettingsRepositoryImplementation(base).getFontSize()));
+    }
+
 
     private EditText emailForReset;
     private ResetPassController controller;

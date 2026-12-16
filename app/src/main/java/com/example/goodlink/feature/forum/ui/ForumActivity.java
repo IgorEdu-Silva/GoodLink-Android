@@ -23,8 +23,18 @@ import com.example.goodlink.infrastructure.lifecycle.HelperForumLifecycleObserve
 import com.example.goodlink.R;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
+import android.content.Context;
+import com.example.goodlink.infrastructure.session.FontSettingsRepositoryImplementation;
+import com.example.goodlink.infrastructure.ui.font.FontScaleApplier;
 
 public class ForumActivity extends AppCompatActivity implements ForumUiBinder.UiActions {
+
+    // Aplica o tamanho de fonte salvo (Aparência) a esta tela; o Application sozinho não repassa a escala às Activities.
+    @Override
+    protected void attachBaseContext(Context base) {
+        super.attachBaseContext(FontScaleApplier.wrap(base, new FontSettingsRepositoryImplementation(base).getFontSize()));
+    }
+
     private ForumUiBinder uiBinder;
     private HelperForumLifecycleObserver lifecycleObserver;
     private ForumNotifications forumNotifications;
