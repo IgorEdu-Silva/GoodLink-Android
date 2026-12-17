@@ -13,6 +13,16 @@ public final class RepositoryMapper {
             RepositoryDocument d,
             boolean favoritedByMe
     ) {
+        return toDomain(docId, d, favoritedByMe, 0L, false);
+    }
+
+    public static RepositoryItem toDomain(
+            String docId,
+            RepositoryDocument d,
+            boolean favoritedByMe,
+            long likesCount,
+            boolean likedByMe
+    ) {
         Objects.requireNonNull(docId);
         Objects.requireNonNull(d);
 
@@ -26,7 +36,9 @@ public final class RepositoryMapper {
                 safe(d.getCategory()),
                 safe(d.getUserId()),
                 d.getPublishedAt(),
-                favoritedByMe
+                favoritedByMe,
+                likesCount,
+                likedByMe
         );
     }
 

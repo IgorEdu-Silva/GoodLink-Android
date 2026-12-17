@@ -53,6 +53,11 @@
             android:label="@string/title_activity_pop_up_report"
             tools:ignore="Instantiatable,LockedOrientationActivity" />
         <activity
+            android:name=".feature.forum.ui.detail.PostDetailActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize"
+            tools:ignore="LockedOrientationActivity" />
+        <activity
             android:name=".feature.forum.ui.popup.PopUpComment"
             android:exported="false"
             tools:ignore="LockedOrientationActivity" />

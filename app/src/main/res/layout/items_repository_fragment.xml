@@ -14,27 +14,44 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:paddingStart="16dp"
-        android:paddingTop="12dp"
+        android:paddingTop="4dp"
         android:paddingEnd="4dp"
         android:paddingBottom="4dp">
 
-        <!-- Título: abre o conteúdo. -->
+        <!-- Opção C: categoria em rótulo pequeno no topo, na altura do ⋮ (some quando não há categoria). -->
+        <TextView
+            android:id="@+id/categoria_Repository"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:layout_marginEnd="4dp"
+            android:ellipsize="end"
+            android:letterSpacing="0.08"
+            android:maxLines="1"
+            android:textAllCaps="true"
+            android:textAppearance="?attr/textAppearanceLabelMedium"
+            android:textColor="?attr/colorPrimary"
+            app:layout_constraintEnd_toStartOf="@+id/menuOptionsRepository"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:text="Jogos" />
+
+        <!-- Título: abre a tela da publicação (como tocar no card). -->
         <TextView
             android:id="@+id/titulo_Repository"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginEnd="4dp"
-            android:autoLink="web"
             android:clickable="true"
             android:ellipsize="end"
             android:focusable="true"
+            android:layout_marginTop="4dp"
             android:maxLines="2"
-            android:minHeight="48dp"
-            android:gravity="center_vertical"
             android:textAppearance="@style/GoodLink.Text.CardTitle"
             app:layout_constraintEnd_toStartOf="@+id/menuOptionsRepository"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/categoria_Repository"
+            app:layout_goneMarginTop="16dp"
             tools:text="Tetris e a matemática das peças" />
 
         <ImageView
@@ -49,7 +66,7 @@
             app:layout_constraintTop_toTopOf="parent"
             app:tint="?attr/colorOnSurfaceVariant" />
 
-        <!-- Linha de detalhes: Canal · Autor · Data (uma linha, cada parte encurta se faltar espaço). -->
+        <!-- Linha de detalhes logo abaixo do título: Canal · Autor · Data (uma linha, cada parte encurta se faltar espaço). -->
         <TextView
             android:id="@+id/nomeCanal_Repository"
             android:layout_width="wrap_content"
@@ -58,9 +75,8 @@
             android:clickable="true"
             android:ellipsize="end"
             android:focusable="true"
+            android:layout_marginTop="4dp"
             android:maxLines="1"
-            android:minHeight="32dp"
-            android:gravity="center_vertical"
             android:textAppearance="@style/GoodLink.Text.CardLink"
             app:layout_constrainedWidth="true"
             app:layout_constraintEnd_toStartOf="@+id/separator1"
@@ -121,59 +137,60 @@
             app:layout_constraintStart_toEndOf="@+id/separator2"
             tools:text="05/12/2026" />
 
-        <!-- Categoria antes da descrição (some quando a publicação não tem categoria). -->
-        <TextView
-            android:id="@+id/categoria_Repository"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:background="@drawable/bg_category_tag"
-            android:maxLines="1"
-            android:ellipsize="end"
-            android:paddingHorizontal="8dp"
-            android:paddingVertical="2dp"
-            android:textAppearance="?attr/textAppearanceLabelMedium"
-            android:textColor="?attr/colorOnSecondaryContainer"
-            app:layout_constrainedWidth="true"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintHorizontal_bias="0"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/nomeCanal_Repository"
-            tools:text="Jogos" />
-
-        <!-- Descrição (o "Ver mais" continua vindo do AdapterRepository). -->
+        <!-- Descrição resumida em 2 linhas; o texto completo fica na tela da publicação. -->
         <TextView
             android:id="@+id/descricao_Repository"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
+            android:layout_marginTop="8dp"
             android:layout_marginEnd="12dp"
-            android:maxLines="3"
+            android:ellipsize="end"
+            android:maxLines="2"
             android:textAppearance="@style/GoodLink.Text.CardBody"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/categoria_Repository"
+            app:layout_constraintTop_toBottomOf="@+id/nomeCanal_Repository"
             tools:text="A história do Tetris e os conceitos por ... Ver mais" />
 
-        <!-- Ação: Comentários. -->
-        <TextView
-            android:id="@+id/commentsRepositories"
+        <!-- Barra de engajamento (à esquerda): curtir 👍 + total, depois 💬 + total de comentários.
+             Ícone, cor e números são definidos no AdapterRepository; total zero mostra só o ícone. -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/likeRepository"
+            style="@style/Widget.Material3.Button.TextButton.Icon"
             android:layout_width="wrap_content"
             android:layout_height="48dp"
+            android:layout_marginStart="-12dp"
             android:layout_marginTop="4dp"
-            android:background="?attr/selectableItemBackground"
-            android:clickable="true"
-            android:drawablePadding="8dp"
-            android:focusable="true"
-            android:gravity="center_vertical"
-            android:paddingEnd="12dp"
-            android:text="@string/coment_rios"
+            android:minWidth="48dp"
+            android:paddingHorizontal="12dp"
             android:textAppearance="?attr/textAppearanceLabelLarge"
-            android:textColor="?attr/colorPrimary"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            app:icon="@drawable/ic_thumb_up_rounded_outline"
+            app:iconPadding="6dp"
+            app:iconSize="20dp"
+            app:iconTint="?attr/colorOnSurfaceVariant"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/descricao_Repository"
-            tools:ignore="RtlSymmetry" />
+            tools:text="12" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/commentsRepositories"
+            style="@style/Widget.Material3.Button.TextButton.Icon"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:minWidth="48dp"
+            android:paddingHorizontal="12dp"
+            android:textAppearance="?attr/textAppearanceLabelLarge"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            app:icon="@drawable/ic_comment_outline"
+            app:iconPadding="6dp"
+            app:iconSize="20dp"
+            app:iconTint="?attr/colorOnSurfaceVariant"
+            app:layout_constraintBottom_toBottomOf="@+id/likeRepository"
+            app:layout_constraintStart_toEndOf="@+id/likeRepository"
+            app:layout_constraintTop_toTopOf="@+id/likeRepository"
+            tools:text="3" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 </com.google.android.material.card.MaterialCardView>

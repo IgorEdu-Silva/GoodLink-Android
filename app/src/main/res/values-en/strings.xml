@@ -299,4 +299,18 @@
     <string name="opcional">Optional</string>
     <string name="tela_cheia">Full screen</string>
     <string name="sair_da_tela_cheia">Exit full screen</string>
+    <string name="curtir_publicacao">Like post (%1$d likes)</string>
+    <string name="remover_curtida_publicacao">Remove like (%1$d likes)</string>
+    <string name="curtidas_so_com_conta">%1$d likes. Sign in to like</string>
+    <string name="mais_curtidos">Most liked</string>
+    <string name="erro_ao_curtir">Could not like. Try again.</string>
+    <string name="mais_comentados">Most commented</string>
+    <string name="comentarios_publicacao">%1$d comments. Open comments</string>
+    <string name="todas_categorias">All</string>
+    <string name="ordenar_por">Sort by</string>
+    <string name="publicacao">Post</string>
+    <string name="abrir_link">Open link</string>
+    <string name="comentarios_total">Comments (%1$d)</string>
+    <string name="ordenar_comentarios">Sort comments</string>
+    <string name="abrir_publicacao">Open post</string>
 </resources>

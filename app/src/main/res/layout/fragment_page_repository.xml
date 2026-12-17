@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Opção D: a busca e os chips ficam numa AppBarLayout que some ao rolar o feed para baixo
+     e volta ao rolar para cima (scroll|enterAlways|snap). -->
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/frameLayout2"
@@ -7,52 +9,89 @@
     android:layout_height="match_parent"
     tools:context=".feature.forum.ui.adapter.FragmentPageRepository">
 
-    <!-- Barra de busca em pílula (M3, 56dp) com o menu de filtros/ordenação ao lado. -->
-    <com.google.android.material.card.MaterialCardView
-        android:id="@+id/searchContainer"
-        style="@style/GoodLink.Card.Search"
-        android:layout_width="0dp"
-        android:layout_height="56dp"
-        android:layout_marginStart="12dp"
-        android:layout_marginTop="8dp"
-        android:layout_marginEnd="4dp"
-        app:layout_constraintEnd_toStartOf="@+id/ButtonMenuOptionsMain"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
+    <com.google.android.material.appbar.AppBarLayout
+        android:id="@+id/feedHeader"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?attr/colorSurface"
+        app:elevation="0dp"
+        app:liftOnScroll="false">
 
-        <SearchView
-            android:id="@+id/searchRepository"
+        <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:layout_gravity="center_vertical"
-            android:queryBackground="@null"
-            android:queryHint="@string/buscar_links"
-            app:theme="@style/CustomSearchView" />
-    </com.google.android.material.card.MaterialCardView>
+            android:layout_height="wrap_content"
+            android:paddingBottom="4dp"
+            app:layout_scrollFlags="scroll|enterAlways|snap">
 
-    <Button
-        android:id="@+id/ButtonMenuOptionsMain"
-        style="@style/GoodLink.Button.Icon"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
-        android:layout_marginEnd="8dp"
-        android:contentDescription="@string/menuoptions"
-        app:icon="@drawable/dehaze"
-        app:layout_constraintBottom_toBottomOf="@+id/searchContainer"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="@+id/searchContainer" />
+            <!-- Barra de busca em pílula (M3, 56dp). Filtros e ordenação ficam nos chips logo abaixo. -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/searchContainer"
+                style="@style/GoodLink.Card.Search"
+                android:layout_width="0dp"
+                android:layout_height="56dp"
+                android:layout_marginStart="12dp"
+                android:layout_marginTop="8dp"
+                android:layout_marginEnd="12dp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent">
+
+                <SearchView
+                    android:id="@+id/searchRepository"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_gravity="center_vertical"
+                    android:queryBackground="@null"
+                    android:queryHint="@string/buscar_links"
+                    app:theme="@style/CustomSearchView" />
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Antigo botão ☰ (filtros/ordenação): oculto, substituído pelos chips (opção A). -->
+            <Button
+                android:id="@+id/ButtonMenuOptionsMain"
+                android:visibility="gone"
+                style="@style/GoodLink.Button.Icon"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginEnd="8dp"
+                android:contentDescription="@string/menuoptions"
+                app:icon="@drawable/dehaze"
+                app:layout_constraintBottom_toBottomOf="@+id/searchContainer"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="@+id/searchContainer" />
+
+            <!-- Opção A: linha de chips sob a busca: [Ordenar ▾] [Todas] [categoria]… (rola para o lado).
+                 Os chips são criados no FragmentPageRepository a partir das categorias carregadas. -->
+            <HorizontalScrollView
+                android:id="@+id/filterChipsScroll"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:clipToPadding="false"
+                android:paddingHorizontal="12dp"
+                android:scrollbars="none"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/searchContainer">
+
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/filterChips"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    app:chipSpacingHorizontal="8dp"
+                    app:singleLine="true" />
+            </HorizontalScrollView>
+        </androidx.constraintlayout.widget.ConstraintLayout>
+    </com.google.android.material.appbar.AppBarLayout>
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/viewRepository"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:layout_marginTop="8dp"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:paddingTop="4dp"
         android:clipToPadding="false"
         android:paddingBottom="88dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/searchContainer"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior"
         tools:ignore="SpeakableTextPresentCheck" />
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

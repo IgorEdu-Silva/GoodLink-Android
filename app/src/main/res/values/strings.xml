@@ -298,4 +298,18 @@
     <string name="opcional">Opcional</string>
     <string name="tela_cheia">Tela cheia</string>
     <string name="sair_da_tela_cheia">Sair da tela cheia</string>
+    <string name="curtir_publicacao">Curtir publicação (%1$d curtidas)</string>
+    <string name="remover_curtida_publicacao">Remover curtida (%1$d curtidas)</string>
+    <string name="curtidas_so_com_conta">%1$d curtidas. Entre com uma conta para curtir</string>
+    <string name="mais_curtidos">Mais curtidos</string>
+    <string name="erro_ao_curtir">Não foi possível curtir. Tente de novo.</string>
+    <string name="mais_comentados">Mais comentados</string>
+    <string name="comentarios_publicacao">%1$d comentários. Abrir comentários</string>
+    <string name="todas_categorias">Todas</string>
+    <string name="ordenar_por">Ordenar por</string>
+    <string name="publicacao">Publicação</string>
+    <string name="abrir_link">Abrir link</string>
+    <string name="comentarios_total">Comentários (%1$d)</string>
+    <string name="ordenar_comentarios">Ordenar comentários</string>
+    <string name="abrir_publicacao">Abrir publicação</string>
 </resources>

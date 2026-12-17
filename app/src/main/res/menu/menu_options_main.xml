@@ -15,6 +15,13 @@
             <item
                 android:id="@+id/orderByAlphabetically"
                 android:title="@string/alfab_tica" />
+
+            <item
+                android:id="@+id/orderByLikes"
+                android:title="@string/mais_curtidos" />
+            <item
+                android:id="@+id/orderByComments"
+                android:title="@string/mais_comentados" />
         </menu>
     </item>
 

@@ -255,13 +255,20 @@
             repositoryCollection.get()
                     .addOnSuccessListener(queryDocumentSnapshots -> {
                         List<RepositoryItem> repositories = new ArrayList<>();
+                        String currentUserId = firebaseAuth.getCurrentUser() != null
+                                ? firebaseAuth.getCurrentUser().getUid() : null;
                         for (QueryDocumentSnapshot snapshot  : queryDocumentSnapshots) {
                             RepositoryDocument document = snapshot.toObject(RepositoryDocument.class);
+                            // Curtidas: likesCount (total) e likedBy (quem curtiu) no próprio documento.
+                            Long likes = snapshot.getLong("likesCount");
+                            List<String> likedBy = (List<String>) snapshot.get("likedBy");
                             RepositoryItem item =
                                     RepositoryMapper.toDomain(
                                             snapshot.getId(),
                                             document,
-                                            false
+                                            false,
+                                            likes != null ? likes : 0L,
+                                            currentUserId != null && likedBy != null && likedBy.contains(currentUserId)
                                     );
 
                             repositories.add(item);
@@ -272,6 +279,63 @@
                         Log.e(TAG, "Error fetching repositories: ", e);
                         listener.onRepositoriesLoadFailed(e.getMessage());
                     });
+        }
+
+        // Curte ou desfaz a curtida da publicação (mesmo esquema do curtir dos comentários:
+        // likedBy com os ids de quem curtiu e likesCount com o total). Devolve o estado final.
+        @SuppressWarnings("unchecked")
+        public void toggleRepositoryLike(
+                @NonNull String repositoryId,
+                @NonNull String userId,
+                @NonNull OnRepositoryLikeToggledListener listener
+        ) {
+            DocumentReference ref = repositoryCollection.document(repositoryId);
+            db.runTransaction((Transaction.Function<Object[]>) transaction -> {
+                        DocumentSnapshot snap = transaction.get(ref);
+                        List<String> likedBy = (List<String>) snap.get("likedBy");
+                        boolean liked = likedBy != null && likedBy.contains(userId);
+                        long likesCount = snap.getLong("likesCount") != null ? snap.getLong("likesCount") : 0L;
+
+                        if (liked) {
+                            likesCount = Math.max(0L, likesCount - 1L);
+                            transaction.update(ref, "likedBy", FieldValue.arrayRemove(userId),
+                                    "likesCount", likesCount);
+                        } else {
+                            likesCount = likesCount + 1L;
+                            transaction.update(ref, "likedBy", FieldValue.arrayUnion(userId),
+                                    "likesCount", likesCount);
+                        }
+                        return new Object[]{!liked, likesCount};
+                    }).addOnSuccessListener(result -> listener.onLikeToggled((Boolean) result[0], (Long) result[1]))
+                    .addOnFailureListener(e -> {
+                        Log.e(TAG, "Error toggling repository like: " + repositoryId, e);
+                        listener.onLikeToggleFailed(e.getMessage());
+                    });
+        }
+
+        // Conta os comentários de cada publicação (repositoryId -> total) numa leitura só de userComments.
+        public void getCommentCountsByRepository(@NonNull OnCommentCountsLoadedListener listener) {
+            db.collection("userComments").get()
+                    .addOnSuccessListener(snapshots -> {
+                        Map<String, Long> counts = new HashMap<>();
+                        for (QueryDocumentSnapshot doc : snapshots) {
+                            String repositoryId = doc.getString("repositoryId");
+                            if (repositoryId == null) continue;
+                            Long current = counts.get(repositoryId);
+                            counts.put(repositoryId, current == null ? 1L : current + 1L);
+                        }
+                        listener.onCommentCountsLoaded(counts);
+                    })
+                    .addOnFailureListener(e -> Log.e(TAG, "Error counting comments: ", e));
+        }
+
+        public interface OnCommentCountsLoadedListener {
+            void onCommentCountsLoaded(Map<String, Long> countsByRepositoryId);
+        }
+
+        public interface OnRepositoryLikeToggledListener {
+            void onLikeToggled(boolean likedByMe, long likesCount);
+            void onLikeToggleFailed(String errorMessage);
         }
 
         public void getUserIdToNameMap(OnUserIdToNameMapListener listener) {

@@ -33,6 +33,9 @@ import com.example.goodlink.infrastructure.firebase.firestore.FireStoreDataManag
 import com.example.goodlink.feature.forum.presentation.FilterViewModel;
 import com.example.goodlink.R;
 import com.example.goodlink.infrastructure.locale.PortugueseResources;
+import com.google.android.material.bottomsheet.BottomSheetDialog;
+import com.google.android.material.chip.Chip;
+import com.google.android.material.chip.ChipGroup;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.database.DatabaseReference;
@@ -60,6 +63,9 @@ public class FragmentPageRepository extends Fragment {
     private EditText searchEditText;
     private Button buttonMenuOptionsMain;
     private Map<Integer, Runnable> menuActionMap;
+    private ChipGroup filterChips;
+    private Chip sortChip;
+    private int selectedSortId = View.NO_ID;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -69,6 +75,8 @@ public class FragmentPageRepository extends Fragment {
         menuActionMap = new HashMap<>();
         menuActionMap.put(R.id.orderByDate, this::sortRepositoriesByDate);
         menuActionMap.put(R.id.orderByAlphabetically, this::sortRepositoryAlphabetically);
+        menuActionMap.put(R.id.orderByLikes, this::sortRepositoriesByLikes);
+        menuActionMap.put(R.id.orderByComments, this::sortRepositoriesByComments);
         menuActionMap.put(R.id.filterByCategory, () -> {
             View anchorView = getActivity().findViewById(R.id.ButtonMenuOptionsMain);
             if (anchorView != null) {
@@ -90,6 +98,7 @@ public class FragmentPageRepository extends Fragment {
         firestoreDataManager = new FireStoreDataManager();
         searchView = view.findViewById(R.id.searchRepository);
         buttonMenuOptionsMain = view.findViewById(R.id.ButtonMenuOptionsMain);
+        filterChips = view.findViewById(R.id.filterChips);
 
         repositoryRef = FirebaseDatabase.getInstance().getReference("repositories");
         adapter = new AdapterRepository(Repository, repositoryRef, getContext(), userIdToNameMap, firestoreDataManager);
@@ -104,6 +113,8 @@ public class FragmentPageRepository extends Fragment {
                     adapter.notifyDataSetChanged();
                     repositoryFull = new ArrayList<>(Repository);
                     Toast.makeText(getContext(), R.string.repositorios_carregados, Toast.LENGTH_SHORT).show();
+                    refreshCommentCounts();
+                    setupFilterChips();
                 } else {
                     firestoreDataManager.getUserIdToNameMap(new FireStoreDataManager.OnUserIdToNameMapListener() {
 
@@ -124,6 +135,8 @@ public class FragmentPageRepository extends Fragment {
                                     repositoryFull = new ArrayList<>(repositories);
 
                                     adapter.notifyDataSetChanged();
+                                    refreshCommentCounts();
+                                    setupFilterChips();
                                 }
 
                                 @Override
@@ -274,6 +287,138 @@ public class FragmentPageRepository extends Fragment {
         adapter.notifyDataSetChanged();
     }
 
+    // Mais curtidos primeiro; empate fica na ordem em que já estava.
+    @SuppressLint("NotifyDataSetChanged")
+    private void sortRepositoriesByLikes() {
+        Repository.sort((a, b) -> Long.compare(b.likesCount(), a.likesCount()));
+        adapter.notifyDataSetChanged();
+    }
+
+    // Opção A: [Ordenar ▾] + [Todas] + um chip por categoria. Escolher uma categoria filtra na hora;
+    // "Todas" volta à lista completa. Quem entrou sem conta vê os chips desabilitados (como o ☰).
+    private void setupFilterChips() {
+        if (filterChips == null || repositoryFull == null || !isAdded()) return;
+        filterChips.removeAllViews();
+        selectedSortId = View.NO_ID; // a lista recarregada volta à ordem original
+        filterChips.setSingleSelection(true);
+        filterChips.setSelectionRequired(true);
+
+        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        boolean enabled = user != null && !user.isAnonymous();
+
+        sortChip = new Chip(requireContext());
+        sortChip.setText(R.string.ordenar);
+        sortChip.setChipIconResource(R.drawable.ic_sort_rounded);
+        sortChip.setChipIconVisible(true);
+        sortChip.setCloseIconResource(R.drawable.ic_arrow_drop_down_rounded);
+        sortChip.setCloseIconVisible(true);
+        sortChip.setCheckable(false);
+        sortChip.setEnabled(enabled);
+        sortChip.setOnClickListener(this::showSortChipMenu);
+        sortChip.setOnCloseIconClickListener(this::showSortChipMenu);
+        filterChips.addView(sortChip);
+
+        Chip all = newFilterChip(getString(R.string.todas_categorias), enabled);
+        all.setOnClickListener(v -> showAllRepositories());
+        filterChips.addView(all);
+        all.setChecked(true);
+
+        List<String> categories = getCategoryList();
+        List<String> storedValues = java.util.Arrays.asList(
+                PortugueseResources.get(requireContext()).getStringArray(R.array.categories));
+        String[] displayNames = getResources().getStringArray(R.array.categories);
+        for (String category : categories) {
+            int index = storedValues.indexOf(category);
+            Chip chip = newFilterChip(index >= 0 ? displayNames[index] : category, enabled);
+            chip.setOnClickListener(v -> filterRepositoriesByCategory(category));
+            filterChips.addView(chip);
+        }
+    }
+
+    private Chip newFilterChip(String text, boolean enabled) {
+        Chip chip = new Chip(requireContext(), null, com.google.android.material.R.attr.chipStyle);
+        chip.setText(text);
+        chip.setCheckable(true);
+        chip.setCheckedIconVisible(true);
+        chip.setEnabled(enabled);
+        return chip;
+    }
+
+    @SuppressLint("NotifyDataSetChanged")
+    private void showAllRepositories() {
+        Repository.clear();
+        Repository.addAll(repositoryFull);
+        adapter.notifyDataSetChanged();
+    }
+
+    // Opção B: as opções de ordenação abrem num painel inferior (M3), com ✓ na opção ativa.
+    private void showSortChipMenu(View anchor) {
+        BottomSheetDialog sheet = new BottomSheetDialog(requireContext());
+        View content = LayoutInflater.from(requireContext()).inflate(R.layout.bottom_sheet_sort, null);
+        bindSortOption(sheet, content, R.id.sortOptionDate, R.id.orderByDate,
+                R.drawable.ic_calendar_rounded, R.string.data_de_publica_o);
+        bindSortOption(sheet, content, R.id.sortOptionAlphabetical, R.id.orderByAlphabetically,
+                R.drawable.ic_sort_by_alpha_rounded, R.string.alfab_tica);
+        bindSortOption(sheet, content, R.id.sortOptionLikes, R.id.orderByLikes,
+                R.drawable.ic_thumb_up_rounded_outline, R.string.mais_curtidos);
+        bindSortOption(sheet, content, R.id.sortOptionComments, R.id.orderByComments,
+                R.drawable.ic_comment_outline, R.string.mais_comentados);
+        sheet.setContentView(content);
+        sheet.show();
+    }
+
+    private void bindSortOption(BottomSheetDialog sheet, View content, int rowId, int actionId,
+                                int iconRes, int textRes) {
+        View row = content.findViewById(rowId);
+        boolean selected = actionId == selectedSortId;
+        android.widget.ImageView icon = row.findViewById(R.id.sortOptionIcon);
+        android.widget.TextView text = row.findViewById(R.id.sortOptionText);
+        icon.setImageResource(iconRes);
+        text.setText(textRes);
+        row.findViewById(R.id.sortOptionCheck).setVisibility(selected ? View.VISIBLE : View.INVISIBLE);
+        if (selected) {
+            int primary = com.google.android.material.color.MaterialColors.getColor(row,
+                    androidx.appcompat.R.attr.colorPrimary);
+            icon.setColorFilter(primary);
+            text.setTextColor(primary);
+        }
+        row.setSelected(selected);
+        row.setOnClickListener(v -> {
+            Runnable action = menuActionMap.get(actionId);
+            if (action != null) action.run();
+            selectedSortId = actionId;
+            sortChip.setText(textRes);
+            sheet.dismiss();
+        });
+    }
+
+    @SuppressLint("NotifyDataSetChanged")
+    private void sortRepositoriesByComments() {
+        Repository.sort((a, b) -> Long.compare(b.commentsCount(), a.commentsCount()));
+        adapter.notifyDataSetChanged();
+    }
+
+    // Recontagem ao voltar para o feed (ex.: depois de comentar).
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (repositoryFull != null) refreshCommentCounts();
+    }
+
+    // Busca o total de comentários de cada publicação e atualiza os cards.
+    private void refreshCommentCounts() {
+        if (firestoreDataManager == null) return;
+        firestoreDataManager.getCommentCountsByRepository(counts -> {
+            if (!isAdded() || adapter == null) return;
+            List<RepositoryItem> all = repositoryFull != null ? repositoryFull : Repository;
+            for (RepositoryItem item : all) {
+                Long count = counts.get(item.id());
+                item.applyCommentsCount(count == null ? 0L : count);
+            }
+            adapter.notifyItemRangeChanged(0, Repository.size());
+        });
+    }
+
     private LocalDate parseDate(RepositoryItem item) {
         if (item.publishedAt() == null) return null;
 
@@ -321,6 +466,8 @@ public class FragmentPageRepository extends Fragment {
                 Repository.addAll(repositories);
                 adapter.notifyDataSetChanged();
                 Toast.makeText(getContext(), R.string.repositorios_recarregados, Toast.LENGTH_SHORT).show();
+                refreshCommentCounts();
+                setupFilterChips();
             }
 
             @Override

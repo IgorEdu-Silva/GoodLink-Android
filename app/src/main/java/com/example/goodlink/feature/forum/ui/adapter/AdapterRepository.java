@@ -6,13 +6,7 @@ import android.annotation.SuppressLint;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
-import android.content.Intent;
-import android.graphics.Color;
-import android.text.SpannableString;
-import android.text.Spanned;
-import android.text.TextPaint;
-import android.text.method.LinkMovementMethod;
-import android.text.style.ClickableSpan;
+import android.content.res.ColorStateList;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.MenuItem;
@@ -30,8 +24,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.goodlink.core.domain.model.forum.RepositoryItem;
 import com.example.goodlink.infrastructure.firebase.firestore.FireStoreDataManager;
-import com.example.goodlink.feature.forum.ui.popup.PopUpComment;
-import com.example.goodlink.feature.forum.ui.popup.PopUpDescription;
+import com.example.goodlink.feature.forum.ui.detail.PostDetailActivity;
 import com.example.goodlink.feature.forum.ui.popup.PopUpReport;
 import com.example.goodlink.R;
 import com.example.goodlink.infrastructure.locale.PortugueseResources;
@@ -41,8 +34,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
-import androidx.core.graphics.ColorUtils;
+import com.google.android.material.button.MaterialButton;
 import com.google.android.material.color.MaterialColors;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
 
 public class AdapterRepository extends RecyclerView.Adapter<AdapterRepository.RepositoryViewHolder> {
     private final List<RepositoryItem> repositories;
@@ -98,24 +93,10 @@ public class AdapterRepository extends RecyclerView.Adapter<AdapterRepository.Re
                 holder.categoriaTextView.setText(categoria);
                 holder.categoriaTextView.setVisibility(categoria.isEmpty() ? View.GONE : View.VISIBLE);
 
-                // Realce do toque no "Ver mais" na cor primária (azul) do tema, no lugar do roxo padrão.
-                int primary = MaterialColors.getColor(context, androidx.appcompat.R.attr.colorPrimary, Color.parseColor("#0099DD"));
-                holder.descricaoTextView.setHighlightColor(ColorUtils.setAlphaComponent(primary, 0x40));
-
+                // Descrição resumida (2 linhas, com "…" pelo layout); o texto completo fica na tela da publicação.
                 String descricao = repository.description();
-                if (descricao != null) {
-                    if (descricao.length() > 40) {
-                        SpannableString spannableString = getSpannableString(descricao);
-                        holder.descricaoTextView.setText(spannableString);
-                        holder.descricaoTextView.setMovementMethod(LinkMovementMethod.getInstance());
-                    } else {
-                        holder.descricaoTextView.setText(descricao);
-                        holder.descricaoTextView.setMovementMethod(null);
-                    }
-                } else {
-                    holder.descricaoTextView.setText("");
-                    holder.descricaoTextView.setMovementMethod(null);
-                }
+                holder.descricaoTextView.setText(descricao != null ? descricao : "");
+                holder.descricaoTextView.setMovementMethod(null);
 
                 // O link do criador é opcional: sem link, o nome do criador vira texto comum.
                 boolean hasChannelUrl = !repository.channelUrl().trim().isEmpty();
@@ -134,25 +115,17 @@ public class AdapterRepository extends RecyclerView.Adapter<AdapterRepository.Re
                     holder.nomeCanalTextView.setClickable(false);
                 }
 
-                // O link do conteúdo é opcional: sem link, o título não abre nada.
-                if (!repository.embedUrl().trim().isEmpty()) {
-                    holder.tituloTextView.setOnClickListener(new View.OnClickListener() {
-                        @Override
-                        public void onClick(View v) {
-                            if (clickListener != null) {
-                                clickListener.onItemClick(repository.embedUrl());
-                            }
-                        }
-                    });
-                } else {
-                    holder.tituloTextView.setOnClickListener(null);
-                    holder.tituloTextView.setClickable(false);
-                }
+                // Tocar no card (ou no título) abre a tela da publicação; o link do conteúdo fica no botão "Abrir link" dela.
+                holder.itemView.setOnClickListener(v -> openPostDetail(repository, false));
+                holder.tituloTextView.setOnClickListener(v -> openPostDetail(repository, false));
+
+                bindLike(holder, repository);
+                holder.likeButton.setOnClickListener(v -> toggleLike(holder, repository));
 
                 holder.comentariosRepositories.setOnClickListener(new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {
-                        showPopUpCommentActivity(repository.id());
+                        openPostDetail(repository, true);
                     }
                 });
 
@@ -164,6 +137,67 @@ public class AdapterRepository extends RecyclerView.Adapter<AdapterRepository.Re
                 });
             }
         }
+    }
+
+    // Barra de engajamento: 👍 + total de curtidas (cheio e na cor da marca quando curtido)
+    // e 💬 + total de comentários. Total zero mostra só o ícone.
+    // Quem entrou sem conta só vê os totais (curtir desabilitado).
+    private void bindLike(@NonNull RepositoryViewHolder holder, @NonNull RepositoryItem repository) {
+        boolean liked = repository.likedByMe();
+        int count = (int) Math.min(Integer.MAX_VALUE, repository.likesCount());
+        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        boolean canLike = user != null && !user.isAnonymous();
+
+        int color = MaterialColors.getColor(holder.likeButton,
+                liked ? androidx.appcompat.R.attr.colorPrimary
+                      : com.google.android.material.R.attr.colorOnSurfaceVariant);
+        holder.likeButton.setText(count > 0 ? String.valueOf(count) : "");
+        holder.likeButton.setIconResource(liked ? R.drawable.ic_thumb_up_rounded_filled : R.drawable.ic_thumb_up_rounded_outline);
+        holder.likeButton.setIconTint(ColorStateList.valueOf(color));
+        holder.likeButton.setTextColor(color);
+        holder.likeButton.setEnabled(canLike);
+        holder.likeButton.setContentDescription(context.getString(
+                !canLike ? R.string.curtidas_so_com_conta
+                        : liked ? R.string.remover_curtida_publicacao : R.string.curtir_publicacao,
+                count));
+
+        int comments = (int) Math.min(Integer.MAX_VALUE, repository.commentsCount());
+        holder.comentariosRepositories.setText(comments > 0 ? String.valueOf(comments) : "");
+        holder.comentariosRepositories.setContentDescription(
+                context.getString(R.string.comentarios_publicacao, comments));
+    }
+
+    private void toggleLike(@NonNull RepositoryViewHolder holder, @NonNull RepositoryItem repository) {
+        String userId = fireStoreDataManager.getCurrentUserId();
+        if (userId == null) return;
+
+        // Atualiza na hora (otimista) e confirma com o valor gravado; se falhar, volta ao estado anterior.
+        boolean previousLiked = repository.likedByMe();
+        long previousCount = repository.likesCount();
+        repository.applyLike(!previousLiked, previousCount + (previousLiked ? -1 : 1));
+        notifyLikeChanged(repository);
+        holder.likeButton.setEnabled(false);
+
+        fireStoreDataManager.toggleRepositoryLike(repository.id(), userId,
+                new FireStoreDataManager.OnRepositoryLikeToggledListener() {
+                    @Override
+                    public void onLikeToggled(boolean likedByMe, long likesCount) {
+                        repository.applyLike(likedByMe, likesCount);
+                        notifyLikeChanged(repository);
+                    }
+
+                    @Override
+                    public void onLikeToggleFailed(String errorMessage) {
+                        repository.applyLike(previousLiked, previousCount);
+                        notifyLikeChanged(repository);
+                        Toast.makeText(context, R.string.erro_ao_curtir, Toast.LENGTH_SHORT).show();
+                    }
+                });
+    }
+
+    private void notifyLikeChanged(@NonNull RepositoryItem repository) {
+        int index = repositories.indexOf(repository);
+        if (index >= 0) notifyItemChanged(index);
     }
 
     private void showPopupMenu(View view, RepositoryItem repository) {
@@ -282,39 +316,11 @@ public class AdapterRepository extends RecyclerView.Adapter<AdapterRepository.Re
         return saved;
     }
 
-    @NonNull
-    private SpannableString getSpannableString(String descricao) {
-        String descricaoResumida = descricao.substring(0, 40) + context.getString(R.string.ver_mais_sufixo);
-        SpannableString spannableString = new SpannableString(descricaoResumida);
-        ClickableSpan clickableSpan = new ClickableSpan() {
-            @Override
-            public void onClick(@NonNull View widget) {
-                openPopUp(descricao);
-            }
-
-            @Override
-            public void updateDrawState(@NonNull TextPaint ds) {
-                super.updateDrawState(ds);
-                ds.setUnderlineText(false);
-                // Cor primária do tema (claro/escuro) no lugar do ciano fixo, para manter o contraste nos dois temas.
-                ds.setColor(MaterialColors.getColor(context, androidx.appcompat.R.attr.colorPrimary, Color.parseColor("#0099DD")));
-
-            }
-        };
-
-        spannableString.setSpan(clickableSpan, descricaoResumida.length() - 8, descricaoResumida.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        return spannableString;
-    }
-
-    private void openPopUp(String fullDescription) {
-        PopUpDescription popUpDescription = PopUpDescription.newInstance(fullDescription);
-        popUpDescription.show(((FragmentActivity) context).getSupportFragmentManager(), "pop_up_verMais");
-    }
-
-    private void showPopUpCommentActivity(String repositoryId){
-        Intent intent = new Intent(context, PopUpComment.class);
-        intent.putExtra("repositoryId", repositoryId);
-        context.startActivity(intent);
+    private void openPostDetail(@NonNull RepositoryItem repository, boolean scrollToComments) {
+        String name = userIdToNameMap.get(repository.authorUserId());
+        PostDetailActivity.open(context, repository,
+                name != null ? name : repository.authorUserId(),
+                localizedCategory(repository.category()), scrollToComments);
     }
 
     public void setOnItemClickListener(OnItemClickListener listener) {
@@ -337,8 +343,9 @@ public class AdapterRepository extends RecyclerView.Adapter<AdapterRepository.Re
         private final TextView nomeCanalTextView;
         private final TextView nomeUsuarioTextView;
         private final TextView dataPubTextView;
-        private final TextView comentariosRepositories;
+        private final MaterialButton comentariosRepositories;
         private final ImageView menuIcon;
+        private final MaterialButton likeButton;
 
 
         public RepositoryViewHolder(@NonNull View itemView) {
@@ -351,6 +358,7 @@ public class AdapterRepository extends RecyclerView.Adapter<AdapterRepository.Re
             dataPubTextView = itemView.findViewById(R.id.dataPub_Repository);
             comentariosRepositories = itemView.findViewById(R.id.commentsRepositories);
             menuIcon = itemView.findViewById(R.id.menuOptionsRepository);
+            likeButton = itemView.findViewById(R.id.likeRepository);
 
         }
 
