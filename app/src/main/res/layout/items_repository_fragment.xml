@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Card do feed (Material 3, Filled, denso). A altura acompanha o conteúdo (nada de tamanhos fixos),
-     para funcionar com qualquer tamanho de fonte. Os IDs e o Spinner são os mesmos que o AdapterRepository usa. -->
+     para funcionar com qualquer tamanho de fonte. Os IDs são os mesmos que o AdapterRepository usa. -->
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -155,7 +155,7 @@
             app:layout_constraintTop_toBottomOf="@+id/categoria_Repository"
             tools:text="A história do Tetris e os conceitos por ... Ver mais" />
 
-        <!-- Ações: Comentários à esquerda, avaliação à direita. -->
+        <!-- Ação: Comentários. -->
         <TextView
             android:id="@+id/commentsRepositories"
             android:layout_width="wrap_content"
@@ -174,15 +174,6 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/descricao_Repository"
             tools:ignore="RtlSymmetry" />
-
-        <Spinner
-            android:id="@+id/ratingBar"
-            android:layout_width="wrap_content"
-            android:layout_height="48dp"
-            android:minWidth="140dp"
-            app:layout_constraintBottom_toBottomOf="@+id/commentsRepositories"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="@+id/commentsRepositories" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 </com.google.android.material.card.MaterialCardView>

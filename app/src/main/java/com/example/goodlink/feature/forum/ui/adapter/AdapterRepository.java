@@ -16,14 +16,10 @@ import android.text.style.ClickableSpan;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.MenuItem;
-import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.AdapterView;
-import android.widget.ArrayAdapter;
 import android.widget.ImageView;
 import android.widget.PopupMenu;
-import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -151,67 +147,6 @@ public class AdapterRepository extends RecyclerView.Adapter<AdapterRepository.Re
                 } else {
                     holder.tituloTextView.setOnClickListener(null);
                     holder.tituloTextView.setClickable(false);
-                }
-
-                ArrayAdapter<String> ratingAdapter = getStringArrayAdapter();
-                holder.avaliacaoRepository.setAdapter(ratingAdapter);
-
-                // O Spinner dispara a posição 0 sozinho ao montar o card; só grava depois de um toque do usuário.
-                final boolean[] userTouchedRating = {false};
-                holder.avaliacaoRepository.setOnTouchListener(new View.OnTouchListener() {
-                    @Override
-                    public boolean onTouch(View v, MotionEvent event) {
-                        userTouchedRating[0] = true;
-                        return false;
-                    }
-                });
-
-                holder.avaliacaoRepository.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-                    @Override
-                    public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                        // Posição 0 é "Avaliar" (sem nota): não grava nada.
-                        if (userTouchedRating[0] && position > 0) {
-                            String rating = PortugueseResources.get(context).getString(RATING_OPTIONS[position - 1]);
-                            if (rating != null && !rating.isEmpty()) {
-                                String userId = fireStoreDataManager.getCurrentUserId();
-                                String repositoryId = repository.id();
-                                Log.d(TAG, "UserId: " + userId + ", RepositoryId: " + repositoryId);
-
-                                if (userId != null && repositoryId != null) {
-                                     fireStoreDataManager.saveRepositoryRating(userId, repositoryId, rating, new FireStoreDataManager.OnRepositoryRatingSavedListener() {
-                                        @Override
-                                        public void onRepositoryRatingSaved(String repositoryId) {
-                                            Log.d(TAG, "Rating saved successfully for repository: " + repositoryId);
-                                        }
-
-                                        @Override
-                                        public void onRepositoryRatingSaveFailed(String errorMessage) {
-                                            Log.e(TAG, "Error saving rating for repository: " + repositoryId);
-                                        }
-                                    });
-                                } else {
-                                    Log.e(TAG, "One or more required IDs are null");
-                                }
-                            } else {
-                                Log.e(TAG, "Rating is null or empty");
-                            }
-                        }
-                    }
-
-                    @Override
-                    public void onNothingSelected(AdapterView<?> parent) {}
-                });
-
-                // Mostra a nota já dada pelo usuário. A tag evita aplicar a resposta num card reciclado para outra publicação.
-                final String boundRepositoryId = repository.id();
-                holder.avaliacaoRepository.setTag(boundRepositoryId);
-                String currentUserId = fireStoreDataManager.getCurrentUserId();
-                if (currentUserId != null && boundRepositoryId != null) {
-                    fireStoreDataManager.getRepositoryRating(currentUserId, boundRepositoryId, savedRating -> {
-                        if (!boundRepositoryId.equals(holder.avaliacaoRepository.getTag())) return;
-                        int index = ratingIndexOf(savedRating);
-                        if (index >= 0) holder.avaliacaoRepository.setSelection(index + 1, false);
-                    });
                 }
 
                 holder.comentariosRepositories.setOnClickListener(new View.OnClickListener() {
@@ -347,33 +282,6 @@ public class AdapterRepository extends RecyclerView.Adapter<AdapterRepository.Re
         return saved;
     }
 
-    private static final int[] RATING_OPTIONS = {
-            R.string.p_ssimo, R.string.ruim, R.string.regular, R.string.bom, R.string.excelente
-    };
-
-    // Índice da nota gravada (sempre em PT no Firestore) em RATING_OPTIONS; -1 se não houver.
-    private int ratingIndexOf(String savedRating) {
-        if (savedRating == null) return -1;
-        for (int i = 0; i < RATING_OPTIONS.length; i++) {
-            if (savedRating.equals(PortugueseResources.get(context).getString(RATING_OPTIONS[i]))) return i;
-        }
-        return -1;
-    }
-
-    @NonNull
-    private ArrayAdapter<String> getStringArrayAdapter() {
-        List<String> ratingOptions = new ArrayList<>();
-        ratingOptions.add(context.getString(R.string.avaliar));
-
-        for (int option : RATING_OPTIONS) {
-            ratingOptions.add(context.getString(option));
-        }
-
-        ArrayAdapter<String> ratingAdapter = new ArrayAdapter<>(context, android.R.layout.simple_spinner_item, ratingOptions);
-        ratingAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        return ratingAdapter;
-    }
-
     @NonNull
     private SpannableString getSpannableString(String descricao) {
         String descricaoResumida = descricao.substring(0, 40) + context.getString(R.string.ver_mais_sufixo);
@@ -429,7 +337,6 @@ public class AdapterRepository extends RecyclerView.Adapter<AdapterRepository.Re
         private final TextView nomeCanalTextView;
         private final TextView nomeUsuarioTextView;
         private final TextView dataPubTextView;
-        private final Spinner avaliacaoRepository;
         private final TextView comentariosRepositories;
         private final ImageView menuIcon;
 
@@ -442,7 +349,6 @@ public class AdapterRepository extends RecyclerView.Adapter<AdapterRepository.Re
             nomeCanalTextView = itemView.findViewById(R.id.nomeCanal_Repository);
             nomeUsuarioTextView = itemView.findViewById(R.id.nomeUsuario_Repository);
             dataPubTextView = itemView.findViewById(R.id.dataPub_Repository);
-            avaliacaoRepository = itemView.findViewById(R.id.ratingBar);
             comentariosRepositories = itemView.findViewById(R.id.commentsRepositories);
             menuIcon = itemView.findViewById(R.id.menuOptionsRepository);
 
