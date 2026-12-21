@@ -72,6 +72,12 @@ final class EmulatorBackend {
         }
     }
 
+    /** Apaga a conta direto no Auth do emulador (como se fosse excluída em outro aparelho). */
+    static void deleteUser(String uid) throws Exception {
+        http("POST", AUTH + "/identitytoolkit.googleapis.com/v1/projects/" + PROJECT + "/accounts:delete",
+                new JSONObject().put("localId", uid));
+    }
+
     /** Se a conta ainda existe no Auth do emulador. */
     static boolean userExists(String uid) throws Exception {
         String json = http("POST", AUTH + "/identitytoolkit.googleapis.com/v1/projects/" + PROJECT + "/accounts:lookup",

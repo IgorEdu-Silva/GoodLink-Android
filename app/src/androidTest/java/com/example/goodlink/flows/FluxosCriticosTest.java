@@ -79,6 +79,7 @@ public class FluxosCriticosTest {
     @Rule public TestName nome = new TestName();
 
     private ActivityScenario<LoginActivity> scenario;
+    private ActivityScenario<LoginActivity> reaberto;
     private String aliceUid;
     private boolean fimMarcado;
 
@@ -108,6 +109,7 @@ public class FluxosCriticosTest {
     @After
     public void encerrar() {
         if (!fimMarcado) marcar("END");
+        if (reaberto != null) reaberto.close();
         if (scenario != null) scenario.close();
         FirebaseAuth.getInstance().signOut();
     }
@@ -302,6 +304,34 @@ public class FluxosCriticosTest {
         pausaParaVer();
         assertTrue("nova senha entra", EmulatorBackend.canSignIn(EMAIL, nova));
         assertFalse("senha antiga não entra mais", EmulatorBackend.canSignIn(EMAIL, SENHA));
+    }
+
+    @Test
+    public void marcaDeLogadoSemUsuario_ficaNoLogin() throws Exception {
+        Context app = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        com.example.goodlink.infrastructure.session.LoginStateStorage marca =
+                new com.example.goodlink.infrastructure.session.LoginStateStorage(app);
+        marca.setLogin(true); // sobra de sessão: marca "logado" sem usuário no Firebase
+        pausaParaVer();
+        reaberto = ActivityScenario.launch(LoginActivity.class);
+        esperarAte(() -> !marca.isLoggedIn());
+        pausaParaVer();
+        onView(withId(R.id.btnLogin)).check(matches(isDisplayed()));
+    }
+
+    @Test
+    public void contaApagadaEmOutroAparelho_ficaNoLogin() throws Exception {
+        entrarComEmail();
+        Context app = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        com.example.goodlink.infrastructure.session.LoginStateStorage marca =
+                new com.example.goodlink.infrastructure.session.LoginStateStorage(app);
+        assertTrue("manter conectado marcado", marca.isLoggedIn());
+        EmulatorBackend.deleteUser(aliceUid);
+        reaberto = ActivityScenario.launch(LoginActivity.class);
+        esperarAte(() -> !marca.isLoggedIn());
+        pausaParaVer();
+        onView(withId(R.id.btnLogin)).check(matches(isDisplayed()));
+        assertNull(FirebaseAuth.getInstance().getCurrentUser());
     }
 
     // ---------- Passos ----------

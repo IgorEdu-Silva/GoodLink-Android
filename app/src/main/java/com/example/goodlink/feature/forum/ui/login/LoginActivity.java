@@ -23,11 +23,14 @@ import com.example.goodlink.infrastructure.fcm.FCMMessagingService;
 import com.example.goodlink.infrastructure.fcm.FcmTokenProvider;
 import com.example.goodlink.infrastructure.firebase.auth.FireBaseAuthenticate;
 import com.example.goodlink.infrastructure.firebase.database.FireBaseDataBase;
+import com.example.goodlink.infrastructure.session.FirebaseSessionCheck;
+import com.example.goodlink.infrastructure.session.LocalSessionCleaner;
 import com.example.goodlink.infrastructure.session.LoginStateStorage;
 import com.google.android.gms.auth.api.signin.GoogleSignIn;
 import com.google.android.gms.auth.api.signin.GoogleSignInAccount;
 import com.google.android.gms.common.api.ApiException;
 import com.google.android.gms.tasks.Task;
+import com.google.firebase.auth.FirebaseAuth;
 import android.content.Context;
 import com.example.goodlink.infrastructure.session.FontSettingsRepositoryImplementation;
 import com.example.goodlink.infrastructure.ui.font.FontScaleApplier;
@@ -115,7 +118,7 @@ public class LoginActivity extends AppCompatActivity implements LoginController.
         loginStateStorage = new LoginStateStorage(this);
         fcmTokenProvider = new FcmTokenProvider(getApplicationContext(), new FCMMessagingService());
 
-        controller = new LoginController(authenticator, loginStateStorage, fcmTokenProvider, this);
+        controller = new LoginController(authenticator, loginStateStorage, fcmTokenProvider, new FirebaseSessionCheck(), this);
     }
 
     private void setupListeners() {
@@ -191,5 +194,12 @@ public class LoginActivity extends AppCompatActivity implements LoginController.
     @Override
     public void onNavigateToForum() {
         LoginNavigator.toForum(this);
+    }
+
+    @Override
+    public void onSessionExpired() {
+        FirebaseAuth.getInstance().signOut();
+        LocalSessionCleaner.clear(this);
+        showToast(R.string.sessao_expirada);
     }
 }

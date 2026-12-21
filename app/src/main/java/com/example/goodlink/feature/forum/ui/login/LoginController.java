@@ -18,22 +18,33 @@ public final class LoginController {
         void showToast(String message);
         void showToast(@StringRes int messageRes, Object... formatArgs);
         void onNavigateToForum();
+        /** A marca "logado" ficou, mas a sessão do Firebase não vale mais: limpar e ficar no login. */
+        void onSessionExpired();
+    }
+
+    /** Confere se a sessão do Firebase guardada no aparelho ainda é válida. */
+    public interface SessionCheck {
+        interface Callback { void onResult(boolean valid); }
+        void check(Callback callback);
     }
 
     private final FireBaseAuthenticate authenticator;
     private final LoginStateStorage loginStateStorage;
     private final FcmTokenProvider tokenProvider;
+    private final SessionCheck sessionCheck;
     private final Ui ui;
 
     public LoginController(
             FireBaseAuthenticate authenticator,
             LoginStateStorage loginStateStorage,
             FcmTokenProvider tokenProvider,
+            SessionCheck sessionCheck,
             Ui ui
     ) {
         this.authenticator = authenticator;
         this.loginStateStorage = loginStateStorage;
         this.tokenProvider = tokenProvider;
+        this.sessionCheck = sessionCheck;
         this.ui = ui;
     }
 
@@ -83,9 +94,13 @@ public final class LoginController {
         });
     }
 
+    // Antes bastava a marca "logado" no aparelho; sem usuário válido no Firebase o feed abria vazio
+    // (as regras recusavam a leitura). Agora a sessão do Firebase também precisa valer.
     public void autoRedirectIfLogged() {
-        if (loginStateStorage.isLoggedIn()) {
-            ui.onNavigateToForum();
-        }
+        if (!loginStateStorage.isLoggedIn()) return;
+        sessionCheck.check(valid -> {
+            if (valid) ui.onNavigateToForum();
+            else ui.onSessionExpired();
+        });
     }
 }

@@ -164,6 +164,7 @@
     <string name="conta_excluida_com_sucesso">Account deleted successfully</string>
     <string name="erro_ao_excluir">Error deleting: %1$s</string>
     <string name="excluindo_conta">Deleting account…</string>
+    <string name="sessao_expirada">Your session has expired. Please sign in again.</string>
     <string name="falha_ao_reautenticar_github">Failed to re-authenticate with GitHub</string>
     <string name="reautenticar">Re-authenticate</string>
     <string name="digite_sua_senha_atual">Enter your current password:</string>
