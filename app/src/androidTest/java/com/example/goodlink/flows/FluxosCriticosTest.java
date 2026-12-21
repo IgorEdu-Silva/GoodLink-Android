@@ -334,6 +334,39 @@ public class FluxosCriticosTest {
         assertNull(FirebaseAuth.getInstance().getCurrentUser());
     }
 
+    @Test
+    public void voltarAoTopo_peloBotaoEPeloSegundoToqueNaCasinha() throws Exception {
+        // Feed longo: o post do setup ("postDeTeste") e mais 12, para ter o que rolar.
+        for (int i = 1; i <= 12; i++) {
+            String n = String.format(java.util.Locale.ROOT, "%02d", i);
+            EmulatorBackend.setDoc("repository/postExtra" + n,
+                    "titulo", "Post extra " + n, "descricao", "Card para testar a rolagem.",
+                    "nomeCanal", "Canal de teste", "iframe", "https://example.com/" + n, "urlCanal", "",
+                    "categoria", "Matemática", "nomeUsuario", aliceUid, "dataPub", "21/12/2026",
+                    "likesCount", 0L, "commentsCount", 0L);
+        }
+        entrarComEmail();
+        onView(withId(R.id.floatingBtnScrollTop)).check(matches(not(isDisplayed())));
+
+        // 1) Rola até o último card: aparece a setinha à esquerda; tocar nela volta ao topo.
+        onView(withId(R.id.viewRepository)).perform(rolarFeedAteOFim());
+        esperar(withId(R.id.floatingBtnScrollTop));
+        pausaParaVer();
+        onView(withId(R.id.floatingBtnScrollTop)).perform(click());
+        esperar(withText(TITULO));
+        esperarSumir(withId(R.id.floatingBtnScrollTop));
+        pausaParaVer();
+
+        // 2) Rola de novo e toca outra vez na casinha (aba já aberta): também volta ao topo.
+        onView(withId(R.id.viewRepository)).perform(rolarFeedAteOFim());
+        esperar(withId(R.id.floatingBtnScrollTop));
+        pausaParaVer();
+        onView(withId(R.id.tabLayoutInfo)).perform(selecionarAba(0));
+        esperar(withText(TITULO));
+        esperarSumir(withId(R.id.floatingBtnScrollTop));
+        pausaParaVer();
+    }
+
     // ---------- Passos ----------
 
     private void entrarComEmail() {
@@ -349,6 +382,32 @@ public class FluxosCriticosTest {
         onView(withText(TITULO)).perform(click());
         esperar(withId(R.id.postDetailCommentInput));
         pausaParaVer();
+    }
+
+    /** Rola a lista do feed até o último card (rolagem suave, como o dedo faria). */
+    private static ViewAction rolarFeedAteOFim() {
+        return new ViewAction() {
+            @Override public Matcher<View> getConstraints() { return isDisplayed(); }
+            @Override public String getDescription() { return "rolar o feed até o fim"; }
+            @Override public void perform(UiController uiController, View view) {
+                androidx.recyclerview.widget.RecyclerView rv = (androidx.recyclerview.widget.RecyclerView) view;
+                rv.smoothScrollToPosition(rv.getAdapter().getItemCount() - 1);
+                uiController.loopMainThreadForAtLeast(2500);
+            }
+        };
+    }
+
+    private static void esperarSumir(Matcher<View> matcher) {
+        long fim = SystemClock.uptimeMillis() + ESPERA_MS;
+        while (true) {
+            try {
+                onView(matcher).check(matches(not(isDisplayed())));
+                return;
+            } catch (Throwable t) {
+                if (SystemClock.uptimeMillis() > fim) throw t;
+                SystemClock.sleep(250);
+            }
+        }
     }
 
     private void abrirConfiguracoes() {

@@ -32,9 +32,11 @@ import com.example.goodlink.infrastructure.firebase.firestore.FireStoreDataManag
 import com.example.goodlink.feature.forum.presentation.FilterViewModel;
 import com.example.goodlink.R;
 import com.example.goodlink.infrastructure.locale.PortugueseResources;
+import com.google.android.material.appbar.AppBarLayout;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.database.DatabaseReference;
@@ -64,6 +66,10 @@ public class FragmentPageRepository extends Fragment {
     private ChipGroup filterChips;
     private Chip sortChip;
     private int selectedSortId = View.NO_ID;
+    private FloatingActionButton scrollTopButton;
+    private AppBarLayout feedHeader;
+    /** Acima disso, volta ao topo pulando direto para perto do início antes da rolagem suave. */
+    private static final int SMOOTH_SCROLL_LIMIT = 10;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -93,6 +99,7 @@ public class FragmentPageRepository extends Fragment {
         repositoryRef = FirebaseDatabase.getInstance().getReference("repositories");
         adapter = new AdapterRepository(Repository, repositoryRef, getContext(), userIdToNameMap, firestoreDataManager);
         setupRecyclerView();
+        setupScrollToTop(view);
 
         firestoreDataManager.getRepositoryFromFirestore(new FireStoreDataManager.OnRepositoryLoadedListener() {
             @SuppressLint("NotifyDataSetChanged")
@@ -439,6 +446,40 @@ public class FragmentPageRepository extends Fragment {
     }
 
     @SuppressLint("NotifyDataSetChanged")
+    // Botão "voltar ao topo": aparece quando o primeiro card já saiu da tela e some de novo no topo.
+    private void setupScrollToTop(View view) {
+        scrollTopButton = view.findViewById(R.id.floatingBtnScrollTop);
+        feedHeader = view.findViewById(R.id.feedHeader);
+        scrollTopButton.setOnClickListener(v -> scrollToTop());
+        recyclerView.addOnScrollListener(new RecyclerView.OnScrollListener() {
+            @Override
+            public void onScrolled(@NonNull RecyclerView rv, int dx, int dy) {
+                updateScrollTopButton();
+            }
+        });
+    }
+
+    private void updateScrollTopButton() {
+        if (scrollTopButton == null) return;
+        RecyclerView.LayoutManager lm = recyclerView.getLayoutManager();
+        boolean awayFromTop = lm instanceof LinearLayoutManager
+                && ((LinearLayoutManager) lm).findFirstVisibleItemPosition() > 0;
+        if (awayFromTop) scrollTopButton.show();
+        else scrollTopButton.hide();
+    }
+
+    /** Volta ao primeiro card e mostra de novo a busca. Usado pelo botão e pelo segundo toque na aba da casinha. */
+    public void scrollToTop() {
+        if (recyclerView == null) return;
+        RecyclerView.LayoutManager lm = recyclerView.getLayoutManager();
+        if (lm instanceof LinearLayoutManager
+                && ((LinearLayoutManager) lm).findFirstVisibleItemPosition() > SMOOTH_SCROLL_LIMIT) {
+            recyclerView.scrollToPosition(SMOOTH_SCROLL_LIMIT);
+        }
+        recyclerView.smoothScrollToPosition(0);
+        if (feedHeader != null) feedHeader.setExpanded(true, true);
+    }
+
     private void setupRecyclerView() {
         if (userIdToNameMap != null) {
             adapter = new AdapterRepository(Repository, repositoryRef, getContext(), userIdToNameMap, firestoreDataManager);

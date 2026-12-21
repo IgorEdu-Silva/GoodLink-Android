@@ -81,4 +81,18 @@
         app:layout_behavior="@string/appbar_scrolling_view_behavior"
         tools:ignore="SpeakableTextPresentCheck" />
 
+    <!-- Voltar ao topo: aparece do lado esquerdo quando o feed já foi rolado (o botão do formulário fica à direita).
+         Tocar de novo na aba da casinha faz o mesmo. -->
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/floatingBtnScrollTop"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|start"
+        android:layout_margin="16dp"
+        android:contentDescription="@string/voltar_ao_topo"
+        android:src="@drawable/ic_arrow_upward_rounded"
+        android:visibility="gone"
+        app:backgroundTint="?attr/colorPrimaryContainer"
+        app:tint="?attr/colorOnPrimaryContainer" />
+
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

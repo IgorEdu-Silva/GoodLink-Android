@@ -4,6 +4,7 @@ import android.view.View;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.viewpager2.widget.ViewPager2;
 
@@ -11,6 +12,7 @@ import com.example.goodlink.R;
 import com.example.goodlink.core.domain.auth.AuthState;
 import com.example.goodlink.core.domain.forum.policy.ForumAccessPolicy;
 import com.example.goodlink.feature.forum.ui.adapter.AdapterPagerForum;
+import com.example.goodlink.feature.forum.ui.adapter.FragmentPageRepository;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.tabs.TabLayoutMediator;
@@ -49,6 +51,15 @@ public final class ForumUiBinder {
 
         attachTabs();
 
+        // Segundo toque na aba da casinha (já aberta): volta ao topo do feed.
+        tabLayout.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
+            @Override public void onTabSelected(TabLayout.Tab tab) {}
+            @Override public void onTabUnselected(TabLayout.Tab tab) {}
+            @Override public void onTabReselected(TabLayout.Tab tab) {
+                if (tab.getPosition() == TAB_HOME) scrollFeedToTop();
+            }
+        });
+
         fab.setOnClickListener(v -> actions.openFormDialog());
 
         viewPager.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
@@ -64,6 +75,12 @@ public final class ForumUiBinder {
             if (position == TAB_HOME) tab.setIcon(R.drawable.btn_home);
             else if (position == TAB_SETTINGS) tab.setIcon(R.drawable.btn_settings);
         }).attach();
+    }
+
+    private void scrollFeedToTop() {
+        // O FragmentStateAdapter do ViewPager2 guarda cada página com a tag "f" + posição.
+        Fragment page = activity.getSupportFragmentManager().findFragmentByTag("f" + TAB_HOME);
+        if (page instanceof FragmentPageRepository) ((FragmentPageRepository) page).scrollToTop();
     }
 
     private void handlePageSelected(int position, AuthState authState) {

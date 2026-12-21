@@ -162,6 +162,7 @@
     <string name="erro_ao_excluir">Erro ao excluir: %1$s</string>
     <string name="excluindo_conta">Excluindo conta…</string>
     <string name="sessao_expirada">Sua sessão expirou. Entre novamente.</string>
+    <string name="voltar_ao_topo">Voltar ao topo</string>
     <string name="falha_ao_reautenticar_github">Falha ao reautenticar via GitHub</string>
     <string name="reautenticar">Reautenticar</string>
     <string name="digite_sua_senha_atual">Digite sua senha atual:</string>
