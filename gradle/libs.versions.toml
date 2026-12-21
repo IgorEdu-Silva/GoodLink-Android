@@ -30,7 +30,7 @@ firebaseAuth = "22.3.1"
 firebaseDatabase = "20.3.1"
 lifecycleProcess = "2.8.7"
 navigationFragment = "2.8.9"
-navigationUi = "2.8.9"
+navigationUi = "2.10.2"
 datastorePreferencesCore = "1.2.0"
 
 [libraries]
