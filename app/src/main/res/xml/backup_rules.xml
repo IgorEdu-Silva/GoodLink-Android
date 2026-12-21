@@ -1,13 +1,9 @@
-<?xml version="1.0" encoding="utf-8"?><!--
-   Sample backup rules file; uncomment and customize as necessary.
-   See https://developer.android.com/guide/topics/data/autobackup
-   for details.
-   Note: This file is ignored for devices older that API 31
-   See https://developer.android.com/about/versions/12/backup-restore
--->
+<?xml version="1.0" encoding="utf-8"?>
+<!-- S7: backup (Android 11 ou anterior). Lista de inclusão: só preferências de ajuste do app.
+     Ficam FORA (não são listados): sessão de login (MyPrefs), token FCM (FCM_PREFS e "_"),
+     arquivos do Firebase Auth/Firestore (bancos e cache) e demais arquivos internos. -->
 <full-backup-content>
-    <!--
-   <include domain="sharedpref" path="."/>
-   <exclude domain="sharedpref" path="device.xml"/>
--->
+    <include domain="sharedpref" path="font_prefs.xml" />
+    <include domain="sharedpref" path="NotificationPref.xml" />
+    <include domain="sharedpref" path="forum_prefs.xml" />
 </full-backup-content>

@@ -7,6 +7,9 @@ import android.widget.ImageButton;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 
 import com.example.goodlink.R;
 import com.example.goodlink.infrastructure.firebase.auth.FireBaseAuthenticate;
@@ -31,6 +34,12 @@ public class ResetPassActivity extends AppCompatActivity implements ResetPassCon
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_reset_pass);
+        // targetSdk 36: o app desenha atrás das barras do sistema; o conteúdo recebe o espaço delas.
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.forumScreen), (v, insets) -> {
+            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.ime());
+            v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+            return insets;
+        });
 
         emailForReset = findViewById(R.id.EmailForReset);
         Button confirmReset = findViewById(R.id.ConfirmReset);

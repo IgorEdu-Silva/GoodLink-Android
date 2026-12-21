@@ -41,7 +41,8 @@ public final class FirestoreUserRepository implements UserRepository {
 
     @Override
     public void getUserIdToNameMap(@NonNull Callback<Map<String, String>> cb) {
-        users.get()
+        // Perfil público (só o nome); users/{uid} é privado.
+        FirebaseFirestore.getInstance().collection("publicProfiles").get()
                 .addOnSuccessListener(result -> {
                     Map<String, String> map = new HashMap<>();
                     result.getDocuments().forEach(doc -> {

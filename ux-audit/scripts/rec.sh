@@ -14,12 +14,12 @@ adb shell screenrecord --time-limit "$SECS" /sdcard/rec.mp4 &
 REC=$!
 BAD=""
 while kill -0 $REC 2>/dev/null; do
-  F=$(adb shell dumpsys window 2>/dev/null | grep -E 'mCurrentFocus=' | grep -v '=null' | grep -v 'com.example.goodlink' | head -1 | tr -d '\r')
+  F=$(adb shell dumpsys window 2>/dev/null | grep -E 'mCurrentFocus=' | grep -v '=null' | grep -v 'io.github.igoredusilva.goodlink/' | head -1 | tr -d '\r')
   if [ -n "$F" ]; then
     # menus/popups do próprio app aparecem como "PopupWindow:<id>", sem o pacote
     TOP=$(adb shell dumpsys activity activities 2>/dev/null | grep -m1 topResumedActivity | tr -d '\r')
     case "$F" in
-      *PopupWindow:*) [[ "$TOP" == *com.example.goodlink* ]] || BAD="$F | $TOP" ;;
+      *PopupWindow:*) [[ "$TOP" == *io.github.igoredusilva.goodlink/* ]] || BAD="$F | $TOP" ;;
       *) BAD="$F" ;;
     esac
   fi

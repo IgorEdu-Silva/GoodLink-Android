@@ -22,6 +22,9 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.ConcatAdapter;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -99,6 +102,14 @@ public class PostDetailActivity extends AppCompatActivity {
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_post_detail);
+        // targetSdk 36: o app desenha atrás das barras do sistema; o conteúdo recebe o espaço delas
+        // e do teclado, para o campo de comentário fixo embaixo continuar visível ao digitar.
+        View root = ((ViewGroup) findViewById(android.R.id.content)).getChildAt(0);
+        ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
+            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.ime());
+            v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+            return insets;
+        });
 
         String id = getIntent().getStringExtra(EXTRA_ID);
         item = id != null ? OPEN_ITEMS.get(id) : null;
@@ -146,6 +157,10 @@ public class PostDetailActivity extends AppCompatActivity {
                         Toast.makeText(PostDetailActivity.this, messageRes, Toast.LENGTH_SHORT).show();
                     }
 
+                    @Override public void onCommentSent() {
+                        ((EditText) findViewById(R.id.postDetailCommentInput)).setText("");
+                    }
+
                     @Override public void showError(int messageRes, Object... formatArgs) {
                         String message = getString(messageRes, formatArgs);
                         Toast.makeText(PostDetailActivity.this, message, Toast.LENGTH_SHORT).show();
@@ -157,6 +172,15 @@ public class PostDetailActivity extends AppCompatActivity {
         EditText input = findViewById(R.id.postDetailCommentInput);
         Button send = findViewById(R.id.postDetailCommentSend);
         send.setOnClickListener(v -> presenter.sendComment(input.getText().toString()));
+
+        // Sem conta (anônimo) só lê: o campo de comentário fica desabilitado com a explicação.
+        if (currentUser.isAnonymous()) {
+            com.google.android.material.textfield.TextInputLayout inputLayout =
+                    (com.google.android.material.textfield.TextInputLayout) input.getParent().getParent();
+            inputLayout.setHint(getString(R.string.comentar_so_com_conta));
+            inputLayout.setEnabled(false);
+            send.setEnabled(false);
+        }
 
         // Veio pelo 💬 do card: abre já na seção de comentários (logo após o conteúdo).
         if (getIntent().getBooleanExtra(EXTRA_SCROLL_TO_COMMENTS, false)) {
@@ -176,8 +200,13 @@ public class PostDetailActivity extends AppCompatActivity {
     }
 
     private void openUrl(@NonNull String url) {
+        // Só abre links web (http/https); bloqueia intent://, javascript: etc. (SEC-24).
+        if (!com.example.goodlink.core.util.WebUrl.isSafe(url)) {
+            Toast.makeText(this, R.string.link_invalido, Toast.LENGTH_SHORT).show();
+            return;
+        }
         try {
-            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url.trim())));
         } catch (ActivityNotFoundException e) {
             Log.d(TAG, "Não é possível abrir a URL: " + url);
         }

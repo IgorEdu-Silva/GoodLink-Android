@@ -25,6 +25,8 @@ public final class CommentPresenter {
         void render(@NonNull List<Comment> comments);
         void showMessage(@StringRes int messageRes);
         void showError(@StringRes int messageRes, Object... formatArgs);
+        /** Comentário gravado: a tela limpa o campo de digitação (em erro, o texto fica para tentar de novo). */
+        void onCommentSent();
     }
 
     private final GetCommentsUseCase getComments;
@@ -82,6 +84,7 @@ public final class CommentPresenter {
         addComment.execute(repositoryId, userName, text, new CommentRepository.Callback<Void>() {
             @Override
             public void onSuccess(@NonNull Void ignored) {
+                view.onCommentSent();
                 view.showMessage(R.string.comentario_enviado);
                 load();
             }

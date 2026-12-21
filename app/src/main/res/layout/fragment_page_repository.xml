@@ -46,19 +46,6 @@
                     app:theme="@style/CustomSearchView" />
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Antigo botão ☰ (filtros/ordenação): oculto, substituído pelos chips (opção A). -->
-            <Button
-                android:id="@+id/ButtonMenuOptionsMain"
-                android:visibility="gone"
-                style="@style/GoodLink.Button.Icon"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:layout_marginEnd="8dp"
-                android:contentDescription="@string/menuoptions"
-                app:icon="@drawable/dehaze"
-                app:layout_constraintBottom_toBottomOf="@+id/searchContainer"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toTopOf="@+id/searchContainer" />
 
             <!-- Opção A: linha de chips sob a busca: [Ordenar ▾] [Todas] [categoria]… (rola para o lado).
                  Os chips são criados no FragmentPageRepository a partir das categorias carregadas. -->

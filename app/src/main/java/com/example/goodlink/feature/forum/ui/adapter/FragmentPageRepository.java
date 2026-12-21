@@ -13,7 +13,6 @@ import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Button;
 import android.widget.EditText;
 import android.widget.PopupMenu;
 import android.widget.SearchView;
@@ -61,7 +60,6 @@ public class FragmentPageRepository extends Fragment {
     private FilterViewModel filterViewModel;
     private SearchView searchView;
     private EditText searchEditText;
-    private Button buttonMenuOptionsMain;
     private Map<Integer, Runnable> menuActionMap;
     private ChipGroup filterChips;
     private Chip sortChip;
@@ -77,19 +75,12 @@ public class FragmentPageRepository extends Fragment {
         menuActionMap.put(R.id.orderByAlphabetically, this::sortRepositoryAlphabetically);
         menuActionMap.put(R.id.orderByLikes, this::sortRepositoriesByLikes);
         menuActionMap.put(R.id.orderByComments, this::sortRepositoriesByComments);
-        menuActionMap.put(R.id.filterByCategory, () -> {
-            View anchorView = getActivity().findViewById(R.id.ButtonMenuOptionsMain);
-            if (anchorView != null) {
-                showCategoryMenu(anchorView);
-            }
-        });
     }
 
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         FireBaseDataBase firebaseDatabase = new FireBaseDataBase();
-        FirebaseUser currentUser = FirebaseAuth.getInstance().getCurrentUser();
 //        firebaseDatabase.testConnection();
 
         View view = inflater.inflate(R.layout.fragment_page_repository, container, false);
@@ -97,7 +88,6 @@ public class FragmentPageRepository extends Fragment {
         Repository = new ArrayList<>();
         firestoreDataManager = new FireStoreDataManager();
         searchView = view.findViewById(R.id.searchRepository);
-        buttonMenuOptionsMain = view.findViewById(R.id.ButtonMenuOptionsMain);
         filterChips = view.findViewById(R.id.filterChips);
 
         repositoryRef = FirebaseDatabase.getInstance().getReference("repositories");
@@ -113,7 +103,6 @@ public class FragmentPageRepository extends Fragment {
                     adapter.notifyDataSetChanged();
                     repositoryFull = new ArrayList<>(Repository);
                     Toast.makeText(getContext(), R.string.repositorios_carregados, Toast.LENGTH_SHORT).show();
-                    refreshCommentCounts();
                     setupFilterChips();
                 } else {
                     firestoreDataManager.getUserIdToNameMap(new FireStoreDataManager.OnUserIdToNameMapListener() {
@@ -135,7 +124,6 @@ public class FragmentPageRepository extends Fragment {
                                     repositoryFull = new ArrayList<>(repositories);
 
                                     adapter.notifyDataSetChanged();
-                                    refreshCommentCounts();
                                     setupFilterChips();
                                 }
 
@@ -200,30 +188,6 @@ public class FragmentPageRepository extends Fragment {
                 }
             }
         });
-
-        buttonMenuOptionsMain.setOnClickListener(v -> {
-            if (!v.isEnabled()) return;
-
-            PopupMenu popupMenu = new PopupMenu(requireContext(), v);
-            MenuInflater inflaterMenu = popupMenu.getMenuInflater();
-            inflaterMenu.inflate(R.menu.menu_options_main, popupMenu.getMenu());
-
-            popupMenu.setOnMenuItemClickListener(item -> {
-                Runnable action = menuActionMap.get(item.getItemId());
-                if (action != null) {
-                    action.run();
-                    return true;
-                }
-                return false;
-            });
-
-            popupMenu.show();
-        });
-
-        if (currentUser != null && currentUser.isAnonymous()) {
-            buttonMenuOptionsMain.setEnabled(false);
-            buttonMenuOptionsMain.setAlpha(0.5f);
-        }
 
         return view;
     }
@@ -405,7 +369,7 @@ public class FragmentPageRepository extends Fragment {
         if (repositoryFull != null) refreshCommentCounts();
     }
 
-    // Busca o total de comentários de cada publicação e atualiza os cards.
+    // Atualiza o total de comentários dos cards (campo commentsCount dos posts) ao voltar para o feed.
     private void refreshCommentCounts() {
         if (firestoreDataManager == null) return;
         firestoreDataManager.getCommentCountsByRepository(counts -> {
@@ -428,34 +392,6 @@ public class FragmentPageRepository extends Fragment {
         return LocalDate.parse(item.publishedAt(), formatter);
     }
 
-    private void showCategoryMenu(View anchorView) {
-        PopupMenu popupMenu = new PopupMenu(requireContext(), anchorView);
-        Menu menu = popupMenu.getMenu();
-
-        // As categorias ficam gravadas em português; o menu mostra o nome no idioma do app
-        // e filtra pelo valor gravado.
-        List<String> categories = getCategoryList();
-        List<String> storedValues = java.util.Arrays.asList(
-                PortugueseResources.get(requireContext()).getStringArray(R.array.categories));
-        String[] displayNames = getResources().getStringArray(R.array.categories);
-        for (int i = 0; i < categories.size(); i++) {
-            String category = categories.get(i);
-            int index = storedValues.indexOf(category);
-            menu.add(Menu.NONE, i, Menu.NONE, index >= 0 ? displayNames[index] : category);
-        }
-
-        popupMenu.setOnMenuItemClickListener(new PopupMenu.OnMenuItemClickListener() {
-            @Override
-            public boolean onMenuItemClick(MenuItem item) {
-                String category = categories.get(item.getItemId());
-                filterRepositoriesByCategory(category);
-                return true;
-            }
-        });
-
-        popupMenu.show();
-    }
-
     public void reloadRepositories() {
         firestoreDataManager.getRepositoryFromFirestore(new FireStoreDataManager.OnRepositoryLoadedListener() {
             @SuppressLint("NotifyDataSetChanged")
@@ -466,7 +402,6 @@ public class FragmentPageRepository extends Fragment {
                 Repository.addAll(repositories);
                 adapter.notifyDataSetChanged();
                 Toast.makeText(getContext(), R.string.repositorios_recarregados, Toast.LENGTH_SHORT).show();
-                refreshCommentCounts();
                 setupFilterChips();
             }
 
@@ -542,7 +477,12 @@ public class FragmentPageRepository extends Fragment {
     }
 
     private void openWebPage(String url) {
-        Uri webpage = Uri.parse(url);
+        // Só abre links web (http/https); bloqueia intent://, javascript: etc. (SEC-24).
+        if (!com.example.goodlink.core.util.WebUrl.isSafe(url)) {
+            Log.d(TAG, "Link bloqueado (esquema não permitido)");
+            return;
+        }
+        Uri webpage = Uri.parse(url.trim());
         Intent intent = new Intent(Intent.ACTION_VIEW, webpage);
         if (intent.resolveActivity(requireActivity().getPackageManager()) != null) {
             startActivity(intent);

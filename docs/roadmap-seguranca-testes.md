@@ -67,3 +67,31 @@ Legenda de prioridade: 🔴 bloqueia publicação · 🟠 importante · 🟡 mel
 5. **T2, S6, S7, S8, T5, R7** (reforço).
 
 Cada item só é marcado como feito com a verificação da coluna "Como verificar" passando.
+
+## Situação em 21/12/2026
+
+| # | Situação | Verificação feita |
+|---|---|---|
+| P1 | ✅ | `firebase/firestore.rules` + `firebase.json` + `.firebaserc`; regras publicadas com `firebase deploy --only firestore:rules` (cópia das antigas em `firebase/backup/`) |
+| P2 | ✅ | Emulador Firestore (8080) + Auth (9099) configurado no `firebase.json` |
+| P3 | ✅ | `-Pgoodlink.useEmulator=true` liga o emulador só no debug (`BuildConfig.USE_FIREBASE_EMULATOR`; HTTP liberado só para 127.0.0.1 no debug) |
+| S1 | ✅ | Regras fechadas por coleção e publicadas; feed e nomes dos autores conferidos no celular (build de release, anônimo) |
+| S2 | ✅ | `firebase/tests`: 35 testes verdes no emulador |
+| S3 | ✅ | Logs de e-mail/nome/token removidos; `Log.d/v/i` retirados no release; logcat do release sem e-mail/token |
+| S4 | ✅ | `WebUrl` (só http/https) ao publicar e ao abrir; `WebUrlTest` |
+| S5 | ✅ | `GET_ACCOUNTS` e `USE_CREDENTIALS` removidas do manifest |
+| S6 | ⚠️ Preparado | Debug usa o provedor de debug do App Check e o release usa Play Integrity. **Enforcement fica para a fase da Play** (decisão do Igor) |
+| S7 | ✅ | Backup só com as preferências de ajuste (`font_prefs`, `NotificationPref`, `forum_prefs`); sessão, token FCM e dados do Firebase ficam fora |
+| S8 | ✅ | `commentsCount` no post, somado no mesmo lote do comentário (as regras exigem os dois juntos); feed lê só os posts; valores antigos recalculados |
+| T1 | ✅ | 36 testes unitários verdes (`./gradlew testDebugUnitTest`) |
+| T2 | ✅ | `bash firebase/tests/run-android-flows.sh`: 7 testes verdes no S23 contra o emulador (login, publicar, comentar, curtir, denunciar, anônimo só lê); vídeos em `ux-audit/videos/t2-*.mp4` |
+| T3 | ⚠️ Pronto, não executado | `.github/workflows/ci.yml` criado; roda no primeiro push |
+| T4 | ✅ | `./gradlew lintDebug` sem erros; baseline atualizado |
+| T5 | ✅ | `./gradlew createDebugUnitTestCoverageReport`: `core` 59%, `presentation` 52% (linhas) |
+| R1 | ✅ | `io.github.igoredusilva.goodlink` + app registrado no Firebase |
+| R2 | ⚠️ Parcial | Chave de upload fora do Git e `bundleRelease` assinado; **Play App Signing** é ativado no Play Console |
+| R3 | ✅ | `app-release.aab` gerado |
+| R4 | ✅ | compile/target 36, AGP 9.5.3 e plugins do Firebase atualizados; insets em todas as telas; telas conferidas nos vídeos |
+| R5 | ✅ | R8 ligado; release abre e funciona no celular (regra para os registradores do Firebase) |
+| R6 | ✅ | `.so` já alinhadas em 16 KB (`zipalign -P 16` e LOAD 2**14); falta só conferir no App Bundle Explorer quando subir |
+| R7 | ✅ | Lint sem `UnusedResources`; pop-ups antigos, botão ☰ e `goodlink.sql` removidos |

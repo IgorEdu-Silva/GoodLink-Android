@@ -146,29 +146,21 @@ public class FireBaseAuthenticate {
     }
 
     public void resetPassword(String email, ResetPasswordListener context) {
-        mDatabase.checkIfEmailExists(email, new FireBaseDataBase.EmailCheckListener() {
-            @Override
-            public void onEmailExists(boolean exists) {
-                if (exists) {
-                    mAuth.sendPasswordResetEmail(email)
-                            .addOnCompleteListener(new OnCompleteListener<Void>() {
-                                @Override
-                                public void onComplete(@NonNull Task<Void> task) {
-                                    if (task.isSuccessful()) {
-                                        context.onResetSuccess();
-                                    } else {
-
-                                        String errorMessage = task.getException().getMessage();
-                                        context.onResetFailure(errorMessage);
-                                    }
-                                }
-                            });
-                } else {
-                    String errorMessage = uiContext.getString(R.string.email_nao_cadastrado);
-                    context.onResetFailure(errorMessage);
-                }
-            }
-        });
+        // Envia direto pelo Firebase Auth: a coleção "users" (com e-mails) é privada nas regras do Firestore.
+        mAuth.sendPasswordResetEmail(email)
+                .addOnCompleteListener(new OnCompleteListener<Void>() {
+                    @Override
+                    public void onComplete(@NonNull Task<Void> task) {
+                        if (task.isSuccessful()) {
+                            context.onResetSuccess();
+                        } else if (task.getException() instanceof com.google.firebase.auth.FirebaseAuthInvalidUserException) {
+                            context.onResetFailure(uiContext.getString(R.string.email_nao_cadastrado));
+                        } else {
+                            String errorMessage = task.getException() != null ? task.getException().getMessage() : "";
+                            context.onResetFailure(errorMessage);
+                        }
+                    }
+                });
     }
 
     public GoogleSignInClient getGoogleSignInClient() {

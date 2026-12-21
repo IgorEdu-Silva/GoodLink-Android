@@ -33,8 +33,9 @@ public final class CommentMapper {
         );
     }
 
-    public static CommentDocument toDocument(String commentId, String repositoryId, String userName, String text, String date) {
+    public static CommentDocument toDocument(String commentId, String repositoryId, String userId, String userName, String text, String date) {
         CommentDocument d = new CommentDocument();
+        d.setUserId(userId);
         d.setCommentId(commentId);
         d.setRepositoryId(repositoryId);
         d.setUserName(userName);

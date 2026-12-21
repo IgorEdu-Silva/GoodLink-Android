@@ -5,7 +5,7 @@ export PATH="$HOME/Android/Sdk/platform-tools:$PATH"
 D="$(cd "$(dirname "$0")/.." && pwd)/telas"; mkdir -p "$D"
 # Privacidade: só captura se a janela em foco for do GoodLink (nada de tela de bloqueio, notificações ou outros apps)
 F=$(adb shell dumpsys window | grep -E 'mCurrentFocus=' | grep -v '=null' | tr -d '\r')
-case "$F" in *com.example.goodlink*) ;; *) echo "ABORTADO (privacidade): foco fora do GoodLink -> $F" >&2; exit 3;; esac
+case "$F" in *io.github.igoredusilva.goodlink/*) ;; *) echo "ABORTADO (privacidade): foco fora do GoodLink -> $F" >&2; exit 3;; esac
 adb exec-out screencap -p > "$D/$1.png"
 adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
 adb exec-out cat /sdcard/ui.xml | python3 -I -c '

@@ -108,6 +108,13 @@ public class FragmentDialogForm extends DialogFragment {
             return;
         }
 
+        // Links opcionais: se preenchidos, só http/https (SEC-24; as regras do Firestore também exigem).
+        if (!com.example.goodlink.core.util.WebUrl.isEmptyOrSafe(iframe)
+                || !com.example.goodlink.core.util.WebUrl.isEmptyOrSafe(urlCanal)) {
+            Toast.makeText(getActivity(), R.string.link_invalido, Toast.LENGTH_SHORT).show();
+            return;
+        }
+
         FirebaseUser currentUser = FirebaseAuth.getInstance().getCurrentUser();
         if (currentUser == null) {
             Toast.makeText(getActivity(), R.string.faca_login_para_enviar, Toast.LENGTH_SHORT).show();

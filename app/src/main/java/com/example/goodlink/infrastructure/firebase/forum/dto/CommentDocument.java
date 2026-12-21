@@ -3,6 +3,8 @@ package com.example.goodlink.infrastructure.firebase.forum.dto;
 import java.util.List;
 
 public class CommentDocument {
+    // uid de quem escreveu (as regras do Firestore usam para saber o dono).
+    private String userId;
     private String userName;
     private String userComment;
     private String repositoryId;
@@ -13,6 +15,12 @@ public class CommentDocument {
 
     public CommentDocument() { }
 
+    public String getUserId() {
+        return userId;
+    }
+    public void setUserId(String userId) {
+        this.userId = userId;
+    }
     public String getUserName() {
         return userName;
     }

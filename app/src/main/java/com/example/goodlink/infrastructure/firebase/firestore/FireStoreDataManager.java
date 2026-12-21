@@ -25,6 +25,7 @@
     import com.google.firebase.firestore.QueryDocumentSnapshot;
     import com.google.firebase.firestore.FieldValue;
     import com.google.firebase.firestore.Transaction;
+    import com.google.firebase.firestore.WriteBatch;
 
     import java.text.SimpleDateFormat;
     import java.util.ArrayList;
@@ -214,6 +215,12 @@
             usersCollection.document(userId).set(user)
                     .addOnSuccessListener(aVoid -> Log.d("FireStoreDataManager", "User added successfully"))
                     .addOnFailureListener(e -> Log.e("FireStoreDataManager", "Error adding user", e));
+
+            // Perfil público (só o nome), lido por todos para mostrar o autor das publicações.
+            Map<String, Object> profile = new HashMap<>();
+            profile.put("name", name != null ? name : "");
+            firestore.collection("publicProfiles").document(userId).set(profile)
+                    .addOnFailureListener(e -> Log.e("FireStoreDataManager", "Error saving public profile", e));
         }
 
         public void getUser(String userId, FireStoreDataListener<User> listener) {
@@ -271,6 +278,9 @@
                                             currentUserId != null && likedBy != null && likedBy.contains(currentUserId)
                                     );
 
+                            // S8: total de comentários guardado no próprio post (commentsCount).
+                            Long comments = snapshot.getLong("commentsCount");
+                            item.applyCommentsCount(comments != null ? comments : 0L);
                             repositories.add(item);
                         }
                         listener.onRepositoriesLoaded(repositories);
@@ -313,16 +323,15 @@
                     });
         }
 
-        // Conta os comentários de cada publicação (repositoryId -> total) numa leitura só de userComments.
+        // S8: total de comentários de cada publicação (repositoryId -> total), lido do campo
+        // commentsCount dos próprios posts (antes lia a coleção userComments inteira).
         public void getCommentCountsByRepository(@NonNull OnCommentCountsLoadedListener listener) {
-            db.collection("userComments").get()
+            repositoryCollection.get()
                     .addOnSuccessListener(snapshots -> {
                         Map<String, Long> counts = new HashMap<>();
                         for (QueryDocumentSnapshot doc : snapshots) {
-                            String repositoryId = doc.getString("repositoryId");
-                            if (repositoryId == null) continue;
-                            Long current = counts.get(repositoryId);
-                            counts.put(repositoryId, current == null ? 1L : current + 1L);
+                            Long count = doc.getLong("commentsCount");
+                            counts.put(doc.getId(), count != null ? count : 0L);
                         }
                         listener.onCommentCountsLoaded(counts);
                     })
@@ -339,7 +348,8 @@
         }
 
         public void getUserIdToNameMap(OnUserIdToNameMapListener listener) {
-            usersCollection.get()
+            // Nomes vêm do perfil público: users/{uid} (com e-mail) só o próprio usuário lê.
+            firestore.collection("publicProfiles").get()
                     .addOnSuccessListener(queryDocumentSnapshots -> {
                         Map<String, String> userIdToNameMap = new HashMap<>();
                         for (QueryDocumentSnapshot documentSnapshot : queryDocumentSnapshots) {
@@ -368,7 +378,7 @@
                             repositoryIdMap.put("repositoryId", repositoryId);
 
                             usersCollection.document(userId).collection("userRepositories").add(repositoryIdMap)
-                                    .addOnSuccessListener(documentReference1 -> Log.d(TAG, "Repository ID added to user's collection: " + userId))
+                                    .addOnSuccessListener(documentReference1 -> Log.d(TAG, "Repository ID added to user's collection"))
                                     .addOnFailureListener(e -> Log.e(TAG, "Error adding repository ID to user's collection: " + userId, e));
                         })
                         .addOnFailureListener(e -> {
@@ -433,11 +443,17 @@
             SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault());
             String currentDate = sdf.format(new Date());
 
-            CommentDocument comment = CommentMapper.toDocument(userName, userComment, repositoryId, commentId, currentDate);
+            // Ordem dos argumentos igual à do CommentMapper (antes vinham trocados: o texto ia para repositoryId etc.).
+            String userId = getCurrentUserId();
+            CommentDocument comment = CommentMapper.toDocument(commentId, repositoryId, userId, userName, userComment, currentDate);
 
-            db.collection("userComments")
-                    .document(commentId)
-                    .set(comment)
+            // S8: o comentário e o +1 no commentsCount do post vão juntos (as regras exigem os dois).
+            WriteBatch batch = db.batch();
+            batch.set(db.collection("userComments").document(commentId), comment);
+            batch.update(repositoryCollection.document(repositoryId),
+                    "commentsCount", FieldValue.increment(1),
+                    "lastCommentId", commentId);
+            batch.commit()
                     .addOnSuccessListener(aVoid -> listener.onCommentSaved(commentId))
                     .addOnFailureListener(e -> listener.onCommentSaveFailed(e.getMessage()));
         }
@@ -524,7 +540,7 @@
                         .document(repositoryId)
                         .delete()
                         .addOnSuccessListener(aVoid -> {
-                            Log.d(TAG, "Repository removed from favorites for user: " + userId);
+                            Log.d(TAG, "Repository removed from favorites");
                             listener.onRepositoryRemovedFromFavorites(repositoryId);
                         })
                         .addOnFailureListener(e -> {
@@ -532,10 +548,6 @@
                             listener.onRepositoryRemoveFromFavoritesFailed(e.getMessage());
                         });
 
-                repositoryCollection.document(repositoryId)
-                        .update("favorited", false)
-                        .addOnSuccessListener(aVoid -> Log.d(TAG, "Repository updated as not favorited: " + repositoryId))
-                        .addOnFailureListener(e -> Log.e(TAG, "Error updating repository as not favorited: " + repositoryId, e));
             } else {
                 Log.e(TAG, "One or more required fields are null");
                 listener.onRepositoryRemoveFromFavoritesFailed("One or more required fields are null");
@@ -552,7 +564,7 @@
                         .document(repositoryId)
                         .set(repositoryIdMap)
                         .addOnSuccessListener(aVoid -> {
-                            Log.d(TAG, "Repository added to favorites for user: " + userId);
+                            Log.d(TAG, "Repository added to favorites");
                             listener.onRepositoryAddedToFavorites(repositoryId);
                         })
                         .addOnFailureListener(e -> {
@@ -560,10 +572,6 @@
                             listener.onRepositoryAddToFavoritesFailed(e.getMessage());
                         });
 
-                repositoryCollection.document(repositoryId)
-                        .update("favorited", true)
-                        .addOnSuccessListener(aVoid -> Log.d(TAG, "Repository updated as favorited: " + repositoryId))
-                        .addOnFailureListener(e -> Log.e(TAG, "Error updating repository as favorited: " + repositoryId, e));
             } else {
                 Log.e(TAG, "One or more required fields are null");
                 listener.onRepositoryAddToFavoritesFailed("One or more required fields are null");

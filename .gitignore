@@ -17,3 +17,8 @@ app/src/main/java/com/example/goodlink/estructure.json
 
 # Firebase config (não versionar)
 app/google-services.json
+
+# Testes das regras do Firebase
+firebase/tests/node_modules/
+firebase-debug.log
+firestore-debug.log

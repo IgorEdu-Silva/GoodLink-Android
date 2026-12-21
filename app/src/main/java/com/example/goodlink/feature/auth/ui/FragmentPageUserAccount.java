@@ -183,13 +183,10 @@ public class FragmentPageUserAccount extends Fragment {
         Log.d("FragmentDebug", "populateUserData chamado");
 
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
-        Log.d("FragmentDebug", "user: " + user);
 
         if (user != null) {
             String userName = user.getDisplayName();
             String email = user.getEmail();
-
-            Log.d("FragmentDebug", "Nome: " + userName + ", Email: " + email);
 
             accountUserNamePreview.setText(userName != null ? userName : getString(R.string.nome_nao_disponivel));
             accountEmailPreview.setText(email != null ? email : getString(R.string.email_nao_disponivel));

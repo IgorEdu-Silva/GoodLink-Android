@@ -45,7 +45,7 @@ public class FCMMessagingService extends FirebaseMessagingService {
     @Override
     public void onNewToken(@NonNull String token) {
         super.onNewToken(token);
-        Log.d(TAG, "Refreshed token: " + token);
+        Log.d(TAG, "FCM token refreshed");
         saveTokenToPrefs(this, token);
     }
 

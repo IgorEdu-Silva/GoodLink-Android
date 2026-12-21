@@ -115,6 +115,13 @@ public class PopUpReport extends DialogFragment {
             return;
         }
 
+        // Sem conta (anônimo) não denuncia: as regras do Firestore só aceitam denúncia de conta real.
+        if (currentUser.isAnonymous()) {
+            Toast.makeText(getContext(), R.string.denunciar_so_com_conta, Toast.LENGTH_SHORT).show();
+            dismiss();
+            return;
+        }
+
         String userId = currentUser.getUid();
         String userName = currentUser.getDisplayName() != null ? currentUser.getDisplayName() : "Nome não definido";
         String userEmail = currentUser.getEmail() != null ? currentUser.getEmail() : "Email não definido";
@@ -124,6 +131,7 @@ public class PopUpReport extends DialogFragment {
         report.put("repositoryId", repositoryId);
         report.put("userName", userName);
         report.put("userEmail", userEmail);
+        report.put("reporterId", userId);
 
         db.collection("reports")
                 .add(report)
