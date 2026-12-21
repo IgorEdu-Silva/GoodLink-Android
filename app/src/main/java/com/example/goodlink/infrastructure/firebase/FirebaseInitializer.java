@@ -15,6 +15,19 @@ public final class FirebaseInitializer {
 
     public static void init(Application app) {
         FirebaseApp.initializeApp(app);
+        configureFirestore();
+        if (BuildConfig.USE_FIREBASE_EMULATOR) {
+            FirebaseAuth.getInstance().useEmulator("127.0.0.1", 9099);
+        }
+        FirebaseAppCheck.getInstance()
+                .installAppCheckProviderFactory(AppCheckProvider.factory());
+    }
+
+    /**
+     * Ajusta a instância atual do Firestore. Chamado ao abrir o app e de novo depois que a sessão é
+     * limpa (SEC-15), porque o Firestore cria uma instância nova depois de terminate().
+     */
+    public static void configureFirestore() {
         if (BuildConfig.USE_FIREBASE_EMULATOR) {
             // P3: testes instrumentados contra o Firebase Emulator (nunca tocam nos dados reais).
             // Cache só em memória para não misturar com dados reais guardados no aparelho.
@@ -23,9 +36,6 @@ public final class FirebaseInitializer {
             firestore.setFirestoreSettings(new FirebaseFirestoreSettings.Builder()
                     .setLocalCacheSettings(MemoryCacheSettings.newBuilder().build())
                     .build());
-            FirebaseAuth.getInstance().useEmulator("127.0.0.1", 9099);
         }
-        FirebaseAppCheck.getInstance()
-                .installAppCheckProviderFactory(AppCheckProvider.factory());
     }
 }

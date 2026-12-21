@@ -160,6 +160,7 @@
     <string name="excluir">Excluir</string>
     <string name="conta_excluida_com_sucesso">Conta excluída com sucesso</string>
     <string name="erro_ao_excluir">Erro ao excluir: %1$s</string>
+    <string name="excluindo_conta">Excluindo conta…</string>
     <string name="falha_ao_reautenticar_github">Falha ao reautenticar via GitHub</string>
     <string name="reautenticar">Reautenticar</string>
     <string name="digite_sua_senha_atual">Digite sua senha atual:</string>
@@ -179,7 +180,7 @@
     <string name="erro_ao_redefinir_a_senha">Erro ao redefinir a senha: %1$s</string>
     <string name="preencha_todos_os_campos">Por favor, preencha todos os campos</string>
     <string name="preencha_todos_os_campos_ponto">Por favor, preencha todos os campos.</string>
-    <string name="senha_minimo_12_caracteres">A senha deve ter no mínimo 12 caracteres</string>
+    <string name="senha_requisitos">A senha precisa ter de 12 a 64 caracteres, com letra maiúscula, letra minúscula, número e símbolo (por exemplo ! @ # % &amp; - _ ?)</string>
     <string name="aceite_os_termos">Por favor, aceite os termos e condições</string>
     <string name="insira_seu_email">Por favor, insira seu e-mail.</string>
     <string name="verifique_seu_email_para_login">Por favor, verifique seu email para fazer login.</string>

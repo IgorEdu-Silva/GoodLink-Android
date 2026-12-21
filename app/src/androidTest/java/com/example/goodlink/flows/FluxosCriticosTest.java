@@ -4,19 +4,24 @@ import static androidx.test.espresso.Espresso.onView;
 import static androidx.test.espresso.action.ViewActions.click;
 import static androidx.test.espresso.action.ViewActions.replaceText;
 import static androidx.test.espresso.assertion.ViewAssertions.matches;
+import static androidx.test.espresso.matcher.RootMatchers.isDialog;
 import static androidx.test.espresso.matcher.RootMatchers.isPlatformPopup;
 import static androidx.test.espresso.matcher.ViewMatchers.isDisplayed;
 import static androidx.test.espresso.matcher.ViewMatchers.isDisplayingAtLeast;
 import static androidx.test.espresso.matcher.ViewMatchers.isEnabled;
+import static androidx.test.espresso.matcher.ViewMatchers.withEffectiveVisibility;
 import static androidx.test.espresso.matcher.ViewMatchers.withId;
 import static androidx.test.espresso.matcher.ViewMatchers.withText;
 import static org.hamcrest.Matchers.allOf;
 import static org.hamcrest.Matchers.not;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import android.Manifest;
 import android.content.Context;
+import android.graphics.Rect;
 import android.os.SystemClock;
 import android.util.Log;
 import android.view.InputDevice;
@@ -30,6 +35,7 @@ import androidx.test.espresso.action.GeneralClickAction;
 import androidx.test.espresso.action.GeneralLocation;
 import androidx.test.espresso.action.Press;
 import androidx.test.espresso.action.Tap;
+import androidx.test.espresso.matcher.ViewMatchers;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.filters.LargeTest;
 import androidx.test.platform.app.InstrumentationRegistry;
@@ -38,6 +44,7 @@ import androidx.test.rule.GrantPermissionRule;
 import com.example.goodlink.BuildConfig;
 import com.example.goodlink.R;
 import com.example.goodlink.feature.forum.ui.login.LoginActivity;
+import com.google.android.material.tabs.TabLayout;
 import com.google.firebase.auth.FirebaseAuth;
 
 import org.hamcrest.Matcher;
@@ -73,6 +80,7 @@ public class FluxosCriticosTest {
 
     private ActivityScenario<LoginActivity> scenario;
     private String aliceUid;
+    private boolean fimMarcado;
 
     @Before
     public void prepararCenario() throws Exception {
@@ -99,7 +107,7 @@ public class FluxosCriticosTest {
 
     @After
     public void encerrar() {
-        marcar("END");
+        if (!fimMarcado) marcar("END");
         if (scenario != null) scenario.close();
         FirebaseAuth.getInstance().signOut();
     }
@@ -193,6 +201,109 @@ public class FluxosCriticosTest {
         assertEquals(0, EmulatorBackend.list("userComments").length());
     }
 
+    @Test
+    public void sair_voltaParaOLoginSemSessao() {
+        entrarComEmail();
+        abrirConfiguracoes();
+        onView(withId(R.id.btnLogoutConfig)).perform(rolarAte(), click());
+        esperar(withId(R.id.btnLogin));
+        pausaParaVer();
+        assertNull(FirebaseAuth.getInstance().getCurrentUser());
+        Context app = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        assertFalse(new com.example.goodlink.infrastructure.session.LoginStateStorage(app).isLoggedIn());
+    }
+
+    @Test
+    public void excluirConta_apagaOsDadosEALogin() throws Exception {
+        String bob = "uidDoBob";
+        String postBob = "postDoBob";
+        // Post da Alice com comentário do Bob; post do Bob com comentário e curtida da Alice.
+        EmulatorBackend.setDoc("repository/" + POST_ID,
+                "titulo", TITULO, "descricao", "Publicação criada pelo teste automatizado.",
+                "nomeCanal", "Canal de teste", "iframe", "https://example.com/post", "urlCanal", "",
+                "categoria", "Matemática", "nomeUsuario", aliceUid, "dataPub", "21/12/2026",
+                "likesCount", 0L, "commentsCount", 1L, "lastCommentId", "comentarioDoBob");
+        EmulatorBackend.setDoc("userComments/comentarioDoBob", "repositoryId", POST_ID, "userId", bob,
+                "userName", "Bob", "commentText", "Comentário do Bob");
+        EmulatorBackend.setDoc("users/" + bob, "name", "Bob");
+        EmulatorBackend.setDoc("repository/" + postBob,
+                "titulo", "Post do Bob", "descricao", "Publicação do Bob.",
+                "nomeCanal", "Canal do Bob", "iframe", "https://example.com/bob", "urlCanal", "",
+                "categoria", "Matemática", "nomeUsuario", bob, "dataPub", "21/12/2026", "likesCount", 1L, "likedBy", new String[]{aliceUid},
+                "commentsCount", 1L, "lastCommentId", "comentarioDaAlice");
+        EmulatorBackend.setDoc("userComments/comentarioDaAlice", "repositoryId", postBob, "userId", aliceUid,
+                "userName", "Alice", "commentText", "Comentário da Alice");
+        EmulatorBackend.setDoc("reports/denunciaDaAlice", "reporterId", aliceUid, "repositoryId", postBob, "reason", "spam");
+        EmulatorBackend.setDoc("users/" + aliceUid + "/userFavorites/" + postBob, "repositoryId", postBob);
+
+        entrarComEmail();
+        abrirConfiguracoes();
+        onView(withId(R.id.text_config_account)).perform(rolarAte(), click());
+        esperar(withId(R.id.deleteAccount));
+        pausaParaVer();
+        onView(withId(R.id.deleteAccount)).perform(rolarAte(), click());
+        esperar(withText(R.string.confirmar_exclusao_mensagem));
+        pausaParaVer();
+        // Depois da exclusão o app fecha e o aparelho mostraria a tela inicial: a gravação para aqui.
+        marcar("END");
+        fimMarcado = true;
+        onView(withText(R.string.excluir)).inRoot(isDialog()).perform(click());
+
+        esperarAte(() -> !EmulatorBackend.userExists(aliceUid));
+        assertNull(EmulatorBackend.getFields("users/" + aliceUid));
+        assertNull(EmulatorBackend.getFields("publicProfiles/" + aliceUid));
+        assertNull(EmulatorBackend.getFields("users/" + aliceUid + "/userFavorites/" + postBob));
+        assertNull(EmulatorBackend.getFields("repository/" + POST_ID));
+        assertNull(EmulatorBackend.getFields("userComments/comentarioDoBob"));
+        assertNull(EmulatorBackend.getFields("userComments/comentarioDaAlice"));
+        assertEquals(0, EmulatorBackend.list("reports").length());
+        assertEquals(0L, EmulatorBackend.getLong("repository/" + postBob, "commentsCount"));
+        assertEquals(0L, EmulatorBackend.getLong("repository/" + postBob, "likesCount"));
+        JSONObject likedBy = EmulatorBackend.getFields("repository/" + postBob).optJSONObject("likedBy");
+        assertFalse(likedBy != null && likedBy.toString().contains(aliceUid));
+        assertTrue("os dados do Bob continuam", EmulatorBackend.getFields("users/" + bob) != null);
+    }
+
+    @Test
+    public void trocarSenha_confereASenhaAtualSoAoConfirmar() throws Exception {
+        String nova = "Nova-Senha-De-Teste-456";
+        entrarComEmail();
+        abrirConfiguracoes();
+        onView(withId(R.id.text_config_account)).perform(rolarAte(), click());
+        esperar(withId(R.id.accountPassword));
+        pausaParaVer();
+        onView(withId(R.id.accountPassword)).perform(click());
+        esperar(withId(R.id.inputCurrentPassword));
+        pausaParaVer();
+
+        // Nova senha fora da política (SEC-12): o app recusa antes de falar com o Firebase.
+        onView(withId(R.id.inputCurrentPassword)).perform(replaceText(SENHA));
+        onView(withId(R.id.inputNewPassword)).perform(replaceText("senhafraca12"));
+        pausaParaVer();
+        onView(withId(R.id.btnConfirmAccountResetPassword)).perform(click());
+        pausaParaVer();
+        onView(withId(R.id.inputCurrentPassword)).check(matches(isDisplayed()));
+        assertTrue("senha antiga continua valendo", EmulatorBackend.canSignIn(EMAIL, SENHA));
+
+        // Senha atual errada: nada muda e a tela continua aberta.
+        onView(withId(R.id.inputCurrentPassword)).perform(replaceText("senha-errada-000"));
+        onView(withId(R.id.inputNewPassword)).perform(replaceText(nova));
+        pausaParaVer();
+        onView(withId(R.id.btnConfirmAccountResetPassword)).perform(click());
+        esperar(allOf(withId(R.id.btnConfirmAccountResetPassword), isEnabled()));
+        pausaParaVer();
+        assertTrue("senha antiga continua valendo", EmulatorBackend.canSignIn(EMAIL, SENHA));
+
+        // Senha atual certa: troca e volta para a tela da conta.
+        onView(withId(R.id.inputCurrentPassword)).perform(replaceText(SENHA));
+        pausaParaVer();
+        onView(withId(R.id.btnConfirmAccountResetPassword)).perform(click());
+        esperar(withId(R.id.deleteAccount));
+        pausaParaVer();
+        assertTrue("nova senha entra", EmulatorBackend.canSignIn(EMAIL, nova));
+        assertFalse("senha antiga não entra mais", EmulatorBackend.canSignIn(EMAIL, SENHA));
+    }
+
     // ---------- Passos ----------
 
     private void entrarComEmail() {
@@ -208,6 +319,39 @@ public class FluxosCriticosTest {
         onView(withText(TITULO)).perform(click());
         esperar(withId(R.id.postDetailCommentInput));
         pausaParaVer();
+    }
+
+    private void abrirConfiguracoes() {
+        onView(withId(R.id.tabLayoutInfo)).perform(selecionarAba(1));
+        esperar(withId(R.id.btnLogoutConfig));
+        pausaParaVer();
+    }
+
+    /** As abas só têm ícone (sem texto para o withText): seleciona pela posição. */
+    private static ViewAction selecionarAba(int posicao) {
+        return new ViewAction() {
+            @Override public Matcher<View> getConstraints() { return isDisplayed(); }
+            @Override public String getDescription() { return "selecionar a aba " + posicao; }
+            @Override public void perform(UiController uiController, View view) {
+                TabLayout.Tab tab = ((TabLayout) view).getTabAt(posicao);
+                if (tab != null) tab.select();
+                uiController.loopMainThreadUntilIdle();
+            }
+        };
+    }
+
+    /** Rola o NestedScrollView até a view (o scrollTo() do Espresso não trata NestedScrollView). */
+    private static ViewAction rolarAte() {
+        return new ViewAction() {
+            @Override public Matcher<View> getConstraints() { return withEffectiveVisibility(ViewMatchers.Visibility.VISIBLE); }
+            @Override public String getDescription() { return "rolar até a view"; }
+            @Override public void perform(UiController uiController, View view) {
+                Rect r = new Rect();
+                view.getDrawingRect(r);
+                view.requestRectangleOnScreen(r, true);
+                uiController.loopMainThreadUntilIdle();
+            }
+        };
     }
 
     /**
@@ -261,6 +405,14 @@ public class FluxosCriticosTest {
             atual = leitura.call();
         }
         assertEquals(esperado, atual);
+    }
+
+    private static void esperarAte(Callable<Boolean> condicao) throws Exception {
+        long fim = SystemClock.uptimeMillis() + ESPERA_MS;
+        while (!condicao.call()) {
+            if (SystemClock.uptimeMillis() > fim) throw new AssertionError("condição não ocorreu a tempo");
+            SystemClock.sleep(300);
+        }
     }
 
     // ---------- Gravação (só com -e record true) ----------

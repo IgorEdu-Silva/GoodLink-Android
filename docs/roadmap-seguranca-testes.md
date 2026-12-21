@@ -85,7 +85,7 @@ Cada item só é marcado como feito com a verificação da coluna "Como verifica
 | S8 | ✅ | `commentsCount` no post, somado no mesmo lote do comentário (as regras exigem os dois juntos); feed lê só os posts; valores antigos recalculados |
 | T1 | ✅ | 36 testes unitários verdes (`./gradlew testDebugUnitTest`) |
 | T2 | ✅ | `bash firebase/tests/run-android-flows.sh`: 7 testes verdes no S23 contra o emulador (login, publicar, comentar, curtir, denunciar, anônimo só lê); vídeos em `ux-audit/videos/t2-*.mp4` |
-| T3 | ⚠️ Pronto, não executado | `.github/workflows/ci.yml` criado; roda no primeiro push |
+| T3 | ✅ | GitHub Actions verde no push de 21/12/2026: job Android (Lint, testes unitários, build) e job das regras do Firestore (emulador) |
 | T4 | ✅ | `./gradlew lintDebug` sem erros; baseline atualizado |
 | T5 | ✅ | `./gradlew createDebugUnitTestCoverageReport`: `core` 59%, `presentation` 52% (linhas) |
 | R1 | ✅ | `io.github.igoredusilva.goodlink` + app registrado no Firebase |

@@ -163,6 +163,7 @@
     <string name="excluir">Delete</string>
     <string name="conta_excluida_com_sucesso">Account deleted successfully</string>
     <string name="erro_ao_excluir">Error deleting: %1$s</string>
+    <string name="excluindo_conta">Deleting account…</string>
     <string name="falha_ao_reautenticar_github">Failed to re-authenticate with GitHub</string>
     <string name="reautenticar">Re-authenticate</string>
     <string name="digite_sua_senha_atual">Enter your current password:</string>
@@ -182,7 +183,7 @@
     <string name="erro_ao_redefinir_a_senha">Error resetting the password: %1$s</string>
     <string name="preencha_todos_os_campos">Please fill in all fields</string>
     <string name="preencha_todos_os_campos_ponto">Please fill in all fields.</string>
-    <string name="senha_minimo_12_caracteres">The password must be at least 12 characters long</string>
+    <string name="senha_requisitos">The password must have 12 to 64 characters, with an uppercase letter, a lowercase letter, a number and a symbol (for example ! @ # % &amp; - _ ?)</string>
     <string name="aceite_os_termos">Please accept the terms and conditions</string>
     <string name="insira_seu_email">Please enter your email.</string>
     <string name="verifique_seu_email_para_login">Please verify your email to log in.</string>

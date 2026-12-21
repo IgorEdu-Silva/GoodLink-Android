@@ -50,34 +50,34 @@ O item mais importante: no Firebase, **quem protege os dados são as regras**, n
 
 | ID | Requisito | Situação | Como provar |
 |---|---|---|---|
-| SEC-01 | Regras começam **negando tudo** e liberam só o necessário, coleção por coleção | ❌ Hoje qualquer logado (inclusive anônimo) lê e escreve tudo · 🔗 S1 | Testes de regras no emulador |
-| SEC-02 | Regras **versionadas no repositório** e publicadas a partir dele | ❌ Só existem no console · 🔗 P1 | `firestore.rules` no Git |
-| SEC-03 | **Testes automatizados das regras** rodando no emulador e no CI (permitido × negado) | ❌ · 🔗 S2, T3 | `@firebase/rules-unit-testing` verde |
-| SEC-04 | Cada usuário só edita/apaga **o que é dele** (posts, comentários, perfil, favoritos) | ❌ | Teste: usuário B editando post do A → negado |
-| SEC-05 | Ações de outros usuários limitadas ao mínimo (curtir = só ±1 com o próprio uid) | ❌ | Teste: somar +10 curtidas → negado |
-| SEC-06 | **Validação de dados nas regras** (tipos, campos permitidos, tamanho máximo de título, descrição, comentário; URL começando com `https://` ou `http://`) — o equivalente à "validação de esquema" da Cloudflare | ❌ | Teste: comentário com 100 mil caracteres → negado |
-| SEC-07 | Usuário anônimo **só lê** | ❌ | Teste: anônimo criando post/comentário → negado |
-| SEC-08 | `reports` (denúncias): só criar; ninguém lê nem apaga pelo app | ❌ | Teste: ler `reports` → negado |
-| SEC-09 | **App Check com enforcement** no Firestore (só o app verdadeiro acessa o servidor) | ⚠️ Instalado, sem enforcement · 🔗 S6 | Requisição sem token → recusada |
-| SEC-10 | Limite de abuso (spam de comentários/curtidas): ao menos tamanho máximo + exigir conta não anônima; avaliar limite por tempo nas regras | ❌ | Teste de regras |
+| SEC-01 | Regras começam **negando tudo** e liberam só o necessário, coleção por coleção | ✅ Regras negam tudo e liberam coleção por coleção (publicadas) · 🔗 S1 | Testes de regras no emulador |
+| SEC-02 | Regras **versionadas no repositório** e publicadas a partir dele | ✅ `firebase/firestore.rules` no Git, publicado pelo `firebase deploy` · 🔗 P1 | `firestore.rules` no Git |
+| SEC-03 | **Testes automatizados das regras** rodando no emulador e no CI (permitido × negado) | ✅ 43 testes no emulador, rodando no CI · 🔗 S2, T3 | `@firebase/rules-unit-testing` verde |
+| SEC-04 | Cada usuário só edita/apaga **o que é dele** (posts, comentários, perfil, favoritos) | ✅ Testado nas regras | Teste: usuário B editando post do A → negado |
+| SEC-05 | Ações de outros usuários limitadas ao mínimo (curtir = só ±1 com o próprio uid) | ✅ Curtida e comentário só ±1 com o próprio uid; testado | Teste: somar +10 curtidas → negado |
+| SEC-06 | **Validação de dados nas regras** (tipos, campos permitidos, tamanho máximo de título, descrição, comentário; URL começando com `https://` ou `http://`) — o equivalente à "validação de esquema" da Cloudflare | ✅ Tipos, campos e tamanhos validados nas regras; testado | Teste: comentário com 100 mil caracteres → negado |
+| SEC-07 | Usuário anônimo **só lê** | ✅ Testado nas regras e no teste instrumentado `anonimo_soLe` | Teste: anônimo criando post/comentário → negado |
+| SEC-08 | `reports` (denúncias): só criar; ninguém lê nem apaga pelo app | ✅ Criar pelo app; ler/apagar só o próprio autor (para excluir a conta, SEC-40); testado | Teste: ler `reports` → negado |
+| SEC-09 | **App Check com enforcement** no Firestore (só o app verdadeiro acessa o servidor) | ⏳ Instalado; enforcement fica para a etapa da Play Store · 🔗 S6 | Requisição sem token → recusada |
+| SEC-10 | Limite de abuso (spam de comentários/curtidas): ao menos tamanho máximo + exigir conta não anônima; avaliar limite por tempo nas regras | ✅ no código: 1 comentário a cada 10 s por usuário (`rateLimits`), testado nas regras | Teste de regras |
 
 ## 2. Autenticação e sessão — MASVS-AUTH / M1 / M3
 
 | ID | Requisito | Situação | Como provar |
 |---|---|---|---|
 | SEC-11 | Autenticação feita pelo **Firebase Auth** (sem senha própria guardada no app) | ✅ | Revisão de código |
-| SEC-12 | **Política de senha** forte ativada no Firebase Auth (tamanho mínimo, letras e números) | ⚠️ Não verificado | Console do Firebase |
-| SEC-13 | Proteção contra enumeração de e-mail ativada no Firebase Auth | ⚠️ Não verificado | Console do Firebase |
-| SEC-14 | Ações sensíveis (excluir conta, trocar senha) pedem **login recente** | ⚠️ Verificar o fluxo | Teste instrumentado |
-| SEC-15 | Sair da conta encerra a sessão e limpa os dados locais do usuário | ⚠️ Verificar | Teste instrumentado |
+| SEC-12 | **Política de senha** forte ativada no Firebase Auth (tamanho mínimo, letras e números) | ✅ Política ativada (modo exigir): 12 a 64 caracteres, maiúscula, minúscula, número e símbolo; o app confere as mesmas regras no cadastro e na troca de senha (`PasswordPolicy`); contas antigas continuam entrando | Console do Firebase |
+| SEC-13 | Proteção contra enumeração de e-mail ativada no Firebase Auth | ✅ Já estava ativada no Firebase Auth | Console do Firebase |
+| SEC-14 | Ações sensíveis (excluir conta, trocar senha) pedem **login recente** | ✅ Excluir conta confere login recente (senão pede reautenticação antes de apagar); trocar senha pede a senha atual | Teste instrumentado |
+| SEC-15 | Sair da conta encerra a sessão e limpa os dados locais do usuário | ✅ Sair limpa a sessão, a marca de login e o cache do Firestore; teste instrumentado `sair_voltaParaOLoginSemSessao` | Teste instrumentado |
 
 ## 3. Dados no aparelho — MASVS-STORAGE / M9
 
 | ID | Requisito | Situação | Como provar |
 |---|---|---|---|
-| SEC-16 | **Nada sensível no logcat** (e-mail, nome, token FCM, IDs) e `Log.d` removido do release | ❌ Há e-mail e token nos logs · 🔗 S3 | `adb logcat` no release sem dados pessoais |
-| SEC-17 | Preferências locais (`SharedPreferences`) sem segredos; token FCM tratado como dado sensível | ⚠️ Token FCM salvo em prefs | Revisão de código |
-| SEC-18 | **Backup** (`allowBackup`) sem tokens/sessão — revisar `backup_rules.xml` e `data_extraction_rules.xml` | ⚠️ Modelo padrão · 🔗 S7 | `adb shell bmgr` / revisão |
+| SEC-16 | **Nada sensível no logcat** (e-mail, nome, token FCM, IDs) e `Log.d` removido do release | ✅ Logs sem dados pessoais; `Log.d` removido no release · 🔗 S3 | `adb logcat` no release sem dados pessoais |
+| SEC-17 | Preferências locais (`SharedPreferences`) sem segredos; token FCM tratado como dado sensível | ✅ O token FCM não vai para o Firestore; fica só em prefs privadas, fora do backup e dos logs (está duplicado em `FCM_PREFS` e `"_"`) | Revisão de código |
+| SEC-18 | **Backup** (`allowBackup`) sem tokens/sessão — revisar `backup_rules.xml` e `data_extraction_rules.xml` | ✅ Regras de backup excluem prefs de sessão e token · 🔗 S7 | `adb shell bmgr` / revisão |
 | SEC-19 | Área de transferência: copiar só dado público (link do post) | ✅ | Revisão de código |
 
 ## 4. Rede — MASVS-NETWORK / M5
@@ -93,39 +93,39 @@ O item mais importante: no Firebase, **quem protege os dados são as regras**, n
 |---|---|---|---|
 | SEC-22 | Só a tela de entrada exportada (`exported="true"` apenas no launcher) | ✅ Só `LoginActivity` | Manifest |
 | SEC-23 | Dados vindos de intents (extras) tratados como não confiáveis | ✅ Telas internas não exportadas | Revisão |
-| SEC-24 | Links de usuários: abrir **só `http`/`https`** (bloquear `intent://`, `javascript:`, `file:` etc.) | ❌ Abre qualquer esquema · 🔗 S4 | Teste unitário do validador |
-| SEC-25 | **Permissões mínimas** | ❌ `GET_ACCOUNTS` e `USE_CREDENTIALS` sobrando · 🔗 S5 | Manifest final |
+| SEC-24 | Links de usuários: abrir **só `http`/`https`** (bloquear `intent://`, `javascript:`, `file:` etc.) | ✅ Só `http`/`https`, com teste unitário · 🔗 S4 | Teste unitário do validador |
+| SEC-25 | **Permissões mínimas** | ✅ `GET_ACCOUNTS` e `USE_CREDENTIALS` removidas · 🔗 S5 (permissões do App Distribution ficam para a etapa da Play Store) | Manifest final |
 | SEC-26 | WebView seguro (allowlist, sem JavaScript desnecessário) | ➖ O app não usa WebView | — |
-| SEC-27 | Proteção contra tapjacking em botões críticos (excluir conta) com `filterTouchesWhenObscured` | ❌ | Revisão |
+| SEC-27 | Proteção contra tapjacking em botões críticos (excluir conta) com `filterTouchesWhenObscured` | ✅ `filterTouchesWhenObscured` no botão de excluir conta e no "Excluir" da confirmação | Revisão |
 
 ## 6. Código e dependências — MASVS-CODE / M2 (cadeia de suprimentos)
 
 | ID | Requisito | Situação | Como provar |
 |---|---|---|---|
-| SEC-28 | **Dependências atualizadas** e monitoradas (Dependabot no GitHub) | ❌ 78 avisos de dependência desatualizada no Lint | Dependabot ativo |
-| SEC-29 | **Análise estática** no CI: Android Lint + CodeQL (GitHub) para Java | ❌ · 🔗 T3, T4 | Workflow verde |
-| SEC-30 | **Sem segredos no Git** (keystore, senhas, chaves de conta de serviço); secret scanning do GitHub ligado | ⚠️ Nenhum segredo encontrado no histórico; senhas de exemplo no `build.gradle.kts` · 🔗 R2 | GitHub secret scanning |
+| SEC-28 | **Dependências atualizadas** e monitoradas (Dependabot no GitHub) | ✅ no código: `.github/dependabot.yml` (Gradle, npm dos testes, GitHub Actions) | Dependabot ativo |
+| SEC-29 | **Análise estática** no CI: Android Lint + CodeQL (GitHub) para Java | ✅ no código: Lint no CI + `.github/workflows/codeql.yml` (Java) | Workflow verde |
+| SEC-30 | **Sem segredos no Git** (keystore, senhas, chaves de conta de serviço); secret scanning do GitHub ligado | ✅ Nenhum segredo no histórico; secret scanning e proteção no push ligados no GitHub · 🔗 R2 | GitHub secret scanning |
 | SEC-31 | `google-services.json` fora do Git | ✅ Nunca foi versionado | `git log` |
-| SEC-32 | Chave de API do Firebase **restrita** no Google Cloud (só o app Android com a assinatura dele + só APIs do Firebase) | ⚠️ Não verificado | Google Cloud Console |
-| SEC-33 | Validação de entrada no app (tamanho de campos, formato de URL) — a real fica nas regras (SEC-06) | ⚠️ Parcial | Testes unitários |
-| SEC-34 | `targetSdk` atual para receber as proteções novas do Android | ❌ 34 (exigido: 36) · 🔗 R4 | `build.gradle.kts` |
+| SEC-32 | Chave de API do Firebase **restrita** no Google Cloud (só o app Android com a assinatura dele + só APIs do Firebase) | ✅ Chave do Android restrita ao app `io.github.igoredusilva.goodlink` (certificados de debug, de upload e um terceiro já cadastrado); falta o certificado da Play (etapa da Play Store); lista de APIs ainda ampla | Google Cloud Console |
+| SEC-33 | Validação de entrada no app (tamanho de campos, formato de URL) — a real fica nas regras (SEC-06) | ✅ Limites de tamanho em todos os campos de texto do app (URLs 500, comentário 1000, nome 100) + validador de URL | Testes unitários |
+| SEC-34 | `targetSdk` atual para receber as proteções novas do Android | ✅ targetSdk 36 · 🔗 R4 | `build.gradle.kts` |
 
 ## 7. Proteção do binário — MASVS-RESILIENCE / M7
 
 | ID | Requisito | Situação | Como provar |
 |---|---|---|---|
-| SEC-35 | **R8** ligado no release (encolhe e ofusca o código) | ❌ · 🔗 R5 | `isMinifyEnabled = true` |
-| SEC-36 | Integridade do app pelo **Play Integrity** (via App Check) | ⚠️ Instalado; falta enforcement (SEC-09) | — |
+| SEC-35 | **R8** ligado no release (encolhe e ofusca o código) | ✅ R8 ligado no release · 🔗 R5 | `isMinifyEnabled = true` |
+| SEC-36 | Integridade do app pelo **Play Integrity** (via App Check) | ⏳ Instalado; enforcement fica para a etapa da Play Store (SEC-09) | — |
 | SEC-37 | Detecção de root/depuração | ➖ Não exigido para o perfil de risco do app (sem pagamentos nem dados financeiros) | — |
 
 ## 8. Privacidade — MASVS-PRIVACY / M6 / LGPD
 
 | ID | Requisito | Situação | Como provar |
 |---|---|---|---|
-| SEC-38 | Coletar só o necessário e declarar no **Data safety** | ❌ Formulário não preenchido | Play Console |
+| SEC-38 | Coletar só o necessário e declarar no **Data safety** | ⏳ Etapa da Play Store | Play Console |
 | SEC-39 | Usuário pode desligar coleta de falhas (Crashlytics) | ✅ Opção em Privacidade | — |
-| SEC-40 | **Excluir conta** no app e por link web, apagando os dados no Firestore | ⚠️ No app sim; link web não | Teste + página web |
-| SEC-41 | Política de privacidade pública cobrindo LGPD (finalidade, direitos, contato) | ⚠️ | Página web |
+| SEC-40 | **Excluir conta** no app e por link web, apagando os dados no Firestore | ✅ no app: apaga posts (com os comentários deles), comentários, curtidas, denúncias, favoritos e perfil; teste instrumentado `excluirConta_apagaOsDadosEALogin`; regras publicadas; link web fica para a etapa da Play Store | Teste + página web |
+| SEC-41 | Política de privacidade pública cobrindo LGPD (finalidade, direitos, contato) | ⏳ Etapa da Play Store | Página web |
 
 ---
 

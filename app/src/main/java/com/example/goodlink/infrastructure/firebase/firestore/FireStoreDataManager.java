@@ -453,6 +453,10 @@
             batch.update(repositoryCollection.document(repositoryId),
                     "commentsCount", FieldValue.increment(1),
                     "lastCommentId", commentId);
+            // SEC-10: marca de tempo do último comentário (as regras exigem no mínimo 10 s entre comentários).
+            Map<String, Object> rateMark = new HashMap<>();
+            rateMark.put("lastCommentAt", FieldValue.serverTimestamp());
+            batch.set(db.collection("rateLimits").document(userId), rateMark);
             batch.commit()
                     .addOnSuccessListener(aVoid -> listener.onCommentSaved(commentId))
                     .addOnFailureListener(e -> listener.onCommentSaveFailed(e.getMessage()));

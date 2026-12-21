@@ -78,38 +78,46 @@ public class FragmentPageUserAccountResetPassword extends Fragment {
         inputCurrentPassword.addTextChangedListener(passwordTextWatcher);
         inputNewPassword.addTextChangedListener(passwordTextWatcher);
 
-        btnConfirmAccountResetPassword.setOnClickListener(v -> {
-            String newPassword = inputNewPassword.getText().toString().trim();
-            FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        btnConfirmAccountResetPassword.setOnClickListener(v -> changePassword());
+    }
 
-            if (user != null) {
-                user.updatePassword(newPassword).addOnCompleteListener(task -> {
+    // O botão só depende do que foi digitado; a senha atual é conferida com o Firebase uma vez, no toque em Confirmar.
+    // (Antes ela era enviada ao Firebase a cada letra, gerando tentativas de login erradas e o bloqueio "muitas tentativas".)
+    private void checkPasswordMatchAndEnableButton() {
+        String currentPassword = inputCurrentPassword.getText().toString().trim();
+        String newPassword = inputNewPassword.getText().toString().trim();
+        btnConfirmAccountResetPassword.setEnabled(
+                !currentPassword.isEmpty() && !newPassword.isEmpty() && !currentPassword.equals(newPassword));
+    }
+
+    private void changePassword() {
+        String currentPassword = inputCurrentPassword.getText().toString().trim();
+        String newPassword = inputNewPassword.getText().toString().trim();
+        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        if (user == null || user.getEmail() == null) return;
+        // SEC-12: a nova senha segue a mesma política ativada no Firebase.
+        if (!PasswordPolicy.isValid(newPassword)) {
+            Toast.makeText(getContext(), R.string.senha_requisitos, Toast.LENGTH_LONG).show();
+            return;
+        }
+
+        btnConfirmAccountResetPassword.setEnabled(false);
+        AuthCredential credential = EmailAuthProvider.getCredential(user.getEmail(), currentPassword);
+        user.reauthenticate(credential)
+                .addOnSuccessListener(r -> user.updatePassword(newPassword).addOnCompleteListener(task -> {
+                    if (!isAdded()) return;
                     if (task.isSuccessful()) {
                         Toast.makeText(getContext(), R.string.senha_alterada_com_sucesso, Toast.LENGTH_SHORT).show();
                         requireActivity().getSupportFragmentManager().popBackStack();
                     } else {
                         Toast.makeText(getContext(), R.string.erro_ao_alterar_a_senha, Toast.LENGTH_SHORT).show();
+                        checkPasswordMatchAndEnableButton();
                     }
+                }))
+                .addOnFailureListener(e -> {
+                    if (!isAdded()) return;
+                    Toast.makeText(getContext(), R.string.senha_incorreta, Toast.LENGTH_SHORT).show();
+                    checkPasswordMatchAndEnableButton();
                 });
-
-            }
-        });
-    }
-
-    private void checkPasswordMatchAndEnableButton() {
-        String currentPassword = inputCurrentPassword.getText().toString().trim();
-        String newPassword = inputNewPassword.getText().toString().trim();
-        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
-
-        if (user == null || currentPassword.isEmpty() || newPassword.isEmpty()) {
-            btnConfirmAccountResetPassword.setEnabled(false);
-            return;
-        }
-
-        AuthCredential credential = EmailAuthProvider.getCredential(user.getEmail(), currentPassword);
-        user.reauthenticate(credential).addOnCompleteListener(task -> {
-            boolean valid = task.isSuccessful();
-            btnConfirmAccountResetPassword.setEnabled(valid && !currentPassword.equals(newPassword));
-        });
     }
 }

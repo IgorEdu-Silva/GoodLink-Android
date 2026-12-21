@@ -76,6 +76,26 @@ service cloud.firestore {
         && getAfter(path).data.repositoryId == postId;
     }
 
+    // Apagar comentário (SEC-40): commentsCount desce 1 no mesmo lote, apontando para o comentário apagado.
+    function commentCountDropOk(database, postId) {
+      let cid = request.resource.data.lastCommentId;
+      let path = /databases/$(database)/documents/userComments/$(cid);
+      let before = numberOr(resource.data, 'commentsCount');
+      let after = request.resource.data.commentsCount;
+      return cid is string
+        && exists(path)
+        && !existsAfter(path)
+        && get(path).data.repositoryId == postId
+        && ((before > 0 && after == before - 1) || (before == 0 && after == 0));
+    }
+
+    // SEC-10: no máximo 1 comentário a cada 10 s por usuário (marca em rateLimits/{uid}).
+    function commentRateOk(database) {
+      let mark = /databases/$(database)/documents/rateLimits/$(request.auth.uid);
+      return getAfter(mark).data.lastCommentAt == request.time
+        && (!exists(mark) || get(mark).data.lastCommentAt + duration.value(10, 's') <= request.time);
+    }
+
     // ---------- Publicações ----------
     // Campo dono: nomeUsuario (guarda o uid de quem publicou).
     match /repository/{postId} {
@@ -107,7 +127,7 @@ service cloud.firestore {
              && onlyOwnIdToggled('likedBy')
              && counterStepOk('likesCount'))
           || (onlyChanged(['commentsCount', 'lastCommentId'])
-             && commentCountBumpOk(database, postId))
+             && (commentCountBumpOk(database, postId) || commentCountDropOk(database, postId)))
         );
 
       allow delete: if hasAccount() && resource.data.nomeUsuario == request.auth.uid;
@@ -131,7 +151,8 @@ service cloud.firestore {
         && listOr(request.resource.data, 'dislikedBy').size() == 0
         // S8: no mesmo lote, o post recebe +1 em commentsCount apontando para este comentário.
         && getAfter(/databases/$(database)/documents/repository/$(request.resource.data.repositoryId))
-             .data.get('lastCommentId', '') == commentId;
+             .data.get('lastCommentId', '') == commentId
+        && commentRateOk(database);
 
       // Reações: cada um só mexe no próprio id; contadores andam de 1 em 1.
       allow update: if hasAccount()
@@ -141,7 +162,25 @@ service cloud.firestore {
         && counterStepOk('likesCount')
         && counterStepOk('dislikesCount');
 
-      allow delete: if hasAccount() && resource.data.get('userId', '') == request.auth.uid;
+      // Apaga: o autor, ou o dono do post (ao excluir a conta, SEC-40). Se o post continua existindo,
+      // o commentsCount dele desce 1 no mesmo lote.
+      allow delete: if hasAccount()
+        && (resource.data.get('userId', '') == request.auth.uid
+            || (exists(/databases/$(database)/documents/repository/$(resource.data.repositoryId))
+                && get(/databases/$(database)/documents/repository/$(resource.data.repositoryId))
+                     .data.nomeUsuario == request.auth.uid))
+        && (!existsAfter(/databases/$(database)/documents/repository/$(resource.data.repositoryId))
+            || getAfter(/databases/$(database)/documents/repository/$(resource.data.repositoryId))
+                 .data.get('lastCommentId', '') == commentId);
+    }
+
+    // ---------- Limite de comentários por tempo (SEC-10) ----------
+    // Só aceita a hora do servidor; não pode ser apagado (senão o limite seria burlado).
+    match /rateLimits/{uid} {
+      allow read: if isUser(uid);
+      allow create, update: if isUser(uid)
+        && request.resource.data.keys().hasOnly(['lastCommentAt'])
+        && request.resource.data.lastCommentAt == request.time;
     }
 
     // ---------- Perfil público (só o nome, para mostrar o autor) ----------
@@ -163,7 +202,9 @@ service cloud.firestore {
     }
 
     // ---------- Denúncias: só criar (SEC-08) ----------
+    // Quem denunciou pode ler e apagar as próprias denúncias (elas têm o e-mail dele; SEC-40).
     match /reports/{reportId} {
+      allow read, delete: if hasAccount() && resource.data.get('reporterId', '') == request.auth.uid;
       allow create: if hasAccount()
         && request.resource.data.keys().hasOnly(
              ['reportText', 'repositoryId', 'userName', 'userEmail', 'reporterId'])

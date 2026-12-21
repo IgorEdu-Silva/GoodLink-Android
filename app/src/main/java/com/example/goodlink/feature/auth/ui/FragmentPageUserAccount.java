@@ -23,7 +23,9 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import com.example.goodlink.feature.auth.ui.settings.FragmentPageUserSettings;
+import com.example.goodlink.infrastructure.firebase.user.AccountDataEraser;
 import com.example.goodlink.infrastructure.navigation.HelperNavigateToFragment;
+import com.example.goodlink.infrastructure.session.LocalSessionCleaner;
 import com.example.goodlink.R;
 import com.google.android.gms.auth.api.signin.GoogleSignIn;
 import com.google.android.gms.auth.api.signin.GoogleSignInAccount;
@@ -36,12 +38,16 @@ import com.google.firebase.auth.EmailAuthProvider;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseAuthRecentLoginRequiredException;
 import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.auth.FirebaseUserMetadata;
+import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.auth.GithubAuthProvider;
 import com.google.firebase.auth.GoogleAuthProvider;
 import com.google.firebase.auth.OAuthProvider;
 import com.google.firebase.auth.UserInfo;
 
 public class FragmentPageUserAccount extends Fragment {
+    /** O Firebase exige login de até ~5 minutos para excluir a conta. */
+    private static final long RECENT_LOGIN_MS = 5 * 60 * 1000L;
     private ImageButton btnBackAccount;
     private TextView accountUserName, accountUserNamePreview, accountEmail, accountEmailPreview, accountPassword, deleteAccount;
     private ActivityResultLauncher<Intent> googleReauthLauncher;
@@ -71,7 +77,8 @@ public class FragmentPageUserAccount extends Fragment {
                             AuthCredential cred = GoogleAuthProvider.getCredential(idToken, null);
                             FirebaseAuth.getInstance().getCurrentUser()
                                     .reauthenticate(cred)
-                                    .addOnCompleteListener(r -> performAccountDeletion());
+                                    .addOnSuccessListener(r -> deleteAccountNow())
+                                    .addOnFailureListener(e -> Toast.makeText(requireContext(), R.string.reautenticacao_google_falhou, Toast.LENGTH_SHORT).show());
                         } catch (ApiException ex) {
                             Toast.makeText(requireContext(), R.string.reautenticacao_google_falhou, Toast.LENGTH_SHORT).show();
                         }
@@ -97,6 +104,8 @@ public class FragmentPageUserAccount extends Fragment {
 
         Context context = new ContextThemeWrapper(requireContext(), R.style.CustomAlertDialog);
 
+        // SEC-27: ignora toques quando outra janela cobre o botão (tapjacking).
+        deleteAccount.setFilterTouchesWhenObscured(true);
         deleteAccount.setOnClickListener(v -> {
             AlertDialog.Builder builder = new AlertDialog.Builder(context);
             builder.setTitle(R.string.confirmar_exclusao)
@@ -109,26 +118,54 @@ public class FragmentPageUserAccount extends Fragment {
                 dialog.getWindow().setBackgroundDrawableResource(R.drawable.border);
             }
             dialog.show();
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setFilterTouchesWhenObscured(true);
         });
     }
 
+    // SEC-14: o Firebase só exclui o login com entrada recente. Confere antes de apagar os dados,
+    // para não apagar tudo e depois falhar ao excluir a conta.
     private void performAccountDeletion() {
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
         if (user == null) return;
+        if (signedInRecently(user)) {
+            deleteAccountNow();
+        } else {
+            reauthenticateAndDelete(user);
+        }
+    }
 
-        user.delete().addOnCompleteListener(task -> {
-            if (task.isSuccessful()) {
-                Toast.makeText(requireContext(), R.string.conta_excluida_com_sucesso, Toast.LENGTH_SHORT).show();
-                FirebaseAuth.getInstance().signOut();
-                requireActivity().finish();
-            }
-        }).addOnFailureListener(e -> {
-            if (e instanceof FirebaseAuthRecentLoginRequiredException) {
-                reauthenticateAndDelete(user);
-            } else {
-                Toast.makeText(requireContext(), getString(R.string.erro_ao_excluir, e.getMessage()), Toast.LENGTH_SHORT).show();
-            }
-        });
+    private static boolean signedInRecently(FirebaseUser user) {
+        FirebaseUserMetadata metadata = user.getMetadata();
+        return metadata != null
+                && System.currentTimeMillis() - metadata.getLastSignInTimestamp() < RECENT_LOGIN_MS;
+    }
+
+    // SEC-40: apaga os dados do usuário no Firestore, depois o login, depois o que ficou no aparelho.
+    private void deleteAccountNow() {
+        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        if (user == null) return;
+        Context app = requireContext().getApplicationContext();
+        Activity activity = requireActivity();
+        deleteAccount.setEnabled(false);
+        Toast.makeText(app, R.string.excluindo_conta, Toast.LENGTH_SHORT).show();
+
+        new AccountDataEraser(FirebaseFirestore.getInstance()).eraseAll(user.getUid())
+                .onSuccessTask(x -> user.delete())
+                .addOnSuccessListener(x -> {
+                    FirebaseAuth.getInstance().signOut();
+                    LocalSessionCleaner.clear(app).addOnCompleteListener(t -> {
+                        Toast.makeText(app, R.string.conta_excluida_com_sucesso, Toast.LENGTH_SHORT).show();
+                        activity.finish();
+                    });
+                })
+                .addOnFailureListener(e -> {
+                    if (isAdded()) deleteAccount.setEnabled(true);
+                    if (e instanceof FirebaseAuthRecentLoginRequiredException && isAdded()) {
+                        reauthenticateAndDelete(user);
+                    } else {
+                        Toast.makeText(app, app.getString(R.string.erro_ao_excluir, e.getMessage()), Toast.LENGTH_SHORT).show();
+                    }
+                });
     }
 
     private void reauthenticateAndDelete(FirebaseUser user) {
@@ -150,7 +187,7 @@ public class FragmentPageUserAccount extends Fragment {
                         .startActivityForSignInWithProvider(
                                 requireActivity(), providerBuilder.build()
                         )
-                        .addOnSuccessListener(authResult -> performAccountDeletion())
+                        .addOnSuccessListener(authResult -> deleteAccountNow())
                         .addOnFailureListener(err -> Toast.makeText(requireContext(), R.string.falha_ao_reautenticar_github, Toast.LENGTH_SHORT).show());
                 return;
             }
@@ -171,7 +208,7 @@ public class FragmentPageUserAccount extends Fragment {
                     String pwd = input.getText().toString();
                     AuthCredential cred = EmailAuthProvider.getCredential(user.getEmail(), pwd);
                     user.reauthenticate(cred)
-                            .addOnCompleteListener(r -> performAccountDeletion())
+                            .addOnSuccessListener(r -> deleteAccountNow())
                             .addOnFailureListener(e -> Toast.makeText(requireContext(), R.string.senha_incorreta, Toast.LENGTH_SHORT).show());
                 })
                 .setNegativeButton(R.string.cancelar, null)

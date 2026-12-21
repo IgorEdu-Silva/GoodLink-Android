@@ -16,7 +16,7 @@ import android.widget.Toast;
 
 import com.example.goodlink.feature.auth.ui.FragmentPageUserAccount;
 import com.example.goodlink.feature.auth.ui.settings.appearence.FragmentPageUserApparence;
-import com.example.goodlink.infrastructure.session.LoginStateStorage;
+import com.example.goodlink.infrastructure.session.LocalSessionCleaner;
 import com.example.goodlink.infrastructure.navigation.HelperNavigateToFragment;
 import com.example.goodlink.R;
 import com.example.goodlink.feature.forum.ui.login.LoginActivity;
@@ -162,16 +162,17 @@ public class FragmentPageUserSettings extends Fragment {
         Toast.makeText(getContext(), R.string.aba_em_desenvolvimento, Toast.LENGTH_SHORT).show();
     }
 
+    // SEC-15: sair encerra a sessão e apaga o que ficou do usuário no aparelho (estado de login e
+    // cache local do Firestore) antes de voltar para a tela de login.
     private void logoutAccount() {
+        android.app.Activity activity = requireActivity();
         FirebaseAuth.getInstance().signOut();
-        viewLogD("LogoutUserAccount", "User logged in successfully");
-        LoginStateStorage loginStateStorage = new LoginStateStorage(requireActivity());
-        loginStateStorage.setLogin(false);
-
-        Intent intent = new Intent(requireActivity(), LoginActivity.class);
-        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-        startActivity(intent);
-        requireActivity().finish();
+        LocalSessionCleaner.clear(activity).addOnCompleteListener(t -> {
+            Intent intent = new Intent(activity, LoginActivity.class);
+            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            activity.startActivity(intent);
+            activity.finish();
+        });
     }
 
     private void viewLogD(String tag, String message){

@@ -3,6 +3,7 @@ package com.example.goodlink.feature.auth.ui.register;
 import androidx.annotation.StringRes;
 
 import com.example.goodlink.R;
+import com.example.goodlink.feature.auth.ui.PasswordPolicy;
 
 public final class RegisterValidator {
     private RegisterValidator() {}
@@ -11,8 +12,8 @@ public final class RegisterValidator {
         if (isBlank(nome) || isBlank(email) || isBlank(senha)) {
             return ValidationResult.error(R.string.preencha_todos_os_campos);
         }
-        if (senha.length() < 12) {
-            return ValidationResult.error(R.string.senha_minimo_12_caracteres);
+        if (!PasswordPolicy.isValid(senha)) {
+            return ValidationResult.error(R.string.senha_requisitos);
         }
         if (!aceitouTermos) {
             return ValidationResult.error(R.string.aceite_os_termos);

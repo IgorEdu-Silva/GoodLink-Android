@@ -11,8 +11,8 @@ import {
   initializeTestEnvironment,
 } from '@firebase/rules-unit-testing';
 import {
-  addDoc, arrayRemove, arrayUnion, collection, deleteDoc, doc, getDoc, getDocs,
-  increment, setDoc, setLogLevel, updateDoc, writeBatch,
+  addDoc, arrayRemove, arrayUnion, collection, deleteDoc, doc, getDoc, getDocs, query, where,
+  increment, serverTimestamp, setDoc, setLogLevel, Timestamp, updateDoc, writeBatch,
 } from 'firebase/firestore';
 
 // As recusas esperadas não precisam aparecer como erro no terminal.
@@ -20,6 +20,7 @@ setLogLevel('silent');
 
 const ALICE = 'alice';
 const BOB = 'bob';
+const CAROL = 'carol';
 
 let env;
 
@@ -37,7 +38,7 @@ beforeEach(async () => {
   // Dados iniciais (gravados sem regras, como estão hoje no Firebase).
   await env.withSecurityRulesDisabled(async (ctx) => {
     const db = ctx.firestore();
-    await setDoc(doc(db, 'repository/postAlice'), post(ALICE));
+    await setDoc(doc(db, 'repository/postAlice'), post(ALICE, { commentsCount: 1 }));
     await setDoc(doc(db, 'userComments/c1'), {
       userId: ALICE, userName: 'Alice', userComment: 'Oi', repositoryId: 'postAlice',
       commentId: 'c1', likedBy: [], dislikedBy: [], date: '21/12/2026',
@@ -73,11 +74,21 @@ function comment(uid, id, extra = {}) {
   };
 }
 
-// Como o app comenta (S8): no mesmo lote, cria o comentário e soma 1 no commentsCount do post.
+// Como o app comenta (S8 + SEC-10): no mesmo lote, cria o comentário, soma 1 no commentsCount do
+// post e marca a hora do comentário em rateLimits/{uid}.
 function addComment(db, uid, id, extra = {}, bump = {}) {
   const batch = writeBatch(db);
   batch.set(doc(db, `userComments/${id}`), comment(uid, id, extra));
-  batch.update(doc(db, 'repository/postAlice'), { commentsCount: increment(1), lastCommentId: id, ...bump });
+  batch.update(doc(db, `repository/${extra.repositoryId || 'postAlice'}`), { commentsCount: increment(1), lastCommentId: id, ...bump });
+  batch.set(doc(db, `rateLimits/${uid}`), { lastCommentAt: serverTimestamp() });
+  return batch.commit();
+}
+
+// Como o app apaga um comentário de um post que continua existindo: -1 no commentsCount junto.
+function deleteComment(db, id, postId = 'postAlice', newCount = 0) {
+  const batch = writeBatch(db);
+  batch.delete(doc(db, `userComments/${id}`));
+  batch.update(doc(db, `repository/${postId}`), { commentsCount: newCount, lastCommentId: id });
   return batch.commit();
 }
 
@@ -188,20 +199,20 @@ describe('Comentários (userComments)', () => {
     await assertFails(updateDoc(doc(withAccount(BOB), 'userComments/c1'), { likedBy: [], likesCount: 0 }));
     await assertFails(updateDoc(doc(withAccount(BOB), 'userComments/c1'), { userComment: 'editado' }));
   });
-  test('só o autor apaga o próprio comentário', async () => {
-    await assertFails(deleteDoc(doc(withAccount(BOB), 'userComments/c1')));
-    await assertSucceeds(deleteDoc(doc(withAccount(ALICE), 'userComments/c1')));
+  test('só o autor apaga o próprio comentário (com -1 no contador do post)', async () => {
+    await assertFails(deleteComment(withAccount(BOB), 'c1'));
+    await assertFails(deleteDoc(doc(withAccount(ALICE), 'userComments/c1')));
+    await assertSucceeds(deleteComment(withAccount(ALICE), 'c1'));
   });
 });
 
 // ---------- S8: contador de comentários no post ----------
 describe('S8 · commentsCount da publicação', () => {
   test('comentar soma 1 no post, e o total confere', async () => {
-    const db = withAccount(BOB);
-    await assertSucceeds(addComment(db, BOB, 'c2'));
-    await assertSucceeds(addComment(db, BOB, 'c3'));
-    const snap = await getDoc(doc(db, 'repository/postAlice'));
-    if (snap.data().commentsCount !== 2) throw new Error(`esperado 2, veio ${snap.data().commentsCount}`);
+    await assertSucceeds(addComment(withAccount(BOB), BOB, 'c2'));
+    await assertSucceeds(addComment(withAccount(CAROL), CAROL, 'c3'));
+    const snap = await getDoc(doc(withAccount(BOB), 'repository/postAlice'));
+    if (snap.data().commentsCount !== 3) throw new Error(`esperado 3, veio ${snap.data().commentsCount}`);
   });
   test('comentário sem o +1 no post é recusado', async () => {
     await assertFails(setDoc(doc(withAccount(BOB), 'userComments/c2'), comment(BOB, 'c2')));
@@ -218,7 +229,12 @@ describe('S8 · commentsCount da publicação', () => {
   });
   test('o +1 tem que ser no post do comentário', async () => {
     await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), 'repository/postBob'), post(BOB)));
-    await assertFails(addComment(withAccount(BOB), BOB, 'c2', { repositoryId: 'postBob' }));
+    const db = withAccount(BOB);
+    const batch = writeBatch(db);
+    batch.set(doc(db, 'userComments/c2'), comment(BOB, 'c2', { repositoryId: 'postBob' }));
+    batch.update(doc(db, 'repository/postAlice'), { commentsCount: increment(1), lastCommentId: 'c2' });
+    batch.set(doc(db, 'rateLimits/bob'), { lastCommentAt: serverTimestamp() });
+    await assertFails(batch.commit());
   });
 });
 
@@ -250,10 +266,75 @@ describe('SEC-08 · denúncias (reports)', () => {
   test('não denuncia em nome de outro', async () => {
     await assertFails(addDoc(collection(withAccount(ALICE), 'reports'), report));
   });
-  test('ninguém lê, edita nem apaga denúncias pelo app', async () => {
-    await assertFails(getDoc(doc(withAccount(BOB), 'reports/r1')));
+  test('ninguém lê nem apaga denúncias dos outros; ninguém edita', async () => {
+    await assertFails(getDoc(doc(withAccount(ALICE), 'reports/r1')));
     await assertFails(getDocs(collection(withAccount(BOB), 'reports')));
     await assertFails(updateDoc(doc(withAccount(BOB), 'reports/r1'), { reportText: 'x' }));
-    await assertFails(deleteDoc(doc(withAccount(BOB), 'reports/r1')));
+    await assertFails(deleteDoc(doc(withAccount(ALICE), 'reports/r1')));
+  });
+  test('SEC-40 · quem denunciou lê e apaga as próprias denúncias (têm o e-mail dele)', async () => {
+    const db = withAccount(BOB);
+    await assertSucceeds(getDoc(doc(db, 'reports/r1')));
+    await assertSucceeds(getDocs(query(collection(db, 'reports'), where('reporterId', '==', BOB))));
+    await assertSucceeds(deleteDoc(doc(db, 'reports/r1')));
+  });
+});
+
+// ---------- SEC-10: limite de comentários por tempo ----------
+describe('SEC-10 · limite de 1 comentário a cada 10 s', () => {
+  test('segundo comentário seguido do mesmo usuário é recusado; de outro usuário passa', async () => {
+    await assertSucceeds(addComment(withAccount(BOB), BOB, 'c2'));
+    await assertFails(addComment(withAccount(BOB), BOB, 'c3'));
+    await assertSucceeds(addComment(withAccount(CAROL), CAROL, 'c4'));
+  });
+  test('comentário sem a marca de tempo é recusado', async () => {
+    const db = withAccount(BOB);
+    const batch = writeBatch(db);
+    batch.set(doc(db, 'userComments/c2'), comment(BOB, 'c2'));
+    batch.update(doc(db, 'repository/postAlice'), { commentsCount: increment(1), lastCommentId: 'c2' });
+    await assertFails(batch.commit());
+  });
+  test('a marca só aceita a hora do servidor e não pode ser apagada', async () => {
+    const ref = doc(withAccount(BOB), 'rateLimits/bob');
+    await assertFails(setDoc(ref, { lastCommentAt: Timestamp.fromMillis(0) }));
+    await assertSucceeds(setDoc(ref, { lastCommentAt: serverTimestamp() }));
+    await assertFails(deleteDoc(ref));
+    await assertFails(getDoc(doc(withAccount(ALICE), 'rateLimits/bob')));
+  });
+});
+
+// ---------- SEC-40: excluir conta apaga os dados ----------
+describe('SEC-40 · excluir conta', () => {
+  test('dono apaga o próprio post junto com os comentários dos outros nele', async () => {
+    await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), 'userComments/c9'),
+      comment(BOB, 'c9')));
+    const db = withAccount(ALICE);
+    const batch = writeBatch(db);
+    batch.delete(doc(db, 'userComments/c9'));
+    batch.delete(doc(db, 'userComments/c1'));
+    batch.delete(doc(db, 'repository/postAlice'));
+    await assertSucceeds(batch.commit());
+  });
+  test('não apaga comentário dos outros em post que não é seu', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'repository/postBob'), post(BOB, { commentsCount: 1 }));
+      await setDoc(doc(ctx.firestore(), 'userComments/c8'), comment(CAROL, 'c8', { repositoryId: 'postBob' }));
+    });
+    await assertFails(deleteComment(withAccount(ALICE), 'c8', 'postBob', 0));
+  });
+  test('contador não desce sem apagar o comentário, nem desce 2', async () => {
+    const ref = doc(withAccount(ALICE), 'repository/postAlice');
+    await assertFails(updateDoc(ref, { commentsCount: 0, lastCommentId: 'c1' }));
+    await env.withSecurityRulesDisabled((ctx) => updateDoc(doc(ctx.firestore(), 'repository/postAlice'), { commentsCount: 3 }));
+    await assertFails(deleteComment(withAccount(ALICE), 'c1', 'postAlice', 1));
+  });
+  test('tira as próprias curtidas e apaga perfil, perfil público e favoritos', async () => {
+    await env.withSecurityRulesDisabled((ctx) => updateDoc(doc(ctx.firestore(), 'repository/postAlice'),
+      { likedBy: [BOB], likesCount: 1 }));
+    const db = withAccount(BOB);
+    await assertSucceeds(updateDoc(doc(db, 'repository/postAlice'), { likedBy: arrayRemove(BOB), likesCount: 0 }));
+    await assertSucceeds(deleteDoc(doc(withAccount(ALICE), 'users/alice/userFavorites/postAlice')));
+    await assertSucceeds(deleteDoc(doc(withAccount(ALICE), 'users/alice')));
+    await assertSucceeds(deleteDoc(doc(withAccount(ALICE), 'publicProfiles/alice')));
   });
 });

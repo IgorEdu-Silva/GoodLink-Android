@@ -38,20 +38,46 @@ final class EmulatorBackend {
         return uid;
     }
 
-    /** Grava um documento com campos de texto/número (valores String ou Long). */
+    /** Grava um documento com campos de texto/número/lista (valores String, Long ou String[]). */
     static void setDoc(String path, Object... keyValues) throws Exception {
         JSONObject fields = new JSONObject();
         for (int i = 0; i < keyValues.length; i += 2) {
             Object v = keyValues[i + 1];
-            JSONObject value = v instanceof Long
-                    ? new JSONObject().put("integerValue", String.valueOf(v))
-                    : new JSONObject().put("stringValue", String.valueOf(v));
+            JSONObject value;
+            if (v instanceof Long) {
+                value = new JSONObject().put("integerValue", String.valueOf(v));
+            } else if (v instanceof String[]) {
+                JSONArray items = new JSONArray();
+                for (String item : (String[]) v) items.put(new JSONObject().put("stringValue", item));
+                value = new JSONObject().put("arrayValue", new JSONObject().put("values", items));
+            } else {
+                value = new JSONObject().put("stringValue", String.valueOf(v));
+            }
             fields.put((String) keyValues[i], value);
         }
         JSONObject write = new JSONObject().put("update", new JSONObject()
                 .put("name", "projects/" + PROJECT + "/databases/(default)/documents/" + path)
                 .put("fields", fields));
         http("POST", DOCS + ":commit", new JSONObject().put("writes", new JSONArray().put(write)));
+    }
+
+    /** Se o e-mail e a senha entram (login direto no Auth do emulador). */
+    static boolean canSignIn(String email, String password) {
+        try {
+            http("POST", AUTH + "/identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=fake-api-key",
+                    new JSONObject().put("email", email).put("password", password).put("returnSecureToken", true));
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    /** Se a conta ainda existe no Auth do emulador. */
+    static boolean userExists(String uid) throws Exception {
+        String json = http("POST", AUTH + "/identitytoolkit.googleapis.com/v1/projects/" + PROJECT + "/accounts:lookup",
+                new JSONObject().put("localId", new JSONArray().put(uid)));
+        JSONArray users = json == null ? null : new JSONObject(json).optJSONArray("users");
+        return users != null && users.length() > 0;
     }
 
     /** Campos do documento (ou null se não existe). */
