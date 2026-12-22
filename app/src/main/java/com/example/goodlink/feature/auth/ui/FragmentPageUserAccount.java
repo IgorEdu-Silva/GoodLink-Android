@@ -46,10 +46,10 @@ import com.google.firebase.auth.OAuthProvider;
 import com.google.firebase.auth.UserInfo;
 
 public class FragmentPageUserAccount extends Fragment {
-    /** O Firebase exige login de até ~5 minutos para excluir a conta. */
     private static final long RECENT_LOGIN_MS = 5 * 60 * 1000L;
     private ImageButton btnBackAccount;
     private TextView accountUserName, accountUserNamePreview, accountEmail, accountEmailPreview, accountPassword, deleteAccount;
+    private TextView accountProvidersPreview;
     private ActivityResultLauncher<Intent> googleReauthLauncher;
 
     @Override
@@ -92,6 +92,7 @@ public class FragmentPageUserAccount extends Fragment {
         accountUserNamePreview = view.findViewById(R.id.accountUserNamePreview);
         accountEmail = view.findViewById(R.id.accountEmail);
         accountEmailPreview = view.findViewById(R.id.accountEmailPreview);
+        accountProvidersPreview = view.findViewById(R.id.accountProvidersPreview);
         accountPassword = view.findViewById(R.id.accountPassword);
         deleteAccount = view.findViewById(R.id.deleteAccount);
         btnBackAccount = view.findViewById(R.id.btnBackAccount);
@@ -104,7 +105,6 @@ public class FragmentPageUserAccount extends Fragment {
 
         Context context = new ContextThemeWrapper(requireContext(), R.style.CustomAlertDialog);
 
-        // SEC-27: ignora toques quando outra janela cobre o botão (tapjacking).
         deleteAccount.setFilterTouchesWhenObscured(true);
         deleteAccount.setOnClickListener(v -> {
             AlertDialog.Builder builder = new AlertDialog.Builder(context);
@@ -122,8 +122,6 @@ public class FragmentPageUserAccount extends Fragment {
         });
     }
 
-    // SEC-14: o Firebase só exclui o login com entrada recente. Confere antes de apagar os dados,
-    // para não apagar tudo e depois falhar ao excluir a conta.
     private void performAccountDeletion() {
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
         if (user == null) return;
@@ -140,7 +138,6 @@ public class FragmentPageUserAccount extends Fragment {
                 && System.currentTimeMillis() - metadata.getLastSignInTimestamp() < RECENT_LOGIN_MS;
     }
 
-    // SEC-40: apaga os dados do usuário no Firestore, depois o login, depois o que ficou no aparelho.
     private void deleteAccountNow() {
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
         if (user == null) return;
@@ -215,6 +212,20 @@ public class FragmentPageUserAccount extends Fragment {
                 .show();
     }
 
+    private String providersText(FirebaseUser user) {
+        if (user.isAnonymous()) return getString(R.string.entrada_visitante);
+        java.util.LinkedHashSet<String> names = new java.util.LinkedHashSet<>();
+        for (com.google.firebase.auth.UserInfo info : user.getProviderData()) {
+            switch (info.getProviderId()) {
+                case "password": names.add(getString(R.string.entrada_email_senha)); break;
+                case "google.com": names.add("Google"); break;
+                case "github.com": names.add("GitHub"); break;
+                default: break;
+            }
+        }
+        return names.isEmpty() ? getString(R.string.entrada_desconhecida) : android.text.TextUtils.join(", ", names);
+    }
+
     @SuppressLint("SetTextI18n")
     private void populateUserData() {
         Log.d("FragmentDebug", "populateUserData chamado");
@@ -227,9 +238,11 @@ public class FragmentPageUserAccount extends Fragment {
 
             accountUserNamePreview.setText(userName != null ? userName : getString(R.string.nome_nao_disponivel));
             accountEmailPreview.setText(email != null ? email : getString(R.string.email_nao_disponivel));
+            accountProvidersPreview.setText(providersText(user));
         } else {
             accountUserNamePreview.setText(R.string.usuario_nao_logado);
             accountEmailPreview.setText(R.string.usuario_nao_logado);
+            accountProvidersPreview.setText(R.string.usuario_nao_logado);
         }
     }
 

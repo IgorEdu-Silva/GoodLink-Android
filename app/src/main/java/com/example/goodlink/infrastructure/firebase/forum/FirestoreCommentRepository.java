@@ -13,7 +13,6 @@ import java.util.List;
 import java.util.Objects;
 
 public final class FirestoreCommentRepository implements CommentRepository {
-
     private final FireStoreDataManager data;
 
     public FirestoreCommentRepository(@NonNull FireStoreDataManager data) {
@@ -32,6 +31,7 @@ public final class FirestoreCommentRepository implements CommentRepository {
                 ArrayList<Comment> mapped = new ArrayList<>();
                 if (docs != null) {
                     for (CommentDocument d : docs) {
+                        if (com.example.goodlink.infrastructure.firebase.user.BlockedUsers.isBlocked(d.getUserId())) continue;
                         String id = safe(d.getCommentId());
                         String repoId = safe(d.getRepositoryId());
                         String userName = safe(d.getUserName());
@@ -56,7 +56,7 @@ public final class FirestoreCommentRepository implements CommentRepository {
                                 likes,
                                 dislikes,
                                 my
-                        ));
+                        ).withUserId(safe(d.getUserId())));
                     }
                 }
                 cb.onSuccess(mapped);

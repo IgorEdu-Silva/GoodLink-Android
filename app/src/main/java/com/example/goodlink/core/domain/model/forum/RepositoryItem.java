@@ -6,7 +6,6 @@ import androidx.annotation.Nullable;
 import java.util.Objects;
 
 public final class RepositoryItem {
-
     private final String id;
     private final String title;
     private final String description;
@@ -17,11 +16,8 @@ public final class RepositoryItem {
     private final String authorUserId;
     private final String publishedAt;
     private final boolean favoritedByMe;
-    // Curtidas da publicação. Mudam no lugar (applyLike) para a mesma instância ficar certa
-    // tanto na lista exibida quanto na cópia usada pela busca.
     private long likesCount;
     private boolean likedByMe;
-    // Total de comentários (contado a partir de userComments ao carregar o feed).
     private long commentsCount;
 
     public RepositoryItem(

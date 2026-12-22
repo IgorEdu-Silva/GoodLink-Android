@@ -4,7 +4,6 @@
     <color name="transparent">#00FFFFFF</color>
     <color name="red">#AEFF0000</color>
 
-    <!-- Material 3: paleta gerada a partir do ciano da marca #0099DD (esquema Fidelity), tema claro. -->
     <color name="md_primary">#00628F</color>
     <color name="md_on_primary">#FFFFFF</color>
     <color name="md_primary_container">#007CB4</color>
@@ -39,4 +38,8 @@
     <color name="md_surface_container_highest">#DFE3E9</color>
     <color name="md_surface_dim">#D6DAE0</color>
     <color name="md_surface_bright">#F6F9FF</color>
+    <color name="md_hc_primary">#004A6E</color>
+    <color name="md_hc_on_surface">#000000</color>
+    <color name="md_hc_on_surface_variant">#171C20</color>
+    <color name="md_hc_outline">#3F4850</color>
 </resources>

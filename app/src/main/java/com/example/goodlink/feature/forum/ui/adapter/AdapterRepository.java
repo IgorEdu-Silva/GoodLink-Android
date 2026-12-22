@@ -17,7 +17,6 @@ import android.widget.PopupMenu;
 import android.widget.TextView;
 import android.widget.Toast;
 
-
 import androidx.annotation.NonNull;
 import androidx.fragment.app.FragmentActivity;
 import androidx.recyclerview.widget.RecyclerView;
@@ -38,6 +37,9 @@ import com.google.android.material.button.MaterialButton;
 import com.google.android.material.color.MaterialColors;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
+import com.example.goodlink.infrastructure.session.FeedPreferences;
+import com.example.goodlink.infrastructure.firebase.user.BlockedUsers;
+import com.example.goodlink.feature.forum.ui.popup.BlockUserDialog;
 
 public class AdapterRepository extends RecyclerView.Adapter<AdapterRepository.RepositoryViewHolder> {
     private final List<RepositoryItem> repositories;
@@ -47,6 +49,12 @@ public class AdapterRepository extends RecyclerView.Adapter<AdapterRepository.Re
     private final Map<String, String> userIdToNameMap;
     private OnItemClickListener clickListener;
     private final FireStoreDataManager fireStoreDataManager;
+    private boolean compact;
+    private Runnable onUserBlocked;
+
+    public void setOnUserBlockedListener(Runnable listener) {
+        this.onUserBlocked = listener;
+    }
 
     public AdapterRepository(
             List<RepositoryItem> repositories,
@@ -65,6 +73,13 @@ public class AdapterRepository extends RecyclerView.Adapter<AdapterRepository.Re
                 : new ArrayList<>();
 
         this.repositoriesFull.set(new ArrayList<>(this.repositories));
+        this.compact = context != null && FeedPreferences.getCompact(context);
+    }
+
+    public boolean setCompact(boolean compact) {
+        if (this.compact == compact) return false;
+        this.compact = compact;
+        return true;
     }
 
     @NonNull
@@ -80,25 +95,21 @@ public class AdapterRepository extends RecyclerView.Adapter<AdapterRepository.Re
         if (position >= 0 && position < repositories.size()) {
             RepositoryItem repository = repositories.get(position);
 
-
-
-
             if (repository != null) {
                 holder.bind(repository);
                 holder.tituloTextView.setText(repository.title());
                 holder.nomeCanalTextView.setText(repository.channelName());
 
-                // Categoria antes da descrição (gravada em PT; mostrada no idioma do app).
                 String categoria = localizedCategory(repository.category());
                 holder.categoriaTextView.setText(categoria);
                 holder.categoriaTextView.setVisibility(categoria.isEmpty() ? View.GONE : View.VISIBLE);
 
-                // Descrição resumida (2 linhas, com "…" pelo layout); o texto completo fica na tela da publicação.
                 String descricao = repository.description();
                 holder.descricaoTextView.setText(descricao != null ? descricao : "");
                 holder.descricaoTextView.setMovementMethod(null);
+                holder.descricaoTextView.setVisibility(compact ? View.GONE : View.VISIBLE);
+                holder.tituloTextView.setMaxLines(compact ? 1 : 2);
 
-                // O link do criador é opcional: sem link, o nome do criador vira texto comum.
                 boolean hasChannelUrl = !repository.channelUrl().trim().isEmpty();
                 holder.nomeCanalTextView.setTextAppearance(hasChannelUrl ? R.style.GoodLink_Text_CardLink : R.style.GoodLink_Text_CardMeta);
                 if (hasChannelUrl) {
@@ -115,7 +126,6 @@ public class AdapterRepository extends RecyclerView.Adapter<AdapterRepository.Re
                     holder.nomeCanalTextView.setClickable(false);
                 }
 
-                // Tocar no card (ou no título) abre a tela da publicação; o link do conteúdo fica no botão "Abrir link" dela.
                 holder.itemView.setOnClickListener(v -> openPostDetail(repository, false));
                 holder.tituloTextView.setOnClickListener(v -> openPostDetail(repository, false));
 
@@ -139,9 +149,6 @@ public class AdapterRepository extends RecyclerView.Adapter<AdapterRepository.Re
         }
     }
 
-    // Barra de engajamento: 👍 + total de curtidas (cheio e na cor da marca quando curtido)
-    // e 💬 + total de comentários. Total zero mostra só o ícone.
-    // Quem entrou sem conta só vê os totais (curtir desabilitado).
     private void bindLike(@NonNull RepositoryViewHolder holder, @NonNull RepositoryItem repository) {
         boolean liked = repository.likedByMe();
         int count = (int) Math.min(Integer.MAX_VALUE, repository.likesCount());
@@ -171,7 +178,6 @@ public class AdapterRepository extends RecyclerView.Adapter<AdapterRepository.Re
         String userId = fireStoreDataManager.getCurrentUserId();
         if (userId == null) return;
 
-        // Atualiza na hora (otimista) e confirma com o valor gravado; se falhar, volta ao estado anterior.
         boolean previousLiked = repository.likedByMe();
         long previousCount = repository.likesCount();
         repository.applyLike(!previousLiked, previousCount + (previousLiked ? -1 : 1));
@@ -208,8 +214,8 @@ public class AdapterRepository extends RecyclerView.Adapter<AdapterRepository.Re
             popupMenu.getMenu().findItem(R.id.favority).setTitle(R.string.remover_dos_favoritos);
         }
 
-        // "Copiar link do repositório" só aparece quando a publicação tem esse link.
         popupMenu.getMenu().findItem(R.id.copyLinkRepository).setVisible(!repository.embedUrl().trim().isEmpty());
+        popupMenu.getMenu().findItem(R.id.blockUser).setVisible(BlockedUsers.canBlock(repository.authorUserId()));
 
         popupMenu.setOnMenuItemClickListener(new PopupMenu.OnMenuItemClickListener() {
             @Override
@@ -224,6 +230,12 @@ public class AdapterRepository extends RecyclerView.Adapter<AdapterRepository.Re
                     return true;
                 } else if (itemId == R.id.report) {
                     reportRepository(repository.id());
+                    return true;
+                } else if (itemId == R.id.blockUser) {
+                    String name = userIdToNameMap.get(repository.authorUserId());
+                    BlockUserDialog.show(context, repository.authorUserId(), name != null ? name : "", () -> {
+                        if (onUserBlocked != null) onUserBlocked.run();
+                    });
                     return true;
                 }
                 return false;
@@ -304,7 +316,6 @@ public class AdapterRepository extends RecyclerView.Adapter<AdapterRepository.Re
         }
     }
 
-    // A categoria é gravada com o nome em PT; mostra o nome equivalente no idioma atual do app.
     @NonNull
     private String localizedCategory(String saved) {
         if (saved == null || saved.trim().isEmpty()) return "";
@@ -346,7 +357,6 @@ public class AdapterRepository extends RecyclerView.Adapter<AdapterRepository.Re
         private final MaterialButton comentariosRepositories;
         private final ImageView menuIcon;
         private final MaterialButton likeButton;
-
 
         public RepositoryViewHolder(@NonNull View itemView) {
             super(itemView);

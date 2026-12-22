@@ -1,10 +1,5 @@
 package com.example.goodlink.feature.auth.ui;
 
-/**
- * SEC-12: as mesmas exigências da política de senha ativada no Firebase Auth, conferidas no app antes de
- * enviar (cadastro e troca de senha). Assim a pessoa vê o que falta, em vez do erro genérico do Firebase.
- * Os símbolos aceitos são exatamente os da política do Firebase (o "+" e o "=", por exemplo, não contam).
- */
 public final class PasswordPolicy {
     public static final int MIN_LENGTH = 12;
     public static final int MAX_LENGTH = 64;

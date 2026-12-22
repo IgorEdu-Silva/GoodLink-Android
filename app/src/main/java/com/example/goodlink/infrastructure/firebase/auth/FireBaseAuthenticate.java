@@ -29,7 +29,6 @@ import com.google.firebase.auth.GoogleAuthProvider;
 import com.google.firebase.auth.OAuthProvider;
 import com.google.firebase.auth.UserProfileChangeRequest;
 
-
 public class FireBaseAuthenticate {
     private final FirebaseAuth mAuth;
     private final FireBaseDataBase mDatabase;
@@ -41,7 +40,6 @@ public class FireBaseAuthenticate {
         void onLoginSuccess(FirebaseUser user);
         void onLoginFailure(String errorMessage);
     }
-
 
     public FireBaseAuthenticate(FireBaseDataBase database) {
         mAuth = FirebaseAuth.getInstance();
@@ -146,7 +144,6 @@ public class FireBaseAuthenticate {
     }
 
     public void resetPassword(String email, ResetPasswordListener context) {
-        // Envia direto pelo Firebase Auth: a coleção "users" (com e-mails) é privada nas regras do Firestore.
         mAuth.sendPasswordResetEmail(email)
                 .addOnCompleteListener(new OnCompleteListener<Void>() {
                     @Override

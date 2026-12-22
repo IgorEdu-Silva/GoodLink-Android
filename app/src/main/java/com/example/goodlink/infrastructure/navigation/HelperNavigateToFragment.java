@@ -8,6 +8,7 @@ import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
 
 import com.example.goodlink.R;
+import com.example.goodlink.infrastructure.session.MotionPreferences;
 
 public class HelperNavigateToFragment {
     public static void navigateTo(FragmentActivity activity, Fragment fragment, String tag, boolean addToBackStack) {
@@ -19,8 +20,8 @@ public class HelperNavigateToFragment {
         FragmentTransaction transaction = activity.getSupportFragmentManager()
                 .beginTransaction()
                 .setCustomAnimations(
-                        R.anim.scale_in_center,
-                        R.anim.scale_out_center
+                        MotionPreferences.anim(activity, R.anim.scale_in_center),
+                        MotionPreferences.anim(activity, R.anim.scale_out_center)
                 )
                 .replace(R.id.containerAccount, fragment, tag);
 
@@ -39,8 +40,8 @@ public class HelperNavigateToFragment {
         FragmentTransaction transaction = activity.getSupportFragmentManager()
                 .beginTransaction()
                 .setCustomAnimations(
-                        R.anim.scale_in_reverse,
-                        R.anim.scale_out_reverse
+                        MotionPreferences.anim(activity, R.anim.scale_in_reverse),
+                        MotionPreferences.anim(activity, R.anim.scale_out_reverse)
                 )
                 .replace(R.id.containerAccount, fragment, tag)
                 .addToBackStack(tag);

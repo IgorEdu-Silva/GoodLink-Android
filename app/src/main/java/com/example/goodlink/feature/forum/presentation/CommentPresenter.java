@@ -20,12 +20,10 @@ import java.util.List;
 import java.util.Objects;
 
 public final class CommentPresenter {
-
     public interface View {
         void render(@NonNull List<Comment> comments);
         void showMessage(@StringRes int messageRes);
         void showError(@StringRes int messageRes, Object... formatArgs);
-        /** Comentário gravado: a tela limpa o campo de digitação (em erro, o texto fica para tentar de novo). */
         void onCommentSent();
     }
 

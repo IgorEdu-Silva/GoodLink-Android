@@ -1,6 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Item de comentário (M3): card Filled, nome + denúncia no topo, texto com altura livre, like/dislike embaixo.
-     IDs e tipos iguais aos que o AdapterComment usa (o ícone de like/dislike é trocado no AdapterComment). -->
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     style="@style/GoodLink.Card.Feed"
@@ -51,7 +49,6 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/btnCommentReport" />
 
-        <!-- Curtir / não curtir: botões de ícone M3 com toque de 48dp; o AdapterComment troca o ícone (cheio/vazio). -->
         <Button
             android:id="@+id/btnWithLikeComment"
             style="@style/GoodLink.Button.Icon"

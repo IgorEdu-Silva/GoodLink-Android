@@ -6,11 +6,6 @@ import android.content.res.Resources;
 
 import java.util.Locale;
 
-/**
- * Recursos sempre em português, independente do idioma escolhido no app.
- * Usado para os valores gravados no Firestore (categoria, avaliação e motivo da denúncia),
- * que continuam em português para não misturar idiomas nos dados.
- */
 public final class PortugueseResources {
     private PortugueseResources() {}
 

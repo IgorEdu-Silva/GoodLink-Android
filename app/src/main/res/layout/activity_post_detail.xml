@@ -1,6 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Tela da publicação (List-detail do M3): topo com voltar e ⋮, conteúdo completo + comentários
-     numa só rolagem e o campo de comentário fixo embaixo. Montada no PostDetailActivity. -->
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -58,7 +56,6 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/postDetailBack" />
 
-    <!-- Campo de comentário fixo embaixo (como na antiga tela de comentários). -->
     <LinearLayout
         android:id="@+id/postDetailCommentBar"
         android:layout_width="0dp"

@@ -14,6 +14,7 @@ import android.widget.RadioButton;
 import android.widget.TextView;
 
 import com.example.goodlink.R;
+import com.example.goodlink.infrastructure.session.MotionPreferences;
 
 public class FragmentPageUserLanguage extends Fragment {
     ImageButton btnBackLanguage, flagBrasil, flagUS;
@@ -59,8 +60,8 @@ public class FragmentPageUserLanguage extends Fragment {
             requireActivity().getSupportFragmentManager()
                     .beginTransaction()
                     .setCustomAnimations(
-                            R.anim.scale_in_reverse,
-                            R.anim.scale_out_reverse
+                            MotionPreferences.anim(requireContext(), R.anim.scale_in_reverse),
+                            MotionPreferences.anim(requireContext(), R.anim.scale_out_reverse)
                     )
                     .replace(R.id.containerAccount, new FragmentPageUserSettings(), "UserSettings")
                     .commit();

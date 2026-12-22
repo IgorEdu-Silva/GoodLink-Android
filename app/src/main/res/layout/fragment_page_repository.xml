@@ -1,6 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Opção D: a busca e os chips ficam numa AppBarLayout que some ao rolar o feed para baixo
-     e volta ao rolar para cima (scroll|enterAlways|snap). -->
 <androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -23,7 +21,6 @@
             android:paddingBottom="4dp"
             app:layout_scrollFlags="scroll|enterAlways|snap">
 
-            <!-- Barra de busca em pílula (M3, 56dp). Filtros e ordenação ficam nos chips logo abaixo. -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/searchContainer"
                 style="@style/GoodLink.Card.Search"
@@ -46,9 +43,6 @@
                     app:theme="@style/CustomSearchView" />
             </com.google.android.material.card.MaterialCardView>
 
-
-            <!-- Opção A: linha de chips sob a busca: [Ordenar ▾] [Todas] [categoria]… (rola para o lado).
-                 Os chips são criados no FragmentPageRepository a partir das categorias carregadas. -->
             <HorizontalScrollView
                 android:id="@+id/filterChipsScroll"
                 android:layout_width="0dp"
@@ -81,8 +75,6 @@
         app:layout_behavior="@string/appbar_scrolling_view_behavior"
         tools:ignore="SpeakableTextPresentCheck" />
 
-    <!-- Voltar ao topo: aparece do lado esquerdo quando o feed já foi rolado (o botão do formulário fica à direita).
-         Tocar de novo na aba da casinha faz o mesmo. -->
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/floatingBtnScrollTop"
         android:layout_width="wrap_content"

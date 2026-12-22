@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Fundo dos pop-ups (M3): superfície do tema com cantos de 28dp. -->
 <inset xmlns:android="http://schemas.android.com/apk/res/android"
     android:inset="0dp">
     <shape android:shape="rectangle">

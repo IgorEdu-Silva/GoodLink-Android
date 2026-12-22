@@ -14,13 +14,10 @@ import com.example.goodlink.infrastructure.session.FontSettingsRepositoryImpleme
 import com.example.goodlink.infrastructure.ui.font.FontScaleApplier;
 
 public class UserAccount extends AppCompatActivity {
-
-    // Aplica o tamanho de fonte salvo (Aparência) a esta tela; o Application sozinho não repassa a escala às Activities.
     @Override
     protected void attachBaseContext(Context base) {
         super.attachBaseContext(FontScaleApplier.wrap(base, new FontSettingsRepositoryImplementation(base).getFontSize()));
     }
-
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {

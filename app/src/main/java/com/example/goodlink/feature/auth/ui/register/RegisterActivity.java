@@ -25,13 +25,10 @@ import com.example.goodlink.infrastructure.ui.font.FontScaleApplier;
 import com.google.android.material.color.MaterialColors;
 
 public class RegisterActivity extends AppCompatActivity implements RegisterController.Ui {
-
-    // Aplica o tamanho de fonte salvo (Aparência) a esta tela; o Application sozinho não repassa a escala às Activities.
     @Override
     protected void attachBaseContext(Context base) {
         super.attachBaseContext(FontScaleApplier.wrap(base, new FontSettingsRepositoryImplementation(base).getFontSize()));
     }
-
 
     private EditText editTextName, editTextEmail, editTextPassword;
     private CheckBox checkBoxServices;
@@ -85,7 +82,6 @@ public class RegisterActivity extends AppCompatActivity implements RegisterContr
     }
 
     private void setupLinks() {
-        // Cor primária do tema (claro/escuro) no lugar do ciano fixo.
         int linkColor = MaterialColors.getColor(this, androidx.appcompat.R.attr.colorPrimary, 0xFF0099DD);
 
         checkBoxServices.setText(

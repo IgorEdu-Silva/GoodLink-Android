@@ -15,6 +15,7 @@ public final class Comment {
     private final int likesCount;
     private final int dislikesCount;
     @Nullable private final Reaction myReaction;
+    private String userId = "";
 
     public Comment(
             @NonNull String id,
@@ -34,6 +35,15 @@ public final class Comment {
         this.likesCount = Math.max(0, likesCount);
         this.dislikesCount = Math.max(0, dislikesCount);
         this.myReaction = myReaction;
+    }
+
+    @NonNull public String userId() { return userId; }
+
+    @NonNull
+    public Comment withUserId(@NonNull String userId) {
+        Comment copy = new Comment(id, repositoryId, userName, text, date, likesCount, dislikesCount, myReaction);
+        copy.userId = Objects.requireNonNull(userId);
+        return copy;
     }
 
     @NonNull public String id() { return id; }
@@ -76,6 +86,7 @@ public final class Comment {
             }
         }
 
-        return new Comment(id, repositoryId, userName, text, date, newLikes, newDislikes, newMy);
+        return new Comment(id, repositoryId, userName, text, date, newLikes, newDislikes, newMy)
+                .withUserId(userId);
     }
 }

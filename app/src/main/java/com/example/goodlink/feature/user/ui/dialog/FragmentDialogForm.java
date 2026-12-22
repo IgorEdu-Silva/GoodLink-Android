@@ -18,6 +18,7 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.DialogFragment;
 
 import com.example.goodlink.R;
+import com.example.goodlink.infrastructure.session.MotionPreferences;
 import android.annotation.SuppressLint;
 import android.widget.EditText;
 import android.widget.Toast;
@@ -46,7 +47,6 @@ public class FragmentDialogForm extends DialogFragment {
 
         btnBackForm = view.findViewById(R.id.btnBackForm);
         Button btnSend = view.findViewById(R.id.btnSend_Form);
-        // Botão e textos usam as cores do tema M3 do app (claro/escuro), não as do sistema.
 
         Spinner spinner = view.findViewById(R.id.categories);
 
@@ -82,7 +82,6 @@ public class FragmentDialogForm extends DialogFragment {
 
             @Override
             public void onNothingSelected(AdapterView<?> parent){
-
             }
         });
 
@@ -108,7 +107,6 @@ public class FragmentDialogForm extends DialogFragment {
             return;
         }
 
-        // Links opcionais: se preenchidos, só http/https (SEC-24; as regras do Firestore também exigem).
         if (!com.example.goodlink.core.util.WebUrl.isEmptyOrSafe(iframe)
                 || !com.example.goodlink.core.util.WebUrl.isEmptyOrSafe(urlCanal)) {
             Toast.makeText(getActivity(), R.string.link_invalido, Toast.LENGTH_SHORT).show();
@@ -162,7 +160,6 @@ public class FragmentDialogForm extends DialogFragment {
         });
     }
 
-
     private void setSpinnerTextColor(Spinner spinner) {
         int color = themeTextColor(spinner);
         View selectedView = spinner.getSelectedView();
@@ -171,7 +168,6 @@ public class FragmentDialogForm extends DialogFragment {
         }
     }
 
-    // Cor de texto do tema do app (colorOnSurface), que segue o claro/escuro escolhido no app.
     private int themeTextColor(View view) {
         return MaterialColors.getColor(view, com.google.android.material.R.attr.colorOnSurface);
     }
@@ -186,6 +182,9 @@ public class FragmentDialogForm extends DialogFragment {
         super.onStart();
 
         Dialog dialog = getDialog();
+        if (dialog != null && dialog.getWindow() != null && MotionPreferences.isReduced(requireContext())) {
+            dialog.getWindow().setWindowAnimations(0);
+        }
         if (dialog != null) {
             Window window = dialog.getWindow();
             if (window != null) {

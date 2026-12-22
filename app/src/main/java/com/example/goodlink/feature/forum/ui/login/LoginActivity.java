@@ -37,13 +37,10 @@ import com.example.goodlink.infrastructure.ui.font.FontScaleApplier;
 import com.google.android.material.color.MaterialColors;
 
 public class LoginActivity extends AppCompatActivity implements LoginController.Ui {
-
-    // Aplica o tamanho de fonte salvo (Aparência) a esta tela; o Application sozinho não repassa a escala às Activities.
     @Override
     protected void attachBaseContext(Context base) {
         super.attachBaseContext(FontScaleApplier.wrap(base, new FontSettingsRepositoryImplementation(base).getFontSize()));
     }
-
 
     private static final int RC_SIGN_IN_GOOGLE = 9001;
 
@@ -98,7 +95,6 @@ public class LoginActivity extends AppCompatActivity implements LoginController.
     }
 
     private void setupLinks() {
-        // Cor primária do tema (claro/escuro) no lugar do ciano fixo.
         int linkColor = MaterialColors.getColor(this, androidx.appcompat.R.attr.colorPrimary, 0xFF0099DD);
 
         btnRegisterPage.setText(

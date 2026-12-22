@@ -1,7 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- S7: backup (Android 11 ou anterior). Lista de inclusão: só preferências de ajuste do app.
-     Ficam FORA (não são listados): sessão de login (MyPrefs), token FCM (FCM_PREFS e "_"),
-     arquivos do Firebase Auth/Firestore (bancos e cache) e demais arquivos internos. -->
 <full-backup-content>
     <include domain="sharedpref" path="font_prefs.xml" />
     <include domain="sharedpref" path="NotificationPref.xml" />

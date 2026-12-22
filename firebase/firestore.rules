@@ -1,20 +1,11 @@
 rules_version = '2';
 
-// Regras do Firestore do GoodLink (roadmap S1 / requisitos SEC-01 a SEC-10).
-// Princípio: negar tudo por padrão e liberar só o que o app usa.
-// Testes automatizados: firebase/tests (rodam no emulador do Firebase).
-// Cópia das regras antigas: firebase/backup/firestore-2024-04-07.rules
-
 service cloud.firestore {
   match /databases/{database}/documents {
-
-    // ---------- Funções auxiliares ----------
-
     function signedIn() {
       return request.auth != null;
     }
 
-    // Conta real (e-mail, Google, GitHub). Anônimo só lê (SEC-07).
     function hasAccount() {
       return signedIn() && request.auth.token.firebase.sign_in_provider != 'anonymous';
     }
@@ -31,12 +22,10 @@ service cloud.firestore {
       return isText(value, maxLen) && value.trim().size() > 0;
     }
 
-    // Link opcional: vazio ou http(s) (SEC-06 / SEC-24).
     function isOptionalUrl(value) {
       return value == '' || (isText(value, 500) && value.matches('^https?://.+'));
     }
 
-    // Só campos dessa lista mudaram.
     function onlyChanged(fields) {
       return request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields);
     }
@@ -49,7 +38,6 @@ service cloud.firestore {
       return data.get(field, 0);
     }
 
-    // Numa lista de ids (likedBy, dislikedBy), o usuário só pode pôr ou tirar o próprio id.
     function onlyOwnIdToggled(field) {
       let before = listOr(resource.data, field).toSet();
       let after = listOr(request.resource.data, field).toSet();
@@ -57,15 +45,12 @@ service cloud.firestore {
           && after.difference(before).union(before.difference(after)).hasOnly([request.auth.uid]);
     }
 
-    // Contadores mudam no máximo 1 por vez e nunca ficam negativos.
     function counterStepOk(field) {
       let before = numberOr(resource.data, field);
       let after = numberOr(request.resource.data, field);
       return after is int && after >= 0 && after - before <= 1 && before - after <= 1;
     }
 
-    // S8: commentsCount do post sobe 1 só junto com a criação de um comentário daquele post,
-    // no mesmo lote (lastCommentId aponta para o comentário que está sendo criado).
     function commentCountBumpOk(database, postId) {
       let cid = request.resource.data.lastCommentId;
       let path = /databases/$(database)/documents/userComments/$(cid);
@@ -76,7 +61,6 @@ service cloud.firestore {
         && getAfter(path).data.repositoryId == postId;
     }
 
-    // Apagar comentário (SEC-40): commentsCount desce 1 no mesmo lote, apontando para o comentário apagado.
     function commentCountDropOk(database, postId) {
       let cid = request.resource.data.lastCommentId;
       let path = /databases/$(database)/documents/userComments/$(cid);
@@ -89,15 +73,12 @@ service cloud.firestore {
         && ((before > 0 && after == before - 1) || (before == 0 && after == 0));
     }
 
-    // SEC-10: no máximo 1 comentário a cada 10 s por usuário (marca em rateLimits/{uid}).
     function commentRateOk(database) {
       let mark = /databases/$(database)/documents/rateLimits/$(request.auth.uid);
       return getAfter(mark).data.lastCommentAt == request.time
         && (!exists(mark) || get(mark).data.lastCommentAt + duration.value(10, 's') <= request.time);
     }
 
-    // ---------- Publicações ----------
-    // Campo dono: nomeUsuario (guarda o uid de quem publicou).
     match /repository/{postId} {
       allow read: if signedIn();
 
@@ -114,8 +95,6 @@ service cloud.firestore {
         && isOptionalUrl(request.resource.data.get('iframe', ''))
         && isOptionalUrl(request.resource.data.get('urlCanal', ''));
 
-      // Dono: edita o conteúdo (sem mexer em dono e curtidas).
-      // Outros com conta: só curtir/descurtir com o próprio id (SEC-05).
       allow update: if hasAccount() && (
           (resource.data.nomeUsuario == request.auth.uid
              && onlyChanged(['titulo', 'descricao', 'nomeCanal', 'iframe', 'urlCanal', 'categoria'])
@@ -133,8 +112,6 @@ service cloud.firestore {
       allow delete: if hasAccount() && resource.data.nomeUsuario == request.auth.uid;
     }
 
-    // ---------- Comentários ----------
-    // Campo dono: userId (comentários antigos não têm; ninguém edita o texto deles).
     match /userComments/{commentId} {
       allow read: if signedIn();
 
@@ -149,12 +126,10 @@ service cloud.firestore {
         && isText(request.resource.data.date, 20)
         && listOr(request.resource.data, 'likedBy').size() == 0
         && listOr(request.resource.data, 'dislikedBy').size() == 0
-        // S8: no mesmo lote, o post recebe +1 em commentsCount apontando para este comentário.
         && getAfter(/databases/$(database)/documents/repository/$(request.resource.data.repositoryId))
              .data.get('lastCommentId', '') == commentId
         && commentRateOk(database);
 
-      // Reações: cada um só mexe no próprio id; contadores andam de 1 em 1.
       allow update: if hasAccount()
         && onlyChanged(['likedBy', 'dislikedBy', 'likesCount', 'dislikesCount'])
         && onlyOwnIdToggled('likedBy')
@@ -162,8 +137,6 @@ service cloud.firestore {
         && counterStepOk('likesCount')
         && counterStepOk('dislikesCount');
 
-      // Apaga: o autor, ou o dono do post (ao excluir a conta, SEC-40). Se o post continua existindo,
-      // o commentsCount dele desce 1 no mesmo lote.
       allow delete: if hasAccount()
         && (resource.data.get('userId', '') == request.auth.uid
             || (exists(/databases/$(database)/documents/repository/$(resource.data.repositoryId))
@@ -174,8 +147,6 @@ service cloud.firestore {
                  .data.get('lastCommentId', '') == commentId);
     }
 
-    // ---------- Limite de comentários por tempo (SEC-10) ----------
-    // Só aceita a hora do servidor; não pode ser apagado (senão o limite seria burlado).
     match /rateLimits/{uid} {
       allow read: if isUser(uid);
       allow create, update: if isUser(uid)
@@ -183,7 +154,6 @@ service cloud.firestore {
         && request.resource.data.lastCommentAt == request.time;
     }
 
-    // ---------- Perfil público (só o nome, para mostrar o autor) ----------
     match /publicProfiles/{uid} {
       allow read: if signedIn();
       allow create, update: if isUser(uid)
@@ -192,7 +162,6 @@ service cloud.firestore {
       allow delete: if isUser(uid);
     }
 
-    // ---------- Dados privados do usuário (e-mail, token, favoritos...) ----------
     match /users/{uid} {
       allow read, write: if isUser(uid);
 
@@ -201,8 +170,6 @@ service cloud.firestore {
       }
     }
 
-    // ---------- Denúncias: só criar (SEC-08) ----------
-    // Quem denunciou pode ler e apagar as próprias denúncias (elas têm o e-mail dele; SEC-40).
     match /reports/{reportId} {
       allow read, delete: if hasAccount() && resource.data.get('reporterId', '') == request.auth.uid;
       allow create: if hasAccount()
@@ -215,6 +182,5 @@ service cloud.firestore {
         && isText(request.resource.data.userEmail, 200);
     }
 
-    // Qualquer outro caminho: negado.
   }
 }

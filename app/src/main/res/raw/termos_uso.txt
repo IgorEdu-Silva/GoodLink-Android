@@ -1,0 +1,62 @@
+# Termos de Uso do GoodLink
+Última atualização: 22 de dezembro de 2026
+
+## 1. Aceitação
+Estes Termos regem o uso do aplicativo GoodLink, oferecido por Igor Eduardo, desenvolvedor independente (contato: igoreduardodev@gmail.com). Ao criar uma conta ou usar o aplicativo, você concorda com estes Termos e com a Política de Privacidade. Se não concordar, não use o aplicativo.
+
+## 2. O serviço
+O GoodLink é um aplicativo gratuito e de código aberto para compartilhar e organizar links com a comunidade. Os usuários podem publicar links, comentar, curtir, avaliar, salvar favoritos, denunciar conteúdo e bloquear outros usuários. O serviço é oferecido como está, e pode mudar, ficar indisponível ou ser encerrado a qualquer momento.
+
+## 3. Idade mínima
+É preciso ter pelo menos 13 anos para usar o GoodLink. Quem tem entre 13 e 17 anos precisa da autorização dos pais ou responsáveis, que também respondem pelo uso do aplicativo. O GoodLink não é destinado a crianças.
+
+## 4. Sua conta
+- Use informações verdadeiras e mantenha o acesso à sua conta em segurança. Você responde pelo que for feito com ela.
+- Não crie contas para se passar por outra pessoa, para fugir de uma suspensão ou para manipular curtidas e avaliações.
+- Você pode excluir sua conta a qualquer momento em Configurações > Conta > Deletar conta.
+
+## 5. Regras da comunidade
+É proibido publicar, comentar ou compartilhar links com:
+- abuso ou exploração sexual de crianças e adolescentes, em qualquer forma. A tolerância é zero: o conteúdo é removido, a conta é encerrada e o caso é comunicado às autoridades;
+- pornografia ou conteúdo sexual explícito;
+- discurso de ódio ou discriminação por raça, cor, etnia, religião, origem, gênero, orientação sexual, deficiência ou qualquer outra característica;
+- assédio, ameaças, intimidação ou exposição de dados pessoais de outras pessoas sem autorização;
+- incentivo à violência, ao terrorismo, à automutilação ou ao suicídio;
+- venda ou promoção de produtos e atividades ilegais, como drogas, armas e documentos falsos;
+- golpes, phishing, vírus e outros programas maliciosos, ou links que enganem sobre o seu destino;
+- spam, correntes, propaganda repetitiva ou manipulação de curtidas, avaliações e denúncias;
+- violação de direitos autorais, marcas ou outros direitos de terceiros, incluindo pirataria;
+- qualquer outro conteúdo ilegal no Brasil.
+Também é proibido tentar burlar a segurança do aplicativo, acessar dados de outros usuários ou usar meios automáticos para interagir com o serviço.
+
+## 6. Denúncias, bloqueio e moderação
+- Qualquer publicação ou comentário pode ser denunciado pelo botão "Reportar". As denúncias são analisadas.
+- Você pode bloquear um usuário pelo menu da publicação ou do comentário. Ao bloquear, você deixa de ver o conteúdo dele; a lista de bloqueados fica em Configurações > Privacidade.
+- Quando um conteúdo viola estes Termos, podemos removê-lo, suspender ou encerrar a conta responsável e, nos casos exigidos por lei, comunicar as autoridades.
+- Se você discordar de uma decisão de moderação, escreva para igoreduardodev@gmail.com.
+
+## 7. Seu conteúdo
+Você continua dono do que publica. Ao publicar, você autoriza o GoodLink, de forma gratuita e não exclusiva, a exibir esse conteúdo dentro do aplicativo enquanto ele estiver publicado. Publicações e comentários são públicos para os outros usuários. Você é responsável pelo que publica e declara ter o direito de compartilhar esse conteúdo.
+
+## 8. Links de terceiros
+Os links publicados levam a sites e serviços de terceiros, que o GoodLink não controla. Não nos responsabilizamos pelo conteúdo, pela segurança ou pelas práticas de privacidade desses sites. Antes de abrir um link, você pode ativar a confirmação em Configurações > Feed.
+
+## 9. Encerramento
+Você pode parar de usar o aplicativo e excluir sua conta quando quiser. Podemos suspender ou encerrar contas que violem estes Termos ou a lei.
+
+## 10. Responsabilidade
+Na medida permitida pela lei, incluindo o Código de Defesa do Consumidor, o GoodLink não responde por conteúdo publicado por usuários, por links de terceiros ou por danos causados pela indisponibilidade do serviço. Conteúdo ilegal será removido assim que tomarmos conhecimento dele, ou quando houver ordem judicial, nos termos do Marco Civil da Internet (Lei nº 12.965/2014).
+
+## 11. Privacidade
+O tratamento dos seus dados está descrito na Política de Privacidade, disponível no aplicativo e em https://igoredu-silva.github.io/GoodLink-Android/privacidade.html
+
+## 12. Alterações
+Podemos atualizar estes Termos. A data da última atualização fica no início do texto, e mudanças importantes serão avisadas no aplicativo. Continuar usando o GoodLink depois de uma alteração significa aceitar os novos Termos.
+
+## 13. Lei aplicável
+Estes Termos seguem as leis do Brasil. Fica eleito o foro do domicílio do usuário para resolver qualquer questão.
+
+## 14. Contato
+Igor Eduardo, desenvolvedor do GoodLink
+E-mail: igoreduardodev@gmail.com
+Versão online destes Termos: https://igoredu-silva.github.io/GoodLink-Android/termos.html

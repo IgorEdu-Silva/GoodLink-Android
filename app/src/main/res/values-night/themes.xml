@@ -1,5 +1,4 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Escuro: ícones claros nas barras do sistema. -->
     <style name="Theme.GoodLink" parent="Base.Theme.GoodLink">
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowLightNavigationBar" tools:targetApi="27">false</item>

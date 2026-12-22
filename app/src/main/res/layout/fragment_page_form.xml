@@ -1,6 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Novo link (M3): topo com voltar, aviso, campos Outlined com rótulo e contador, e "Enviar" cheio no fim.
-     IDs e tipos iguais aos que o FragmentDialogForm/FragmentPageForm usam (B2). -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"

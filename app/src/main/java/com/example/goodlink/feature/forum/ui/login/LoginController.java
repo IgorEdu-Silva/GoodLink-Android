@@ -13,16 +13,13 @@ import com.example.goodlink.infrastructure.session.LoginStateStorage;
 import com.google.firebase.auth.FirebaseUser;
 
 public final class LoginController {
-
     public interface Ui {
         void showToast(String message);
         void showToast(@StringRes int messageRes, Object... formatArgs);
         void onNavigateToForum();
-        /** A marca "logado" ficou, mas a sessão do Firebase não vale mais: limpar e ficar no login. */
         void onSessionExpired();
     }
 
-    /** Confere se a sessão do Firebase guardada no aparelho ainda é válida. */
     public interface SessionCheck {
         interface Callback { void onResult(boolean valid); }
         void check(Callback callback);
@@ -94,8 +91,6 @@ public final class LoginController {
         });
     }
 
-    // Antes bastava a marca "logado" no aparelho; sem usuário válido no Firebase o feed abria vazio
-    // (as regras recusavam a leitura). Agora a sessão do Firebase também precisa valer.
     public void autoRedirectIfLogged() {
         if (!loginStateStorage.isLoggedIn()) return;
         sessionCheck.check(valid -> {

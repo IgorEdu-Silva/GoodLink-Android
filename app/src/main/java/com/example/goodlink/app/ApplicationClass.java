@@ -2,14 +2,13 @@ package com.example.goodlink.app;
 
 import android.app.Application;
 import android.content.Context;
-import android.preference.PreferenceManager;
-
-import androidx.appcompat.app.AppCompatDelegate;
 
 import com.example.goodlink.core.domain.settings.FontSettingsGateway;
 import com.example.goodlink.core.domain.usecase.GetFontSizeUseCase;
 import com.example.goodlink.infrastructure.firebase.FirebaseInitializer;
 import com.example.goodlink.infrastructure.session.FontSettingsRepositoryImplementation;
+import com.example.goodlink.infrastructure.session.NotificationPreferences;
+import com.example.goodlink.infrastructure.session.ThemePreferences;
 import com.example.goodlink.infrastructure.ui.font.FontScaleApplier;
 
 public class ApplicationClass extends Application {
@@ -18,9 +17,9 @@ public class ApplicationClass extends Application {
     public void onCreate() {
         super.onCreate();
         FirebaseInitializer.init(this);
-        boolean syncTheme = PreferenceManager.getDefaultSharedPreferences(this).getBoolean("sync_theme", true);
-        AppCompatDelegate.setDefaultNightMode(
-                syncTheme ? AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM : AppCompatDelegate.MODE_NIGHT_NO);
+        ThemePreferences.apply(this);
+        NotificationPreferences.ensureChannels(this);
+        registerActivityLifecycleCallbacks(new ThemePreferences.ThemeOverlayApplier());
 
     }
 

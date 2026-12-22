@@ -1,0 +1,62 @@
+# GoodLink Terms of Use
+Last updated: December 22, 2026
+
+## 1. Acceptance
+These Terms govern the use of the GoodLink app, offered by Igor Eduardo, independent developer (contact: igoreduardodev@gmail.com). By creating an account or using the app, you agree to these Terms and to the Privacy Policy. If you do not agree, do not use the app.
+
+## 2. The service
+GoodLink is a free, open-source app for sharing and organizing links with the community. Users can publish links, comment, like, rate, save favorites, report content and block other users. The service is provided as is, and it may change, become unavailable or be discontinued at any time.
+
+## 3. Minimum age
+You must be at least 13 years old to use GoodLink. Users between 13 and 17 need permission from their parents or guardians, who are also responsible for their use of the app. GoodLink is not intended for children.
+
+## 4. Your account
+- Use truthful information and keep access to your account secure. You are responsible for what is done with it.
+- Do not create accounts to impersonate someone, to evade a suspension or to manipulate likes and ratings.
+- You can delete your account at any time in Settings > Account > Delete account.
+
+## 5. Community rules
+You may not publish, comment or share links with:
+- sexual abuse or exploitation of children and teenagers, in any form. There is zero tolerance: the content is removed, the account is terminated and the case is reported to the authorities;
+- pornography or sexually explicit content;
+- hate speech or discrimination based on race, color, ethnicity, religion, origin, gender, sexual orientation, disability or any other characteristic;
+- harassment, threats, intimidation or exposing other people's personal data without permission;
+- promotion of violence, terrorism, self-harm or suicide;
+- sale or promotion of illegal products and activities, such as drugs, weapons and forged documents;
+- scams, phishing, viruses and other malware, or links that mislead about their destination;
+- spam, chain messages, repetitive advertising or manipulation of likes, ratings and reports;
+- infringement of copyright, trademarks or other third-party rights, including piracy;
+- any other content that is illegal in Brazil.
+You may also not try to bypass the app's security, access other users' data or use automated means to interact with the service.
+
+## 6. Reports, blocking and moderation
+- Any post or comment can be reported with the "Report" button. Reports are reviewed.
+- You can block a user from the post or comment menu. Once blocked, you no longer see their content; the blocked list is in Settings > Privacy.
+- When content violates these Terms, we may remove it, suspend or terminate the responsible account and, where required by law, notify the authorities.
+- If you disagree with a moderation decision, write to igoreduardodev@gmail.com.
+
+## 7. Your content
+You keep ownership of what you publish. By publishing, you grant GoodLink a free, non-exclusive permission to display that content in the app while it remains published. Posts and comments are public to other users. You are responsible for what you publish and declare that you have the right to share it.
+
+## 8. Third-party links
+Published links lead to third-party websites and services that GoodLink does not control. We are not responsible for the content, security or privacy practices of those websites. You can turn on a confirmation before opening links in Settings > Feed.
+
+## 9. Termination
+You can stop using the app and delete your account whenever you want. We may suspend or terminate accounts that violate these Terms or the law.
+
+## 10. Liability
+To the extent permitted by law, including the Brazilian Consumer Protection Code, GoodLink is not liable for content published by users, for third-party links or for damage caused by service unavailability. Illegal content will be removed as soon as we become aware of it, or upon a court order, under the Brazilian Internet Civil Framework (Law No. 12,965/2014).
+
+## 11. Privacy
+How your data is processed is described in the Privacy Policy, available in the app and at https://igoredu-silva.github.io/GoodLink-Android/en/privacy.html
+
+## 12. Changes
+We may update these Terms. The last update date is shown at the top, and important changes will be announced in the app. Continuing to use GoodLink after a change means you accept the new Terms.
+
+## 13. Governing law
+These Terms are governed by the laws of Brazil. The courts of the user's place of residence will settle any dispute.
+
+## 14. Contact
+Igor Eduardo, GoodLink developer
+Email: igoreduardodev@gmail.com
+Online version of these Terms: https://igoredu-silva.github.io/GoodLink-Android/en/terms.html

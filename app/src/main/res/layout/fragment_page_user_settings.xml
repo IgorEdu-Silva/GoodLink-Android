@@ -1,6 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Configurações (Material 3): seções com rótulo e itens agrupados em cards, no estilo do Settings do Android 16.
-     Tudo rola, para caber com qualquer tamanho de fonte. Os IDs são os que o FragmentPageUserSettings usa. -->
 <androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/fragmentPageUserSettings"
@@ -85,7 +83,6 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-
         <TextView
             android:id="@+id/topic_app_theme"
             android:layout_width="match_parent"
@@ -105,6 +102,26 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:id="@+id/ico_config_feed"
+                        style="@style/GoodLink.Settings.ItemIcon"
+                        android:src="@drawable/btn_home" />
+
+                    <TextView
+                        android:id="@+id/text_config_feed"
+                        style="@style/GoodLink.Settings.ItemText"
+                        android:text="@string/feed" />
+                </LinearLayout>
+                <com.google.android.material.divider.MaterialDivider
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="56dp" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -185,7 +202,6 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-
         <TextView
             android:id="@+id/topic_app_support"
             android:layout_width="match_parent"
@@ -224,7 +240,6 @@
 
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
-
 
         <TextView
             android:id="@+id/topic_app_news"

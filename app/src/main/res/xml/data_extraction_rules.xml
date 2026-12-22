@@ -1,6 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- S7: backup na nuvem e transferência entre aparelhos (Android 12+). Mesma lista de inclusão do
-     backup_rules.xml: só preferências de ajuste. Sessão, token FCM e dados do Firebase não saem do aparelho. -->
 <data-extraction-rules>
     <cloud-backup>
         <include domain="sharedpref" path="font_prefs.xml" />

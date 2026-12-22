@@ -1,4 +1,3 @@
-# SEC-29: análise estática de segurança do código Java (CodeQL) a cada push, pull request e toda semana.
 name: CodeQL
 
 on:

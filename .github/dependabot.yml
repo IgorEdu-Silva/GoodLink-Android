@@ -1,5 +1,3 @@
-# SEC-28: o Dependabot abre pull requests quando sai versão nova (ou correção de segurança)
-# das dependências do app, dos testes das regras do Firestore e das ações do CI.
 version: 2
 updates:
   - package-ecosystem: gradle

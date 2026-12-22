@@ -1,0 +1,79 @@
+# Política de Privacidade do GoodLink
+Última atualização: 22 de dezembro de 2026
+
+Esta Política explica quais dados o aplicativo GoodLink coleta, para que eles são usados, com quem são compartilhados e como você pode exercer seus direitos, de acordo com a Lei Geral de Proteção de Dados (LGPD, Lei nº 13.709/2018).
+
+## 1. Quem é o responsável pelos seus dados
+O GoodLink é um projeto independente e de código aberto, desenvolvido e mantido por Igor Eduardo, que é o controlador dos dados tratados pelo aplicativo.
+Contato para qualquer assunto de privacidade: igoreduardodev@gmail.com
+Código-fonte: https://github.com/IgorEdu-Silva/GoodLink-Android
+
+## 2. Dados que coletamos
+2.1 Dados da conta: endereço de e-mail, nome de exibição, identificador da conta, forma de entrada (e-mail e senha, Google ou GitHub), data de criação da conta e do último acesso. A senha é processada pelo Firebase Authentication (Google); o GoodLink não tem acesso a ela. Ao entrar com Google ou GitHub, recebemos apenas o seu nome e o seu e-mail. Se você entrar como visitante (sem conta), não coletamos e-mail nem nome, e algumas funções ficam indisponíveis.
+2.2 Conteúdo que você publica: links publicados (título, descrição, nome e endereço do canal, categoria e data), comentários, curtidas e descurtidas, avaliações e favoritos. As publicações, os comentários e o seu nome de exibição ficam visíveis para os outros usuários.
+2.3 Denúncias: o texto da denúncia, a publicação denunciada, o seu nome e o seu e-mail, para que possamos analisar o caso e, se preciso, falar com você.
+2.4 Usuários bloqueados: o nome de quem você bloqueou e a data do bloqueio.
+2.5 Notificações: um identificador do aparelho do Firebase Cloud Messaging (token), usado apenas para entregar notificações.
+2.6 Dados técnicos coletados automaticamente:
+- Firebase Crashlytics: relatórios de falhas com modelo do aparelho, versão do Android e do app, o erro ocorrido e um identificador da instalação. Você pode desligar esse envio em Configurações > Privacidade.
+- Google Analytics para Firebase: eventos de uso gerados automaticamente (como abertura do app e tempo de uso) e um identificador da instalação do app.
+- Firebase Performance Monitoring: tempos de inicialização, de carregamento de telas e de requisições de rede.
+- Firebase App Check com Play Integrity: verifica se as requisições vêm do aplicativo original, sem alterações, instalado pela Google Play.
+2.7 Preferências do aplicativo, como tema, idioma, tamanho da fonte e ordenação do feed, ficam salvas somente no seu aparelho.
+Não coletamos localização, contatos, fotos, arquivos, áudio, câmera nem dados financeiros.
+
+## 3. Para que usamos os dados
+- Criar e manter a sua conta e permitir que você publique, comente, curta, avalie e salve links.
+- Proteger o aplicativo e a comunidade: impedir acessos indevidos, limitar abusos (como spam de comentários), analisar denúncias e aplicar as regras dos Termos de Uso.
+- Enviar as notificações que você permitir.
+- Encontrar e corrigir falhas e melhorar o desempenho do aplicativo.
+- Cumprir obrigações legais e atender pedidos de autoridades.
+Não vendemos seus dados e não os usamos para publicidade.
+
+## 4. Bases legais (LGPD)
+- Execução do contrato (art. 7º, V): dados da conta e conteúdo publicado, necessários para o serviço funcionar.
+- Legítimo interesse (art. 7º, IX): segurança, prevenção de abusos, relatórios de falhas e medição de desempenho.
+- Consentimento (art. 7º, I): notificações, que você pode desligar a qualquer momento em Configurações > Notificações ou nas configurações do Android.
+- Cumprimento de obrigação legal (art. 7º, II): atendimento a ordens judiciais e de autoridades.
+
+## 5. Com quem compartilhamos
+- Google (Firebase): presta os serviços de login, banco de dados, notificações, relatórios de falhas, análise de uso, desempenho e verificação do app. O Google trata os dados em nome do GoodLink, como operador.
+- Google e GitHub: somente quando você escolhe entrar com uma dessas contas.
+- Outros usuários: veem as suas publicações, os seus comentários e o seu nome de exibição.
+- Autoridades: quando houver obrigação legal ou ordem judicial, ou para denunciar crimes, como abuso sexual infantil.
+Os servidores do Firebase podem ficar fora do Brasil. Essa transferência internacional segue o art. 33 da LGPD, com as cláusulas contratuais de proteção de dados oferecidas pelo Google.
+
+## 6. Por quanto tempo guardamos
+Os dados da conta e o conteúdo publicado ficam guardados enquanto a sua conta existir. Quando você exclui a conta, apagamos os dados descritos no item 8. Permanecem apenas:
+- um registro técnico com o horário do seu último comentário, sem nenhum dado pessoal, usado para evitar abuso do limite de comentários;
+- relatórios de falhas do Crashlytics, guardados pelo Google por até 90 dias;
+- dados do Google Analytics para Firebase, guardados pelo prazo configurado no Google, de no máximo 14 meses.
+
+## 7. Seus direitos
+Pela LGPD (art. 18), você pode:
+- confirmar se tratamos seus dados e acessá-los: use "Baixar meus dados" em Configurações > Privacidade, que gera um arquivo com seus dados;
+- corrigir dados incompletos, inexatos ou desatualizados: peça pelo e-mail de contato;
+- pedir a portabilidade: o arquivo de "Baixar meus dados" está em formato aberto (JSON);
+- excluir seus dados e a sua conta (veja o item 8);
+- revogar consentimentos e se opor a tratamentos: desligue as notificações e o envio de relatórios de falhas nas Configurações;
+- saber com quem seus dados são compartilhados (item 5).
+Para qualquer outro pedido, escreva para igoreduardodev@gmail.com. Respondemos em até 15 dias. Você também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD).
+
+## 8. Como excluir sua conta
+No aplicativo: Configurações > Conta > Deletar conta. A exclusão é imediata e apaga o login, o perfil, as publicações (com os comentários feitos nelas), os seus comentários, curtidas, avaliações, favoritos, denúncias feitas por você e a lista de usuários bloqueados.
+Sem acesso ao aplicativo: envie um e-mail para igoreduardodev@gmail.com, a partir do e-mail cadastrado, com o assunto "Excluir conta". A exclusão é feita em até 15 dias.
+Instruções completas: https://igoredu-silva.github.io/GoodLink-Android/excluir-conta.html
+
+## 9. Segurança
+Os dados trafegam criptografados e ficam armazenados com criptografia no Firebase. O acesso ao banco de dados é restrito por regras de segurança, e o Firebase App Check bloqueia requisições que não vêm do aplicativo original. Nenhum sistema é totalmente seguro: se houver um incidente que possa trazer risco a você, avisaremos você e a ANPD, como exige a LGPD.
+
+## 10. Crianças e adolescentes
+O GoodLink não é destinado a crianças. É preciso ter pelo menos 13 anos para usar o aplicativo, e quem tem entre 13 e 17 anos precisa da autorização dos pais ou responsáveis. Se soubermos que uma conta pertence a alguém com menos de 13 anos, ela será excluída.
+
+## 11. Alterações nesta Política
+Podemos atualizar esta Política quando o aplicativo ganhar novas funções ou a legislação mudar. A data da última atualização fica no início do texto. Mudanças importantes serão avisadas no aplicativo.
+
+## 12. Contato
+Igor Eduardo, desenvolvedor do GoodLink
+E-mail: igoreduardodev@gmail.com
+Versão online desta Política: https://igoredu-silva.github.io/GoodLink-Android/privacidade.html

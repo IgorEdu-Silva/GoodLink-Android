@@ -7,7 +7,6 @@ import com.example.goodlink.core.domain.repository.CommentRepository;
 import java.util.Objects;
 
 public final class AddCommentUseCase {
-    /** Código de erro quando o comentário está vazio (a tela converte em texto traduzido). */
     public static final String ERROR_EMPTY_COMMENT = "EMPTY_COMMENT";
 
     private final CommentRepository repo;

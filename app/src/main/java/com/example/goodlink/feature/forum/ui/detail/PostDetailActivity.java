@@ -1,12 +1,10 @@
 package com.example.goodlink.feature.forum.ui.detail;
 
-import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.res.ColorStateList;
-import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -36,6 +34,8 @@ import com.example.goodlink.core.domain.repository.CommentRepository;
 import com.example.goodlink.feature.forum.presentation.CommentActionHandler;
 import com.example.goodlink.feature.forum.presentation.CommentPresenter;
 import com.example.goodlink.feature.forum.presentation.mapper.CommentUiMapper;
+import com.example.goodlink.feature.forum.ui.popup.BlockUserDialog;
+import com.example.goodlink.infrastructure.firebase.user.BlockedUsers;
 import com.example.goodlink.feature.forum.ui.adapter.AdapterComment;
 import com.example.goodlink.feature.forum.ui.model.CommentItemUi;
 import com.example.goodlink.feature.forum.ui.popup.PopUpReport;
@@ -53,21 +53,13 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Tela da publicação (padrão List-detail do Material 3): o conteúdo completo no topo e os
- * comentários logo abaixo, numa só rolagem, com o campo de comentário fixo embaixo.
- * Substitui o pop-up "Ver mais" e o pop-up de comentários.
- */
 public class PostDetailActivity extends AppCompatActivity {
-
     private static final String TAG = "PostDetailActivity";
     private static final String EXTRA_ID = "repositoryId";
     private static final String EXTRA_AUTHOR = "authorName";
     private static final String EXTRA_CATEGORY = "categoryLabel";
     private static final String EXTRA_SCROLL_TO_COMMENTS = "scrollToComments";
 
-    // A publicação aberta é o mesmo objeto do feed: curtidas e total de comentários feitos aqui
-    // já aparecem no card ao voltar.
     private static final Map<String, RepositoryItem> OPEN_ITEMS = new HashMap<>();
 
     public static void open(@NonNull Context context, @NonNull RepositoryItem item,
@@ -102,8 +94,6 @@ public class PostDetailActivity extends AppCompatActivity {
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_post_detail);
-        // targetSdk 36: o app desenha atrás das barras do sistema; o conteúdo recebe o espaço delas
-        // e do teclado, para o campo de comentário fixo embaixo continuar visível ao digitar.
         View root = ((ViewGroup) findViewById(android.R.id.content)).getChildAt(0);
         ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.ime());
@@ -139,6 +129,9 @@ public class PostDetailActivity extends AppCompatActivity {
             @Override public void onLike(@NonNull String commentId) { presenter.toggleLike(commentId); }
             @Override public void onDislike(@NonNull String commentId) { presenter.toggleDislike(commentId); }
             @Override public void onReport(@NonNull String repositoryId) { reportHandler.onReport(repositoryId); }
+            @Override public void onBlock(@NonNull String userId, @NonNull String userName) {
+                BlockUserDialog.show(PostDetailActivity.this, userId, userName, () -> presenter.load());
+            }
         });
         list.setAdapter(new ConcatAdapter(headerAdapter, adapterComment));
 
@@ -173,7 +166,6 @@ public class PostDetailActivity extends AppCompatActivity {
         Button send = findViewById(R.id.postDetailCommentSend);
         send.setOnClickListener(v -> presenter.sendComment(input.getText().toString()));
 
-        // Sem conta (anônimo) só lê: o campo de comentário fica desabilitado com a explicação.
         if (currentUser.isAnonymous()) {
             com.google.android.material.textfield.TextInputLayout inputLayout =
                     (com.google.android.material.textfield.TextInputLayout) input.getParent().getParent();
@@ -182,7 +174,6 @@ public class PostDetailActivity extends AppCompatActivity {
             send.setEnabled(false);
         }
 
-        // Veio pelo 💬 do card: abre já na seção de comentários (logo após o conteúdo).
         if (getIntent().getBooleanExtra(EXTRA_SCROLL_TO_COMMENTS, false)) {
             list.post(() -> {
                 View header = layoutManager.findViewByPosition(0);
@@ -200,16 +191,11 @@ public class PostDetailActivity extends AppCompatActivity {
     }
 
     private void openUrl(@NonNull String url) {
-        // Só abre links web (http/https); bloqueia intent://, javascript: etc. (SEC-24).
         if (!com.example.goodlink.core.util.WebUrl.isSafe(url)) {
             Toast.makeText(this, R.string.link_invalido, Toast.LENGTH_SHORT).show();
             return;
         }
-        try {
-            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url.trim())));
-        } catch (ActivityNotFoundException e) {
-            Log.d(TAG, "Não é possível abrir a URL: " + url);
-        }
+        com.example.goodlink.infrastructure.navigation.LinkOpener.open(this, url);
     }
 
     private void toggleLike() {
@@ -234,12 +220,12 @@ public class PostDetailActivity extends AppCompatActivity {
         });
     }
 
-    // ⋮ da publicação: as mesmas opções do card (favoritar, copiar link, reportar).
     private void showPostMenu(View anchor) {
         PopupMenu popupMenu = new PopupMenu(this, anchor);
         popupMenu.inflate(R.menu.menu_options_items_repository);
         if (favorited) popupMenu.getMenu().findItem(R.id.favority).setTitle(R.string.remover_dos_favoritos);
         popupMenu.getMenu().findItem(R.id.copyLinkRepository).setVisible(!item.embedUrl().trim().isEmpty());
+        popupMenu.getMenu().findItem(R.id.blockUser).setVisible(BlockedUsers.canBlock(item.authorUserId()));
         popupMenu.setOnMenuItemClickListener(menuItem -> {
             int id = menuItem.getItemId();
             if (id == R.id.favority) {
@@ -253,6 +239,9 @@ public class PostDetailActivity extends AppCompatActivity {
                 return true;
             } else if (id == R.id.report) {
                 PopUpReport.newInstance(item.id()).show(getSupportFragmentManager(), "pop_up_report");
+                return true;
+            } else if (id == R.id.blockUser) {
+                BlockUserDialog.show(this, item.authorUserId(), authorName != null ? authorName : "", this::finish);
                 return true;
             }
             return false;
@@ -288,9 +277,7 @@ public class PostDetailActivity extends AppCompatActivity {
         popupMenu.show();
     }
 
-    /** O "card" completo no topo da lista (uma única linha antes dos comentários). */
     private class HeaderAdapter extends RecyclerView.Adapter<HeaderAdapter.Holder> {
-
         @NonNull
         @Override
         public Holder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {

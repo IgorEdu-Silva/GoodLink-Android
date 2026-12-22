@@ -1,9 +1,9 @@
 package com.example.goodlink.infrastructure.notification;
 
 import com.example.goodlink.R;
+import com.example.goodlink.infrastructure.session.NotificationPreferences;
 import android.Manifest;
 import android.annotation.SuppressLint;
-import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -18,10 +18,7 @@ import androidx.core.content.ContextCompat;
 import androidx.fragment.app.FragmentActivity;
 
 public class HelperNotification {
-
-    private static final String CHANNEL_ID = "MY_CHANNEL_ID";
-    private static final String CHANNEL_NAME = "My Channel";
-    private static final String CHANNEL_DESCRIPTION = "Channel for app notifications";
+    private static final String CHANNEL_ID = NotificationPreferences.CHANNEL_ENGAGEMENT;
     private static final int REQUEST_NOTIFICATION_PERMISSION = 1;
     private static final String PREF_NAME = "NotificationPref";
     private static final String KEY_PERMISSION_GRANTED = "PermissionGranted";
@@ -70,13 +67,7 @@ public class HelperNotification {
     }
 
     public static void setupNotificationChannel(Context context) {
-        NotificationChannel channel = new NotificationChannel(CHANNEL_ID, CHANNEL_NAME, NotificationManager.IMPORTANCE_DEFAULT);
-        channel.setDescription(CHANNEL_DESCRIPTION);
-
-        NotificationManager notificationManager = context.getSystemService(NotificationManager.class);
-        if (notificationManager != null) {
-            notificationManager.createNotificationChannel(channel);
-        }
+        NotificationPreferences.ensureChannels(context);
     }
 
     public static void sendNotification(Context context, String title, String message) {

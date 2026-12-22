@@ -22,7 +22,8 @@ public final class CommentUiMapper {
                 c.dislikesCount(),
                 c.likedByMe(),
                 c.dislikedByMe(),
-                c.date()
+                c.date(),
+                c.userId()
         );
     }
 }

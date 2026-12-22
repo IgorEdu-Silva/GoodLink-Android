@@ -11,10 +11,10 @@ import com.example.goodlink.infrastructure.fcm.FCMMessagingService;
 import com.example.goodlink.infrastructure.fcm.FcmMessagingLocal;
 import com.example.goodlink.infrastructure.fcm.FcmTokenProvider;
 import com.example.goodlink.infrastructure.notification.HelperNotification;
+import com.example.goodlink.infrastructure.session.NotificationPreferences;
 import com.example.goodlink.infrastructure.session.forum.ForumNotificationState;
 
 public final class ForumNotifications {
-
     private final FragmentActivity activity;
     private final FcmTokenProvider tokenProvider;
 
@@ -25,6 +25,8 @@ public final class ForumNotifications {
 
     public void setupTokenService() {
         HelperNotification.requestNotificationPermission(activity);
+
+        if (!NotificationPreferences.isPushEnabled(activity)) return;
 
         tokenProvider.fetchAndPersist(new FcmTokenProvider.Callback() {
             @Override public void onSuccess(String token) { }
@@ -38,6 +40,7 @@ public final class ForumNotifications {
         HelperNotification.requestNotificationPermission(activity);
 
         if (!HelperNotification.areNotificationsAllowed(activity)) return;
+        if (!NotificationPreferences.isEngagementEnabled(activity)) return;
         if (ForumNotificationState.wasEngagementShown(activity)) return;
         if (isNotificationAlreadyActive()) return;
 

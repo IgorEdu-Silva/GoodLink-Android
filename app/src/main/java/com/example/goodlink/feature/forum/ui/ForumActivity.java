@@ -1,5 +1,8 @@
 package com.example.goodlink.feature.forum.ui;
 
+import com.example.goodlink.infrastructure.github.UpdateNotifier;
+import androidx.annotation.NonNull;
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -28,8 +31,6 @@ import com.example.goodlink.infrastructure.session.FontSettingsRepositoryImpleme
 import com.example.goodlink.infrastructure.ui.font.FontScaleApplier;
 
 public class ForumActivity extends AppCompatActivity implements ForumUiBinder.UiActions {
-
-    // Aplica o tamanho de fonte salvo (Aparência) a esta tela; o Application sozinho não repassa a escala às Activities.
     @Override
     protected void attachBaseContext(Context base) {
         super.attachBaseContext(FontScaleApplier.wrap(base, new FontSettingsRepositoryImplementation(base).getFontSize()));
@@ -57,7 +58,22 @@ public class ForumActivity extends AppCompatActivity implements ForumUiBinder.Ui
         forumNotifications = new ForumNotifications(this, new FcmTokenProvider(this, new FCMMessagingService()));
         forumNotifications.setupTokenService();
         forumNotifications.maybeSendEngagementNotification();
+        UpdateNotifier.maybeCheck(this);
         setupInsets();
+        handleOpenNews(getIntent());
+    }
+
+    @Override
+    protected void onNewIntent(@NonNull Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handleOpenNews(intent);
+    }
+
+    private void handleOpenNews(Intent intent) {
+        if (intent == null || !intent.getBooleanExtra(UpdateNotifier.EXTRA_OPEN_NEWS, false)) return;
+        intent.removeExtra(UpdateNotifier.EXTRA_OPEN_NEWS);
+        uiBinder.openNews();
     }
 
     @Override

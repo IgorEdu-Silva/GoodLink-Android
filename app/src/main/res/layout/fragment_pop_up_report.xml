@@ -1,6 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Pop-up de denúncia (M3): título, motivos em lista com toques de 48dp e ações de texto no rodapé.
-     IDs iguais aos que o PopUpReport usa (B1, A1). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/popUpReport"
     android:layout_width="match_parent"

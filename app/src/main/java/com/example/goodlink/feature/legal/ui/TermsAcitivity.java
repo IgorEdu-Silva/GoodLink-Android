@@ -10,13 +10,12 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.example.goodlink.R;
+import com.example.goodlink.infrastructure.session.MotionPreferences;
 import android.content.Context;
 import com.example.goodlink.infrastructure.session.FontSettingsRepositoryImplementation;
 import com.example.goodlink.infrastructure.ui.font.FontScaleApplier;
 
 public class TermsAcitivity extends AppCompatActivity {
-
-    // Aplica o tamanho de fonte salvo (Aparência) a esta tela; o Application sozinho não repassa a escala às Activities.
     @Override
     protected void attachBaseContext(Context base) {
         super.attachBaseContext(FontScaleApplier.wrap(base, new FontSettingsRepositoryImplementation(base).getFontSize()));
@@ -35,12 +34,13 @@ public class TermsAcitivity extends AppCompatActivity {
             return insets;
         });
 
+        LegalTextRenderer.render(findViewById(R.id.containerTerms), R.raw.termos_uso);
+
         btnBackTerms = findViewById(R.id.btnBackTerms);
         btnBackTerms.setOnClickListener(v -> {
             finish();
-            overridePendingTransition(R.anim.slide_in_left, R.anim.slide_out_right);
+            overridePendingTransition(MotionPreferences.anim(this, R.anim.slide_in_left), MotionPreferences.anim(this, R.anim.slide_out_right));
         });
     }
-
 
 }

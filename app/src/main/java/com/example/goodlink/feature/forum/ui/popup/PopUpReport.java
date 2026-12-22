@@ -15,6 +15,7 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.DialogFragment;
 
 import com.example.goodlink.R;
+import com.example.goodlink.infrastructure.session.MotionPreferences;
 import com.example.goodlink.infrastructure.locale.PortugueseResources;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
@@ -72,7 +73,6 @@ public class PopUpReport extends DialogFragment {
         Button closeButton = view.findViewById(R.id.closeButton);
         sendReport = view.findViewById(R.id.sendReport);
         sendReport.setEnabled(false);
-        // Cores vêm do tema M3 (layout + customDialogStyle); o estado desabilitado do botão já fica apagado.
 
         optionsReport.setOnCheckedChangeListener(new RadioGroup.OnCheckedChangeListener() {
             @Override
@@ -106,7 +106,6 @@ public class PopUpReport extends DialogFragment {
             return;
         }
 
-        // O motivo é gravado sempre em português, mesmo com o app em inglês.
         String reportText = PortugueseResources.get(requireContext()).getString(reportTextRes(selectedId));
 
         FirebaseUser currentUser = mAuth.getCurrentUser();
@@ -115,7 +114,6 @@ public class PopUpReport extends DialogFragment {
             return;
         }
 
-        // Sem conta (anônimo) não denuncia: as regras do Firestore só aceitam denúncia de conta real.
         if (currentUser.isAnonymous()) {
             Toast.makeText(getContext(), R.string.denunciar_so_com_conta, Toast.LENGTH_SHORT).show();
             dismiss();
@@ -166,6 +164,7 @@ public class PopUpReport extends DialogFragment {
 
         if (getDialog() != null && getDialog().getWindow() != null) {
             getDialog().getWindow().setLayout(dialogWidth, dialogHeight);
+            if (MotionPreferences.isReduced(requireContext())) getDialog().getWindow().setWindowAnimations(0);
         }
     }
 }

@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 
 <resources>
-    <!-- Pop-ups (Denúncia, Descrição): sobreposição M3, que mantém as cores da marca, com fundo arredondado. -->
     <style name="customDialogStyle" parent="ThemeOverlay.Material3.Dialog">
         <item name="android:windowBackground">@drawable/dialog_background</item>
         <item name="android:windowIsFloating">false</item>
@@ -13,9 +12,6 @@
 
     <style name="FullScreenDialog" parent="ThemeOverlay.Material3.Dialog">
         <item name="android:windowNoTitle">true</item>
-        <!-- Sem windowFullscreen: com ele o Android ignora o adjustResize e empurra a janela inteira para cima
-             quando o teclado abre (o formulário saía da tela). Com adjustResize, a janela encolhe acima do
-             teclado e o NestedScrollView do formulário rola. -->
         <item name="android:windowFullscreen">false</item>
         <item name="android:windowSoftInputMode">adjustResize|stateHidden</item>
         <item name="android:windowIsFloating">false</item>
@@ -31,13 +27,11 @@
         <item name="android:textColorPrimary">@color/md_on_surface</item>
     </style>
 
-
     <style name="DialogAnimation">
         <item name="android:windowEnterAnimation">@android:anim/fade_in</item>
         <item name="android:windowExitAnimation">@android:anim/fade_out</item>
     </style>
 
-    <!-- Sobreposição só de cores para a busca (sem tema pai, para não trocar o resto do tema claro/escuro). -->
     <style name="CustomSearchView">
         <item name="android:textColorPrimary">?attr/colorOnSurface</item>
         <item name="android:textColorSecondary">?attr/colorOnSurfaceVariant</item>
@@ -45,28 +39,22 @@
         <item name="android:colorControlNormal">?attr/colorOnSurfaceVariant</item>
     </style>
 
-    <!-- ===== Redesign visual (Material 3) ===== -->
-
-    <!-- Card do feed: Filled, sem borda, canto de 12dp. -->
     <style name="GoodLink.Card.Feed" parent="Widget.Material3.CardView.Filled">
         <item name="cardBackgroundColor">?attr/colorSurfaceContainerHigh</item>
         <item name="shapeAppearance">?attr/shapeAppearanceCornerMedium</item>
     </style>
 
-    <!-- Pílula da barra de busca (altura M3 de 56dp). -->
     <style name="GoodLink.Card.Search" parent="Widget.Material3.CardView.Filled">
         <item name="cardBackgroundColor">?attr/colorSurfaceContainerHigh</item>
         <item name="shapeAppearance">?attr/shapeAppearanceCornerExtraLarge</item>
     </style>
 
-    <!-- Botão só de ícone com área de toque de 48dp. -->
     <style name="GoodLink.Button.Icon" parent="Widget.Material3.Button.IconButton">
         <item name="iconTint">?attr/colorOnSurfaceVariant</item>
         <item name="android:minWidth">48dp</item>
         <item name="android:minHeight">48dp</item>
     </style>
 
-    <!-- Textos do card (escala tipográfica M3). -->
     <style name="GoodLink.Text.CardTitle" parent="TextAppearance.Material3.TitleMedium">
         <item name="android:textColor">?attr/colorOnSurface</item>
     </style>
@@ -86,7 +74,6 @@
     </style>
 
     <style name="CustomAlertDialog" parent="Theme.Material3.DayNight.Dialog.Alert">
-        <!-- Cores da marca (claro/escuro pelas pastas values e values-night), no lugar do preto fixo. -->
         <item name="colorPrimary">@color/md_primary</item>
         <item name="android:colorAccent">@color/md_primary</item>
         <item name="android:background">@color/md_surface_container_high</item>
@@ -100,30 +87,23 @@
         <item name="android:textColor">@color/md_primary</item>
     </style>
 
-    <!-- ===== Etapa 2: Configurações ===== -->
-
-    <!-- Título de tela (topo das Configurações e subpáginas). -->
     <style name="GoodLink.Text.ScreenTitle" parent="TextAppearance.Material3.TitleLarge">
         <item name="android:textColor">?attr/colorOnSurface</item>
     </style>
 
-    <!-- Rótulo de seção ("Configurações da conta", ...). -->
     <style name="GoodLink.Text.SectionLabel" parent="TextAppearance.Material3.LabelLarge">
         <item name="android:textColor">?attr/colorPrimary</item>
     </style>
 
-    <!-- Texto de apoio/explicação em subpáginas. -->
     <style name="GoodLink.Text.Supporting" parent="TextAppearance.Material3.BodyMedium">
         <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
     </style>
 
-    <!-- Card que agrupa itens (estilo do Settings do Android 16). -->
     <style name="GoodLink.Card.Group" parent="Widget.Material3.CardView.Filled">
         <item name="cardBackgroundColor">?attr/colorSurfaceContainer</item>
         <item name="shapeAppearance">?attr/shapeAppearanceCornerLarge</item>
     </style>
 
-    <!-- Texto de item de lista que abre subpágina: 56dp, seta no fim. -->
     <style name="GoodLink.Settings.ItemText" parent="">
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_height">wrap_content</item>
@@ -140,7 +120,6 @@
         <item name="android:drawableTint">@color/settings_item_chevron</item>
     </style>
 
-    <!-- Ícone de item de lista. -->
     <style name="GoodLink.Settings.ItemIcon" parent="">
         <item name="android:layout_width">56dp</item>
         <item name="android:layout_height">56dp</item>
@@ -152,13 +131,21 @@
         <item name="tint">@color/settings_item_icon</item>
     </style>
 
-    <!-- Botão "voltar" das subpáginas: ícone de 48dp. -->
     <style name="GoodLink.Button.Back" parent="">
         <item name="android:layout_width">48dp</item>
         <item name="android:layout_height">48dp</item>
         <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
         <item name="android:scaleType">center</item>
         <item name="tint">?attr/colorOnSurface</item>
+    </style>
+
+    <style name="GoodLink.Settings.Radio" parent="Widget.Material3.CompoundButton.RadioButton">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">56dp</item>
+        <item name="android:paddingStart">8dp</item>
+        <item name="android:textAppearance">?attr/textAppearanceBodyLarge</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
     </style>
 
 </resources>

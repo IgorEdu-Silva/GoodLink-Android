@@ -1,6 +1,3 @@
-# CI do GoodLink (roadmap T3): a cada push e pull request roda
-#  1. Android: Lint + testes unitários + build de debug
-#  2. Regras do Firestore: testes automatizados no emulador do Firebase
 name: CI
 
 on:
@@ -25,7 +22,6 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v5
 
-      # O google-services.json real fica fora do Git; no CI usa um arquivo falso (sem chaves reais).
       - name: Configuração do Firebase para o CI
         run: cp ci/google-services.ci.json app/google-services.json
 

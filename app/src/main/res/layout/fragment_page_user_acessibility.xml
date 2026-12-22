@@ -1,6 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Acessibilidade: contraste e zoom.
-     Redesign M3: topo padrão (voltar 48dp + título), conteúdo rolável e IDs/tipos iguais aos que o Java usa. -->
 <androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -63,69 +61,54 @@
             android:layout_height="wrap_content">
 
             <LinearLayout
+                android:id="@+id/highContrastOption"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical">
+                android:background="?attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:minHeight="56dp"
+                android:orientation="horizontal"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="8dp">
 
-                <LinearLayout
-                    android:id="@+id/choiceLevelContrast"
-                    android:layout_width="match_parent"
+                <TextView
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingHorizontal="4dp">
+                    android:layout_marginEnd="16dp"
+                    android:layout_weight="1"
+                    android:text="@string/alto_contraste"
+                    android:textAppearance="?attr/textAppearanceBodyLarge"
+                    android:textColor="?attr/colorOnSurface" />
 
-                    <ImageButton
-                        android:id="@+id/chanceContrastLess"
-                        style="@style/GoodLink.Button.Back"
-                        android:contentDescription="@string/diminuir"
-                        android:src="@drawable/less"
-                        app:tint="?attr/colorOnSurfaceVariant" />
-
-                    <SeekBar
-                        android:id="@+id/chanceConstrastScreen"
-                        android:layout_width="0dp"
-                        android:layout_height="48dp"
-                        android:layout_weight="1"
-                        android:max="100"
-                        android:progress="10" />
-
-                    <ImageButton
-                        android:id="@+id/chanceConstrasMore"
-                        style="@style/GoodLink.Button.Back"
-                        android:contentDescription="@string/aumentar"
-                        android:src="@drawable/more"
-                        app:tint="?attr/colorOnSurfaceVariant" />
-                </LinearLayout>
-
+                <Switch
+                    android:id="@+id/highContrastToggle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:minWidth="48dp"
+                    android:contentDescription="@string/alto_contraste"
+                    android:thumbTint="@color/switch_thumb"
+                    android:trackTint="@color/switch_track"
+                    tools:ignore="UseSwitchCompatOrMaterialXml" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <Button
-            android:id="@+id/ResetDefaultConstrast"
-            style="@style/Widget.Material3.Button.OutlinedButton"
+        <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:minHeight="56dp"
-            android:text="@string/restaurar" />
+            android:layout_marginTop="8dp"
+            android:paddingHorizontal="16dp"
+            android:text="@string/alto_contraste_rodape"
+            android:textAppearance="@style/GoodLink.Text.Supporting" />
 
         </LinearLayout>
 
-        <LinearLayout
-            android:id="@+id/containerAcessibilityZoom"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical">
-
         <TextView
-            android:id="@+id/topic_app_notification"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="24dp"
             android:paddingHorizontal="16dp"
             android:paddingBottom="8dp"
-            android:text="@string/tamanho_do_zoom"
+            android:text="@string/movimento"
             android:textAppearance="@style/GoodLink.Text.SectionLabel" />
 
         <com.google.android.material.card.MaterialCardView
@@ -134,54 +117,44 @@
             android:layout_height="wrap_content">
 
             <LinearLayout
+                android:id="@+id/reduceMotionOption"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical">
+                android:background="?attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:minHeight="56dp"
+                android:orientation="horizontal"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="8dp">
 
-                <LinearLayout
-                    android:id="@+id/choiceNotificationStatus"
-                    android:layout_width="match_parent"
+                <TextView
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingHorizontal="4dp">
+                    android:layout_marginEnd="16dp"
+                    android:layout_weight="1"
+                    android:text="@string/reduzir_animacoes"
+                    android:textAppearance="?attr/textAppearanceBodyLarge"
+                    android:textColor="?attr/colorOnSurface" />
 
-                    <ImageButton
-                        android:id="@+id/chanceZoomLess"
-                        style="@style/GoodLink.Button.Back"
-                        android:contentDescription="@string/diminuir"
-                        android:src="@drawable/less"
-                        app:tint="?attr/colorOnSurfaceVariant" />
-
-                    <SeekBar
-                        android:id="@+id/chanceZoom"
-                        android:layout_width="0dp"
-                        android:layout_height="48dp"
-                        android:layout_weight="1"
-                        android:max="100"
-                        android:progress="10" />
-
-                    <ImageButton
-                        android:id="@+id/chanceZoomMore"
-                        style="@style/GoodLink.Button.Back"
-                        android:contentDescription="@string/aumentar"
-                        android:src="@drawable/more"
-                        app:tint="?attr/colorOnSurfaceVariant" />
-                </LinearLayout>
-
+                <Switch
+                    android:id="@+id/reduceMotionToggle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:minWidth="48dp"
+                    android:contentDescription="@string/reduzir_animacoes"
+                    android:thumbTint="@color/switch_thumb"
+                    android:trackTint="@color/switch_track"
+                    tools:ignore="UseSwitchCompatOrMaterialXml" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <Button
-            android:id="@+id/ResetDefaultZoom"
-            style="@style/Widget.Material3.Button.OutlinedButton"
+        <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:minHeight="56dp"
-            android:text="@string/restaurar" />
-
-        </LinearLayout>
+            android:layout_marginTop="8dp"
+            android:paddingHorizontal="16dp"
+            android:text="@string/reduzir_animacoes_rodape"
+            android:textAppearance="@style/GoodLink.Text.Supporting" />
 
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

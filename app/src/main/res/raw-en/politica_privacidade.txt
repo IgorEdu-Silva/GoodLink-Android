@@ -1,0 +1,79 @@
+# GoodLink Privacy Policy
+Last updated: December 22, 2026
+
+This Policy explains which data the GoodLink app collects, what it is used for, who it is shared with and how you can exercise your rights, in line with the Brazilian General Data Protection Law (LGPD, Law No. 13,709/2018).
+
+## 1. Who is responsible for your data
+GoodLink is an independent, open-source project developed and maintained by Igor Eduardo, who is the controller of the data processed by the app.
+Contact for any privacy matter: igoreduardodev@gmail.com
+Source code: https://github.com/IgorEdu-Silva/GoodLink-Android
+
+## 2. Data we collect
+2.1 Account data: email address, display name, account identifier, sign-in method (email and password, Google or GitHub), account creation date and last sign-in. Your password is processed by Firebase Authentication (Google); GoodLink has no access to it. When you sign in with Google or GitHub, we only receive your name and email. If you sign in as a guest (without an account), we do not collect email or name, and some features are unavailable.
+2.2 Content you publish: published links (title, description, channel name and address, category and date), comments, likes and dislikes, ratings and favorites. Posts, comments and your display name are visible to other users.
+2.3 Reports: the report text, the reported post, your name and your email, so we can review the case and contact you if needed.
+2.4 Blocked users: the name of who you blocked and the date.
+2.5 Notifications: a Firebase Cloud Messaging device identifier (token), used only to deliver notifications.
+2.6 Technical data collected automatically:
+- Firebase Crashlytics: crash reports with device model, Android and app version, the error and an installation identifier. You can turn this off in Settings > Privacy.
+- Google Analytics for Firebase: automatically generated usage events (such as app opens and time in app) and an app installation identifier.
+- Firebase Performance Monitoring: startup, screen loading and network request times.
+- Firebase App Check with Play Integrity: checks that requests come from the original, unmodified app installed from Google Play.
+2.7 App preferences, such as theme, language, font size and feed sorting, are stored only on your device.
+We do not collect location, contacts, photos, files, audio, camera or financial data.
+
+## 3. How we use the data
+- Create and maintain your account and let you publish, comment, like, rate and save links.
+- Protect the app and the community: prevent unauthorized access, limit abuse (such as comment spam), review reports and enforce the Terms of Use.
+- Send the notifications you allow.
+- Find and fix crashes and improve app performance.
+- Comply with legal obligations and requests from authorities.
+We do not sell your data and do not use it for advertising.
+
+## 4. Legal bases (LGPD)
+- Performance of a contract (art. 7, V): account data and published content, needed for the service to work.
+- Legitimate interest (art. 7, IX): security, abuse prevention, crash reports and performance measurement.
+- Consent (art. 7, I): notifications, which you can turn off at any time in Settings > Notifications or in Android settings.
+- Compliance with a legal obligation (art. 7, II): responding to court orders and authorities.
+
+## 5. Who we share data with
+- Google (Firebase): provides sign-in, database, notifications, crash reporting, usage analytics, performance and app verification services. Google processes the data on GoodLink's behalf, as a processor.
+- Google and GitHub: only when you choose to sign in with one of these accounts.
+- Other users: see your posts, comments and display name.
+- Authorities: when required by law or court order, or to report crimes such as child sexual abuse.
+Firebase servers may be located outside Brazil. This international transfer follows art. 33 of the LGPD, under the data protection contractual clauses offered by Google.
+
+## 6. How long we keep data
+Account data and published content are kept while your account exists. When you delete your account, we erase the data described in section 8. Only the following remain:
+- a technical record with the time of your last comment, with no personal data, used to prevent abuse of the comment limit;
+- Crashlytics crash reports, kept by Google for up to 90 days;
+- Google Analytics for Firebase data, kept for the period configured at Google, at most 14 months.
+
+## 7. Your rights
+Under the LGPD (art. 18), you can:
+- confirm that we process your data and access it: use "Download my data" in Settings > Privacy, which creates a file with your data;
+- correct incomplete, inaccurate or outdated data: ask by email;
+- request portability: the "Download my data" file uses an open format (JSON);
+- delete your data and your account (see section 8);
+- withdraw consent and object to processing: turn off notifications and crash reporting in Settings;
+- know who your data is shared with (section 5).
+For any other request, write to igoreduardodev@gmail.com. We reply within 15 days. You may also file a complaint with the Brazilian National Data Protection Authority (ANPD).
+
+## 8. How to delete your account
+In the app: Settings > Account > Delete account. Deletion is immediate and erases your sign-in, profile, posts (with the comments on them), your comments, likes, ratings, favorites, reports you made and your blocked users list.
+Without access to the app: send an email to igoreduardodev@gmail.com, from your registered email, with the subject "Delete account". Deletion is done within 15 days.
+Full instructions: https://igoredu-silva.github.io/GoodLink-Android/en/delete-account.html
+
+## 9. Security
+Data is encrypted in transit and stored encrypted in Firebase. Database access is restricted by security rules, and Firebase App Check blocks requests that do not come from the original app. No system is completely secure: if an incident may put you at risk, we will notify you and the ANPD, as required by the LGPD.
+
+## 10. Children and teenagers
+GoodLink is not intended for children. You must be at least 13 years old to use the app, and users between 13 and 17 need permission from their parents or guardians. If we learn that an account belongs to someone under 13, it will be deleted.
+
+## 11. Changes to this Policy
+We may update this Policy when the app gets new features or the law changes. The last update date is shown at the top. Important changes will be announced in the app.
+
+## 12. Contact
+Igor Eduardo, GoodLink developer
+Email: igoreduardodev@gmail.com
+Online version of this Policy: https://igoredu-silva.github.io/GoodLink-Android/en/privacy.html

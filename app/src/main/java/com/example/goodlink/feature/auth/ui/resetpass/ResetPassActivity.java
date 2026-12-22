@@ -19,13 +19,10 @@ import com.example.goodlink.infrastructure.session.FontSettingsRepositoryImpleme
 import com.example.goodlink.infrastructure.ui.font.FontScaleApplier;
 
 public class ResetPassActivity extends AppCompatActivity implements ResetPassController.Ui {
-
-    // Aplica o tamanho de fonte salvo (Aparência) a esta tela; o Application sozinho não repassa a escala às Activities.
     @Override
     protected void attachBaseContext(Context base) {
         super.attachBaseContext(FontScaleApplier.wrap(base, new FontSettingsRepositoryImplementation(base).getFontSize()));
     }
-
 
     private EditText emailForReset;
     private ResetPassController controller;
@@ -34,7 +31,6 @@ public class ResetPassActivity extends AppCompatActivity implements ResetPassCon
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_reset_pass);
-        // targetSdk 36: o app desenha atrás das barras do sistema; o conteúdo recebe o espaço delas.
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.forumScreen), (v, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.ime());
             v.setPadding(bars.left, bars.top, bars.right, bars.bottom);

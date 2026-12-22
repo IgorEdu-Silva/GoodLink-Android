@@ -9,6 +9,8 @@ import androidx.fragment.app.FragmentManager;
 import androidx.viewpager2.widget.ViewPager2;
 
 import com.example.goodlink.R;
+import com.example.goodlink.feature.auth.ui.settings.FragmentPageUserNews;
+import com.example.goodlink.infrastructure.navigation.HelperNavigateToFragment;
 import com.example.goodlink.core.domain.auth.AuthState;
 import com.example.goodlink.core.domain.forum.policy.ForumAccessPolicy;
 import com.example.goodlink.feature.forum.ui.adapter.AdapterPagerForum;
@@ -18,7 +20,6 @@ import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.tabs.TabLayoutMediator;
 
 public final class ForumUiBinder {
-
     public interface UiActions {
         void openFormDialog();
     }
@@ -51,7 +52,6 @@ public final class ForumUiBinder {
 
         attachTabs();
 
-        // Segundo toque na aba da casinha (já aberta): volta ao topo do feed.
         tabLayout.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
             @Override public void onTabSelected(TabLayout.Tab tab) {}
             @Override public void onTabUnselected(TabLayout.Tab tab) {}
@@ -70,6 +70,17 @@ public final class ForumUiBinder {
         });
     }
 
+    public void openNews() {
+        viewPager.post(() -> {
+            viewPager.setCurrentItem(TAB_SETTINGS, false);
+            viewPager.post(() -> {
+                if (viewPager.getCurrentItem() == TAB_SETTINGS) {
+                    HelperNavigateToFragment.navigateTo(activity, new FragmentPageUserNews(), "UserNews", true);
+                }
+            });
+        });
+    }
+
     private void attachTabs() {
         new TabLayoutMediator(tabLayout, viewPager, (tab, position) -> {
             if (position == TAB_HOME) tab.setIcon(R.drawable.btn_home);
@@ -78,7 +89,6 @@ public final class ForumUiBinder {
     }
 
     private void scrollFeedToTop() {
-        // O FragmentStateAdapter do ViewPager2 guarda cada página com a tag "f" + posição.
         Fragment page = activity.getSupportFragmentManager().findFragmentByTag("f" + TAB_HOME);
         if (page instanceof FragmentPageRepository) ((FragmentPageRepository) page).scrollToTop();
     }
@@ -97,16 +107,12 @@ public final class ForumUiBinder {
         View container = activity.findViewById(R.id.containerAccount);
         FragmentManager fm = activity.getSupportFragmentManager();
 
-        // Quando a Activity é recriada (ex.: troca de tema na Aparência), o ViewPager2 reenvia a aba atual.
-        // Nesse primeiro aviso, se havia uma subpágina aberta (pilha restaurada), ela continua visível,
-        // para o "Voltar" do sistema voltar a Configurações em vez de fechar o app.
         boolean firstDispatch = lastSelectedPage == -1;
         lastSelectedPage = position;
         if (firstDispatch && position == TAB_SETTINGS && fm.getBackStackEntryCount() > 0
                 && fm.findFragmentById(R.id.containerAccount) != null) {
             if (container != null) {
                 container.setVisibility(View.VISIBLE);
-                // O aviso que esconde o container ao esvaziar a pilha se perde na recriação; registra de novo.
                 fm.addOnBackStackChangedListener(() -> {
                     if (fm.findFragmentById(R.id.containerAccount) == null
                             && container.getVisibility() == View.VISIBLE) {

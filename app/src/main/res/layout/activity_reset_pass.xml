@@ -1,7 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Recuperar senha.
-     Redesign M3: voltar de 48dp no topo, campo Outlined e botão principal cheio; rolável.
-     IDs e tipos iguais aos que o Java usa; "forumScreen" recebe os insets do sistema no Java. -->
 <androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"

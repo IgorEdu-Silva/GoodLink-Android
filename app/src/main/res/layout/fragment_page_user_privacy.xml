@@ -1,6 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Privacidade: uso de dados, Termos e Política.
-     Redesign M3: topo padrão (voltar 48dp + título), conteúdo rolável e IDs/tipos iguais aos que o Java usa. -->
 <androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -100,6 +98,58 @@
             android:layout_marginTop="8dp"
             android:paddingHorizontal="16dp"
             android:text="@string/usamos_a_coleta_de_dados_do_aplicativo_para_melhoria_de_performance_e_patchs_de_corre_o"
+            android:textAppearance="@style/GoodLink.Text.Supporting" />
+
+        <com.google.android.material.card.MaterialCardView
+            style="@style/GoodLink.Card.Group"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/blockedUsersItem"
+                style="@style/GoodLink.Settings.ItemText"
+                android:layout_width="match_parent"
+                android:paddingStart="16dp"
+                android:text="@string/usuarios_bloqueados" />
+
+            <com.google.android.material.divider.MaterialDivider
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="16dp" />
+
+            <TextView
+                android:id="@+id/downloadMyDataItem"
+                style="@style/GoodLink.Settings.ItemText"
+                android:layout_width="match_parent"
+                android:paddingStart="16dp"
+                android:text="@string/baixar_meus_dados" />
+
+            <com.google.android.material.divider.MaterialDivider
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="16dp" />
+
+            <TextView
+                android:id="@+id/clearCacheItem"
+                style="@style/GoodLink.Settings.ItemText"
+                android:layout_width="match_parent"
+                android:paddingStart="16dp"
+                android:text="@string/limpar_cache" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:paddingHorizontal="16dp"
+            android:text="@string/baixar_meus_dados_rodape_cache"
             android:textAppearance="@style/GoodLink.Text.Supporting" />
 
         <LinearLayout

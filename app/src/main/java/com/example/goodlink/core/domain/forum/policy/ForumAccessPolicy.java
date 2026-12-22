@@ -14,8 +14,6 @@ public final class ForumAccessPolicy {
     }
 
     public static boolean canAccessTab(int position, AuthState auth) {
-        // O anônimo também abre Configurações (aba 1) para poder usar "Desconectar";
-        // os demais itens ficam desabilitados em FragmentPageUserSettings.
         return true;
     }
 }

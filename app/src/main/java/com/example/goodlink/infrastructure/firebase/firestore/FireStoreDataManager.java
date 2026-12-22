@@ -150,14 +150,12 @@
                 @NonNull String userId,
                 @NonNull FireStoreDataListener<Void> listener
         ) {
-
             DocumentReference docRef =
                     FirebaseFirestore.getInstance()
                             .collection("userComments")
                             .document(commentId);
 
             FirebaseFirestore.getInstance().runTransaction(transaction -> {
-
                 DocumentSnapshot snapshot = transaction.get(docRef);
                 if (!snapshot.exists()) {
                     throw new FirebaseFirestoreException(
@@ -167,14 +165,12 @@
                 }
 
                 if (reaction == CommentReaction.LIKE) {
-
                     transaction.update(docRef,
                             "likedBy", FieldValue.arrayUnion(userId),
                             "dislikedBy", FieldValue.arrayRemove(userId)
                     );
 
                 } else {
-
                     transaction.update(docRef,
                             "dislikedBy", FieldValue.arrayUnion(userId),
                             "likedBy", FieldValue.arrayRemove(userId)
@@ -216,7 +212,6 @@
                     .addOnSuccessListener(aVoid -> Log.d("FireStoreDataManager", "User added successfully"))
                     .addOnFailureListener(e -> Log.e("FireStoreDataManager", "Error adding user", e));
 
-            // Perfil público (só o nome), lido por todos para mostrar o autor das publicações.
             Map<String, Object> profile = new HashMap<>();
             profile.put("name", name != null ? name : "");
             firestore.collection("publicProfiles").document(userId).set(profile)
@@ -259,6 +254,11 @@
         }
 
         public void getRepositoryFromFirestore(OnRepositoryLoadedListener listener) {
+            com.example.goodlink.infrastructure.firebase.user.BlockedUsers.ensureLoaded()
+                    .addOnCompleteListener(blockedLoaded -> loadRepositories(listener));
+        }
+
+        private void loadRepositories(OnRepositoryLoadedListener listener) {
             repositoryCollection.get()
                     .addOnSuccessListener(queryDocumentSnapshots -> {
                         List<RepositoryItem> repositories = new ArrayList<>();
@@ -266,7 +266,6 @@
                                 ? firebaseAuth.getCurrentUser().getUid() : null;
                         for (QueryDocumentSnapshot snapshot  : queryDocumentSnapshots) {
                             RepositoryDocument document = snapshot.toObject(RepositoryDocument.class);
-                            // Curtidas: likesCount (total) e likedBy (quem curtiu) no próprio documento.
                             Long likes = snapshot.getLong("likesCount");
                             List<String> likedBy = (List<String>) snapshot.get("likedBy");
                             RepositoryItem item =
@@ -278,9 +277,9 @@
                                             currentUserId != null && likedBy != null && likedBy.contains(currentUserId)
                                     );
 
-                            // S8: total de comentários guardado no próprio post (commentsCount).
                             Long comments = snapshot.getLong("commentsCount");
                             item.applyCommentsCount(comments != null ? comments : 0L);
+                            if (com.example.goodlink.infrastructure.firebase.user.BlockedUsers.isBlocked(item.authorUserId())) continue;
                             repositories.add(item);
                         }
                         listener.onRepositoriesLoaded(repositories);
@@ -291,8 +290,6 @@
                     });
         }
 
-        // Curte ou desfaz a curtida da publicação (mesmo esquema do curtir dos comentários:
-        // likedBy com os ids de quem curtiu e likesCount com o total). Devolve o estado final.
         @SuppressWarnings("unchecked")
         public void toggleRepositoryLike(
                 @NonNull String repositoryId,
@@ -323,8 +320,6 @@
                     });
         }
 
-        // S8: total de comentários de cada publicação (repositoryId -> total), lido do campo
-        // commentsCount dos próprios posts (antes lia a coleção userComments inteira).
         public void getCommentCountsByRepository(@NonNull OnCommentCountsLoadedListener listener) {
             repositoryCollection.get()
                     .addOnSuccessListener(snapshots -> {
@@ -348,7 +343,6 @@
         }
 
         public void getUserIdToNameMap(OnUserIdToNameMapListener listener) {
-            // Nomes vêm do perfil público: users/{uid} (com e-mail) só o próprio usuário lê.
             firestore.collection("publicProfiles").get()
                     .addOnSuccessListener(queryDocumentSnapshots -> {
                         Map<String, String> userIdToNameMap = new HashMap<>();
@@ -429,7 +423,6 @@
             }
         }
 
-        // Lê a avaliação já dada pelo usuário (users/{userId}/userRatings/{repositoryId}); null se ainda não avaliou.
         public void getRepositoryRating(String userId, String repositoryId, OnRepositoryRatingLoadedListener listener) {
             usersCollection.document(userId).collection("userRatings").document(repositoryId)
                     .get()
@@ -443,17 +436,14 @@
             SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault());
             String currentDate = sdf.format(new Date());
 
-            // Ordem dos argumentos igual à do CommentMapper (antes vinham trocados: o texto ia para repositoryId etc.).
             String userId = getCurrentUserId();
             CommentDocument comment = CommentMapper.toDocument(commentId, repositoryId, userId, userName, userComment, currentDate);
 
-            // S8: o comentário e o +1 no commentsCount do post vão juntos (as regras exigem os dois).
             WriteBatch batch = db.batch();
             batch.set(db.collection("userComments").document(commentId), comment);
             batch.update(repositoryCollection.document(repositoryId),
                     "commentsCount", FieldValue.increment(1),
                     "lastCommentId", commentId);
-            // SEC-10: marca de tempo do último comentário (as regras exigem no mínimo 10 s entre comentários).
             Map<String, Object> rateMark = new HashMap<>();
             rateMark.put("lastCommentAt", FieldValue.serverTimestamp());
             batch.set(db.collection("rateLimits").document(userId), rateMark);
@@ -473,7 +463,6 @@
                     .addOnSuccessListener(aVoid -> listener.onSuccess(null))
                     .addOnFailureListener(e -> listener.onFailure(e.getMessage()));
         }
-
 
         public void getCommentsByRepositoryId(String repositoryId, OnCommentsLoadedListener listener) {
             FirebaseFirestore db = FirebaseFirestore.getInstance();
@@ -521,7 +510,6 @@
                         }
                     });
         }
-
 
         public void getLinksRepositories(String repositoryId, FireStoreDataListener<RepositoryItem> listener) {
             repositoryCollection.document(repositoryId).get()
@@ -582,15 +570,12 @@
             }
         }
 
-
-
         public interface OnCommentSavedListener {
             void onCommentSaved();
 
             void onCommentSaved(String commentId);
             void onCommentSaveFailed(String errorMessage);
         }
-
 
         public interface OnUserIdToNameMapListener {
             void onUserIdToNameMapLoaded(Map<String, String> userIdToNameMap);

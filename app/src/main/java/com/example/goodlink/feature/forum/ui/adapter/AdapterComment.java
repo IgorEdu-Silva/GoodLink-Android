@@ -2,6 +2,7 @@ package com.example.goodlink.feature.forum.ui.adapter;
 
 import android.view.LayoutInflater;
 import android.view.View;
+import android.widget.PopupMenu;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.TextView;
@@ -12,13 +13,13 @@ import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.goodlink.R;
+import com.example.goodlink.infrastructure.firebase.user.BlockedUsers;
 import com.google.android.material.button.MaterialButton;
 import com.example.goodlink.feature.forum.ui.model.CommentItemUi;
 
 import java.util.Objects;
 
 public class AdapterComment extends ListAdapter<CommentItemUi, AdapterComment.ViewHolder> {
-
     private final CommentActionListener listener;
 
     public AdapterComment(@NonNull CommentActionListener listener) {
@@ -40,18 +41,30 @@ public class AdapterComment extends ListAdapter<CommentItemUi, AdapterComment.Vi
         holder.commentTextView.setText(item.text);
         holder.nameUserTextView.setText(item.userName);
 
-        // Ícone cheio quando o usuário já curtiu/não curtiu; vazio quando não.
         setIcon(holder.btnWithLikeComment,
                 item.likedByMe ? R.drawable.with_like : R.drawable.without_like);
         setIcon(holder.btnWithDislikeComment,
                 item.dislikedByMe ? R.drawable.with_dislike : R.drawable.without_dislike);
 
-        holder.btnCommentReport.setOnClickListener(v -> listener.onReport(item.repositoryId));
+        holder.btnCommentReport.setOnClickListener(v -> {
+            if (!BlockedUsers.canBlock(item.userId)) {
+                listener.onReport(item.repositoryId);
+                return;
+            }
+            PopupMenu menu = new PopupMenu(v.getContext(), v);
+            menu.getMenu().add(0, 1, 0, R.string.reportar);
+            menu.getMenu().add(0, 2, 1, R.string.bloquear_usuario);
+            menu.setOnMenuItemClickListener(m -> {
+                if (m.getItemId() == 1) listener.onReport(item.repositoryId);
+                else listener.onBlock(item.userId, item.userName);
+                return true;
+            });
+            menu.show();
+        });
         holder.btnWithLikeComment.setOnClickListener(v -> listener.onLike(item.id));
         holder.btnWithDislikeComment.setOnClickListener(v -> listener.onDislike(item.id));
     }
 
-    // Os botões são MaterialButton (estilo de ícone M3); o ícone troca, o fundo fica o do tema.
     private static void setIcon(Button button, int drawableRes) {
         if (button instanceof MaterialButton) {
             ((MaterialButton) button).setIconResource(drawableRes);
@@ -64,6 +77,7 @@ public class AdapterComment extends ListAdapter<CommentItemUi, AdapterComment.Vi
         void onLike(@NonNull String commentId);
         void onDislike(@NonNull String commentId);
         void onReport(@NonNull String repositoryId);
+        void onBlock(@NonNull String userId, @NonNull String userName);
     }
 
     private static final DiffUtil.ItemCallback<CommentItemUi> DIFF =

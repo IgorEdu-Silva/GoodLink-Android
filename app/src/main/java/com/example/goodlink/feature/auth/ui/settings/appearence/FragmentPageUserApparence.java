@@ -3,13 +3,13 @@ package com.example.goodlink.feature.auth.ui.settings.appearence;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 
 import androidx.appcompat.app.AppCompatDelegate;
 import androidx.fragment.app.Fragment;
 
-import android.preference.PreferenceManager;
 import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -17,12 +17,15 @@ import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.ImageButton;
 import android.widget.SeekBar;
+import android.widget.RadioGroup;
 import android.widget.Switch;
 import android.widget.TextView;
 
 import com.example.goodlink.feature.auth.ui.settings.FragmentPageUserSettings;
 import com.example.goodlink.R;
+import com.example.goodlink.infrastructure.session.MotionPreferences;
 import com.example.goodlink.infrastructure.session.FontSettingsRepositoryImplementation;
+import com.example.goodlink.infrastructure.session.ThemePreferences;
 
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -31,11 +34,12 @@ public class FragmentPageUserApparence extends Fragment {
     private ImageButton btnBackApparence, chanceFontSizeLess, chanceFontSizeMore;
     private Button btnResetDefault, btnConfirmChangeFontSize;
 
+    private RadioGroup themeModeGroup;
     @SuppressLint("UseSwitchCompatOrMaterialCode")
-    private Switch syncThemeToggle;
+    private Switch pureBlackToggle;
+    private View pureBlackOption;
     private SeekBar chanceFontSize;
     private float pendingFontSize;
-    // Tamanho salvo (com o qual a tela foi desenhada) e o tamanho original de cada texto, base da prévia.
     private float savedFontSize = 14f;
     private final Map<TextView, Float> baseTextSizesPx = new WeakHashMap<>();
 
@@ -46,7 +50,8 @@ public class FragmentPageUserApparence extends Fragment {
 
         initUi(view);
         setupListener(view);
-        syncTheme();
+        bindThemeMode();
+        bindPureBlack();
         savedFontSize = loadFontSize() > 0f ? loadFontSize() : 14f;
         chanceFontSize.setProgress((int) ((savedFontSize - 10f) * 5));
 
@@ -55,7 +60,9 @@ public class FragmentPageUserApparence extends Fragment {
 
     private void initUi(View view) {
         btnBackApparence = view.findViewById(R.id.btnBackApparence);
-        syncThemeToggle = view.findViewById(R.id.syncThemeToggle);
+        themeModeGroup = view.findViewById(R.id.themeModeGroup);
+        pureBlackToggle = view.findViewById(R.id.pureBlackToggle);
+        pureBlackOption = view.findViewById(R.id.pureBlackOption);
         chanceFontSize = view.findViewById(R.id.chanceFontSize);
         chanceFontSizeLess = view.findViewById(R.id.chanceFontSizeLess);
         chanceFontSizeMore = view.findViewById(R.id.chanceFontSizeMore);
@@ -68,19 +75,14 @@ public class FragmentPageUserApparence extends Fragment {
             requireActivity().getSupportFragmentManager()
                     .beginTransaction()
                     .setCustomAnimations(
-                            R.anim.scale_in_reverse,
-                            R.anim.scale_out_reverse
+                            MotionPreferences.anim(requireContext(), R.anim.scale_in_reverse),
+                            MotionPreferences.anim(requireContext(), R.anim.scale_out_reverse)
                     )
                     .replace(R.id.containerAccount, new FragmentPageUserSettings(), "UserSettings")
                     .commit();
 
             View container = requireActivity().findViewById(R.id.containerAccount);
             container.postDelayed(() -> container.setVisibility(View.INVISIBLE), 300);
-        });
-
-        syncThemeToggle.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            saveThemeSyncPreference(isChecked);
-            applyTheme(isChecked);
         });
 
         chanceFontSize.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
@@ -122,28 +124,40 @@ public class FragmentPageUserApparence extends Fragment {
         });
     }
 
-    private void syncTheme() {
-        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(getContext());
-        boolean isSyncEnabled = prefs.getBoolean("sync_theme", true);
-
-        syncThemeToggle.setOnCheckedChangeListener(null);
-        syncThemeToggle.setChecked(isSyncEnabled);
-        syncThemeToggle.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            saveThemeSyncPreference(isChecked);
-            applyTheme(isChecked);
+    private void bindPureBlack() {
+        pureBlackToggle.setSaveEnabled(false);
+        pureBlackToggle.setChecked(ThemePreferences.getPureBlack(requireContext()));
+        pureBlackToggle.setOnCheckedChangeListener((button, checked) -> {
+            ThemePreferences.setPureBlack(requireContext(), checked);
+            int night = getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
+            if (checked && night != Configuration.UI_MODE_NIGHT_YES) {
+                themeModeGroup.check(R.id.themeModeDark);
+            } else {
+                requireActivity().recreate();
+            }
         });
-
-        applyTheme(isSyncEnabled);
+        pureBlackOption.setOnClickListener(v -> pureBlackToggle.toggle());
     }
 
-    private void saveThemeSyncPreference(boolean isChecked) {
-        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(getContext());
-        prefs.edit().putBoolean("sync_theme", isChecked).apply();
-    }
-
-    private void applyTheme(boolean isChecked) {
-        AppCompatDelegate.setDefaultNightMode(
-                isChecked ? AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM : AppCompatDelegate.MODE_NIGHT_NO);
+    private void bindThemeMode() {
+        for (int i = 0; i < themeModeGroup.getChildCount(); i++) {
+            themeModeGroup.getChildAt(i).setSaveEnabled(false);
+        }
+        String mode = ThemePreferences.get(requireContext());
+        themeModeGroup.check(ThemePreferences.DARK.equals(mode) ? R.id.themeModeDark
+                : ThemePreferences.LIGHT.equals(mode) ? R.id.themeModeLight
+                : R.id.themeModeSystem);
+        themeModeGroup.setOnCheckedChangeListener((group, checkedId) -> {
+            View button = group.findViewById(checkedId);
+            if (!(button instanceof android.widget.RadioButton) || !((android.widget.RadioButton) button).isChecked()) return;
+            String chosen = checkedId == R.id.themeModeDark ? ThemePreferences.DARK
+                    : checkedId == R.id.themeModeLight ? ThemePreferences.LIGHT
+                    : ThemePreferences.SYSTEM;
+            if (chosen.equals(ThemePreferences.get(requireContext()))) return;
+            ThemePreferences.set(requireContext(), chosen);
+            if (ThemePreferences.LIGHT.equals(chosen)) ThemePreferences.setPureBlack(requireContext(), false);
+            AppCompatDelegate.setDefaultNightMode(ThemePreferences.toNightMode(chosen));
+        });
     }
 
     private void restartApp() {
@@ -159,8 +173,6 @@ public class FragmentPageUserApparence extends Fragment {
         Runtime.getRuntime().exit(0);
     }
 
-    // Mesmo arquivo e chave que o app lê ao abrir (FontSettingsRepositoryImplementation).
-    // commit() grava na hora, antes do restartApp() encerrar o processo.
     private void saveFontSize(float sizeSp) {
         SharedPreferences prefs = requireContext().getSharedPreferences("font_prefs", Context.MODE_PRIVATE);
         prefs.edit().putFloat("font_size", sizeSp).commit();
@@ -170,9 +182,6 @@ public class FragmentPageUserApparence extends Fragment {
         return new FontSettingsRepositoryImplementation(requireContext()).getFontSize();
     }
 
-    // Prévia: escala cada texto da tela na proporção entre o tamanho escolhido e o salvo (a tela já está
-    // desenhada com o salvo, ver FontScaleApplier). Assim título, rótulos e botões mantêm a hierarquia,
-    // em vez de todos ficarem com o mesmo tamanho.
     private void updateFontSize(View view, float fontSizeSp) {
         float ratio = fontSizeSp / savedFontSize;
         applyPreviewScale(view, ratio);
@@ -202,8 +211,6 @@ public class FragmentPageUserApparence extends Fragment {
         super.onDestroyView();
         View container = requireActivity().findViewById(R.id.containerAccount);
         Fragment current = getParentFragmentManager().findFragmentById(R.id.containerAccount);
-        // A lista de Configurações (tag "UserSettings") fica por baixo do container;
-        // mostrar o container com ela dentro cobre a tela e bloqueia os toques.
         if (container != null && current != null && current != this
                 && !"UserSettings".equals(current.getTag())) {
             container.setVisibility(View.VISIBLE);

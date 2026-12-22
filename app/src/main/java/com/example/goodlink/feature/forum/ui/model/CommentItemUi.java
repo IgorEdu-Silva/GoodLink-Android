@@ -15,6 +15,7 @@ public final class CommentItemUi {
     public final boolean likedByMe;
     public final boolean dislikedByMe;
     @Nullable public final String date;
+    @NonNull public final String userId;
 
     public CommentItemUi(
             @NonNull String id,
@@ -27,6 +28,22 @@ public final class CommentItemUi {
             boolean dislikedByMe,
             @Nullable String date
     ) {
+        this(id, repositoryId, userName, text, likes, dislikes, likedByMe, dislikedByMe, date, "");
+    }
+
+    public CommentItemUi(
+            @NonNull String id,
+            @NonNull String repositoryId,
+            @NonNull String userName,
+            @NonNull String text,
+            int likes,
+            int dislikes,
+            boolean likedByMe,
+            boolean dislikedByMe,
+            @Nullable String date,
+            @NonNull String userId
+    ) {
+        this.userId = Objects.requireNonNull(userId);
         this.id = Objects.requireNonNull(id);
         this.repositoryId = Objects.requireNonNull(repositoryId);
         this.userName = Objects.requireNonNull(userName);

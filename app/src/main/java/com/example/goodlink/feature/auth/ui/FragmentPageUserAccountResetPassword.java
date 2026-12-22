@@ -81,8 +81,6 @@ public class FragmentPageUserAccountResetPassword extends Fragment {
         btnConfirmAccountResetPassword.setOnClickListener(v -> changePassword());
     }
 
-    // O botão só depende do que foi digitado; a senha atual é conferida com o Firebase uma vez, no toque em Confirmar.
-    // (Antes ela era enviada ao Firebase a cada letra, gerando tentativas de login erradas e o bloqueio "muitas tentativas".)
     private void checkPasswordMatchAndEnableButton() {
         String currentPassword = inputCurrentPassword.getText().toString().trim();
         String newPassword = inputNewPassword.getText().toString().trim();
@@ -95,7 +93,6 @@ public class FragmentPageUserAccountResetPassword extends Fragment {
         String newPassword = inputNewPassword.getText().toString().trim();
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
         if (user == null || user.getEmail() == null) return;
-        // SEC-12: a nova senha segue a mesma política ativada no Firebase.
         if (!PasswordPolicy.isValid(newPassword)) {
             Toast.makeText(getContext(), R.string.senha_requisitos, Toast.LENGTH_LONG).show();
             return;

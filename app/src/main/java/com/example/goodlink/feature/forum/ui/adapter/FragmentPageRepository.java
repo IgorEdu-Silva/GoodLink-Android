@@ -3,8 +3,6 @@ package com.example.goodlink.feature.forum.ui.adapter;
 import static android.content.ContentValues.TAG;
 
 import android.annotation.SuppressLint;
-import android.content.Intent;
-import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -31,7 +29,10 @@ import com.example.goodlink.infrastructure.firebase.database.FireBaseDataBase;
 import com.example.goodlink.infrastructure.firebase.firestore.FireStoreDataManager;
 import com.example.goodlink.feature.forum.presentation.FilterViewModel;
 import com.example.goodlink.R;
+import com.example.goodlink.infrastructure.session.MotionPreferences;
 import com.example.goodlink.infrastructure.locale.PortugueseResources;
+import com.example.goodlink.infrastructure.session.FeedPreferences;
+import com.example.goodlink.infrastructure.firebase.user.BlockedUsers;
 import com.google.android.material.appbar.AppBarLayout;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.chip.Chip;
@@ -67,8 +68,8 @@ public class FragmentPageRepository extends Fragment {
     private Chip sortChip;
     private int selectedSortId = View.NO_ID;
     private FloatingActionButton scrollTopButton;
+    private int blockedVersionSeen = -1;
     private AppBarLayout feedHeader;
-    /** Acima disso, volta ao topo pulando direto para perto do início antes da rolagem suave. */
     private static final int SMOOTH_SCROLL_LIMIT = 10;
 
     @Override
@@ -82,7 +83,6 @@ public class FragmentPageRepository extends Fragment {
         menuActionMap.put(R.id.orderByLikes, this::sortRepositoriesByLikes);
         menuActionMap.put(R.id.orderByComments, this::sortRepositoriesByComments);
     }
-
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
@@ -109,26 +109,24 @@ public class FragmentPageRepository extends Fragment {
                     Repository.addAll(repositories);
                     adapter.notifyDataSetChanged();
                     repositoryFull = new ArrayList<>(Repository);
+                    blockedVersionSeen = BlockedUsers.version();
                     Toast.makeText(getContext(), R.string.repositorios_carregados, Toast.LENGTH_SHORT).show();
                     setupFilterChips();
                 } else {
                     firestoreDataManager.getUserIdToNameMap(new FireStoreDataManager.OnUserIdToNameMapListener() {
-
                         @Override
                         public void onUserIdToNameMapLoaded(Map<String, String> map) {
-
                             userIdToNameMap = map;
                             setupRecyclerView();
 
                             firestoreDataManager.getRepositoryFromFirestore(new FireStoreDataManager.OnRepositoryLoadedListener() {
-
                                 @Override
                                 public void onRepositoriesLoaded(List<RepositoryItem> repositories) {
-
                                     Repository.clear();
                                     Repository.addAll(repositories);
 
                                     repositoryFull = new ArrayList<>(repositories);
+                                    blockedVersionSeen = BlockedUsers.version();
 
                                     adapter.notifyDataSetChanged();
                                     setupFilterChips();
@@ -258,19 +256,16 @@ public class FragmentPageRepository extends Fragment {
         adapter.notifyDataSetChanged();
     }
 
-    // Mais curtidos primeiro; empate fica na ordem em que já estava.
     @SuppressLint("NotifyDataSetChanged")
     private void sortRepositoriesByLikes() {
         Repository.sort((a, b) -> Long.compare(b.likesCount(), a.likesCount()));
         adapter.notifyDataSetChanged();
     }
 
-    // Opção A: [Ordenar ▾] + [Todas] + um chip por categoria. Escolher uma categoria filtra na hora;
-    // "Todas" volta à lista completa. Quem entrou sem conta vê os chips desabilitados (como o ☰).
     private void setupFilterChips() {
         if (filterChips == null || repositoryFull == null || !isAdded()) return;
         filterChips.removeAllViews();
-        selectedSortId = View.NO_ID; // a lista recarregada volta à ordem original
+        selectedSortId = View.NO_ID;
         filterChips.setSingleSelection(true);
         filterChips.setSelectionRequired(true);
 
@@ -304,6 +299,32 @@ public class FragmentPageRepository extends Fragment {
             chip.setOnClickListener(v -> filterRepositoriesByCategory(category));
             filterChips.addView(chip);
         }
+
+        if (enabled) applyDefaultSort();
+    }
+
+    private void applyDefaultSort() {
+        String sort = FeedPreferences.getDefaultSort(requireContext());
+        int actionId;
+        int textRes;
+        switch (sort) {
+            case FeedPreferences.SORT_DATE:
+                actionId = R.id.orderByDate; textRes = R.string.data_de_publica_o; break;
+            case FeedPreferences.SORT_ALPHABETICAL:
+                actionId = R.id.orderByAlphabetically; textRes = R.string.alfab_tica; break;
+            case FeedPreferences.SORT_LIKES:
+                actionId = R.id.orderByLikes; textRes = R.string.mais_curtidos; break;
+            case FeedPreferences.SORT_COMMENTS:
+                actionId = R.id.orderByComments; textRes = R.string.mais_comentados; break;
+            default:
+                return;
+        }
+        Runnable action = menuActionMap.get(actionId);
+        if (action == null) return;
+        action.run();
+        if (Repository.size() == repositoryFull.size()) repositoryFull = new ArrayList<>(Repository);
+        selectedSortId = actionId;
+        sortChip.setText(textRes);
     }
 
     private Chip newFilterChip(String text, boolean enabled) {
@@ -322,7 +343,6 @@ public class FragmentPageRepository extends Fragment {
         adapter.notifyDataSetChanged();
     }
 
-    // Opção B: as opções de ordenação abrem num painel inferior (M3), com ✓ na opção ativa.
     private void showSortChipMenu(View anchor) {
         BottomSheetDialog sheet = new BottomSheetDialog(requireContext());
         View content = LayoutInflater.from(requireContext()).inflate(R.layout.bottom_sheet_sort, null);
@@ -369,14 +389,17 @@ public class FragmentPageRepository extends Fragment {
         adapter.notifyDataSetChanged();
     }
 
-    // Recontagem ao voltar para o feed (ex.: depois de comentar).
+    @SuppressLint("NotifyDataSetChanged")
     @Override
     public void onResume() {
         super.onResume();
         if (repositoryFull != null) refreshCommentCounts();
+        if (repositoryFull != null && blockedVersionSeen != BlockedUsers.version()) reloadRepositories(false);
+        if (adapter != null && adapter.setCompact(FeedPreferences.getCompact(requireContext()))) {
+            adapter.notifyDataSetChanged();
+        }
     }
 
-    // Atualiza o total de comentários dos cards (campo commentsCount dos posts) ao voltar para o feed.
     private void refreshCommentCounts() {
         if (firestoreDataManager == null) return;
         firestoreDataManager.getCommentCountsByRepository(counts -> {
@@ -400,6 +423,11 @@ public class FragmentPageRepository extends Fragment {
     }
 
     public void reloadRepositories() {
+        reloadRepositories(true);
+    }
+
+    private void reloadRepositories(boolean announce) {
+        blockedVersionSeen = BlockedUsers.version();
         firestoreDataManager.getRepositoryFromFirestore(new FireStoreDataManager.OnRepositoryLoadedListener() {
             @SuppressLint("NotifyDataSetChanged")
             @Override
@@ -408,7 +436,7 @@ public class FragmentPageRepository extends Fragment {
                 Repository.clear();
                 Repository.addAll(repositories);
                 adapter.notifyDataSetChanged();
-                Toast.makeText(getContext(), R.string.repositorios_recarregados, Toast.LENGTH_SHORT).show();
+                if (announce) Toast.makeText(getContext(), R.string.repositorios_recarregados, Toast.LENGTH_SHORT).show();
                 setupFilterChips();
             }
 
@@ -446,7 +474,6 @@ public class FragmentPageRepository extends Fragment {
     }
 
     @SuppressLint("NotifyDataSetChanged")
-    // Botão "voltar ao topo": aparece quando o primeiro card já saiu da tela e some de novo no topo.
     private void setupScrollToTop(View view) {
         scrollTopButton = view.findViewById(R.id.floatingBtnScrollTop);
         feedHeader = view.findViewById(R.id.feedHeader);
@@ -468,9 +495,13 @@ public class FragmentPageRepository extends Fragment {
         else scrollTopButton.hide();
     }
 
-    /** Volta ao primeiro card e mostra de novo a busca. Usado pelo botão e pelo segundo toque na aba da casinha. */
     public void scrollToTop() {
         if (recyclerView == null) return;
+        if (MotionPreferences.isReduced(requireContext())) {
+            recyclerView.scrollToPosition(0);
+            if (feedHeader != null) feedHeader.setExpanded(true, false);
+            return;
+        }
         RecyclerView.LayoutManager lm = recyclerView.getLayoutManager();
         if (lm instanceof LinearLayoutManager
                 && ((LinearLayoutManager) lm).findFirstVisibleItemPosition() > SMOOTH_SCROLL_LIMIT) {
@@ -490,6 +521,7 @@ public class FragmentPageRepository extends Fragment {
             recyclerView.setAdapter(adapter);
         }
         adapter.setOnItemClickListener(this::openWebPage);
+        adapter.setOnUserBlockedListener(() -> reloadRepositories(false));
         recyclerView.setAdapter(adapter);
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         adapter.notifyDataSetChanged();
@@ -518,17 +550,10 @@ public class FragmentPageRepository extends Fragment {
     }
 
     private void openWebPage(String url) {
-        // Só abre links web (http/https); bloqueia intent://, javascript: etc. (SEC-24).
         if (!com.example.goodlink.core.util.WebUrl.isSafe(url)) {
             Log.d(TAG, "Link bloqueado (esquema não permitido)");
             return;
         }
-        Uri webpage = Uri.parse(url.trim());
-        Intent intent = new Intent(Intent.ACTION_VIEW, webpage);
-        if (intent.resolveActivity(requireActivity().getPackageManager()) != null) {
-            startActivity(intent);
-        } else {
-            Log.d(TAG, "Não é possível abrir a URL: " + url);
-        }
+        com.example.goodlink.infrastructure.navigation.LinkOpener.open(requireActivity(), url);
     }
 }

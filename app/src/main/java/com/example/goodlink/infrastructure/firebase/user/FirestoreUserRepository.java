@@ -14,7 +14,6 @@ import java.util.Map;
 import java.util.Objects;
 
 public final class FirestoreUserRepository implements UserRepository {
-
     private final CollectionReference users;
 
     public FirestoreUserRepository(@NonNull FirebaseFirestore db) {
@@ -41,7 +40,6 @@ public final class FirestoreUserRepository implements UserRepository {
 
     @Override
     public void getUserIdToNameMap(@NonNull Callback<Map<String, String>> cb) {
-        // Perfil público (só o nome); users/{uid} é privado.
         FirebaseFirestore.getInstance().collection("publicProfiles").get()
                 .addOnSuccessListener(result -> {
                     Map<String, String> map = new HashMap<>();

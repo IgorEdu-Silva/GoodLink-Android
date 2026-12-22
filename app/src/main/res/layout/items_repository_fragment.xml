@@ -1,6 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Card do feed (Material 3, Filled, denso). A altura acompanha o conteúdo (nada de tamanhos fixos),
-     para funcionar com qualquer tamanho de fonte. Os IDs são os mesmos que o AdapterRepository usa. -->
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -18,7 +16,6 @@
         android:paddingEnd="4dp"
         android:paddingBottom="4dp">
 
-        <!-- Opção C: categoria em rótulo pequeno no topo, na altura do ⋮ (some quando não há categoria). -->
         <TextView
             android:id="@+id/categoria_Repository"
             android:layout_width="0dp"
@@ -36,7 +33,6 @@
             app:layout_constraintTop_toTopOf="parent"
             tools:text="Jogos" />
 
-        <!-- Título: abre a tela da publicação (como tocar no card). -->
         <TextView
             android:id="@+id/titulo_Repository"
             android:layout_width="0dp"
@@ -66,7 +62,6 @@
             app:layout_constraintTop_toTopOf="parent"
             app:tint="?attr/colorOnSurfaceVariant" />
 
-        <!-- Linha de detalhes logo abaixo do título: Canal · Autor · Data (uma linha, cada parte encurta se faltar espaço). -->
         <TextView
             android:id="@+id/nomeCanal_Repository"
             android:layout_width="wrap_content"
@@ -137,7 +132,6 @@
             app:layout_constraintStart_toEndOf="@+id/separator2"
             tools:text="05/12/2026" />
 
-        <!-- Descrição resumida em 2 linhas; o texto completo fica na tela da publicação. -->
         <TextView
             android:id="@+id/descricao_Repository"
             android:layout_width="0dp"
@@ -152,8 +146,6 @@
             app:layout_constraintTop_toBottomOf="@+id/nomeCanal_Repository"
             tools:text="A história do Tetris e os conceitos por ... Ver mais" />
 
-        <!-- Barra de engajamento (à esquerda): curtir 👍 + total, depois 💬 + total de comentários.
-             Ícone, cor e números são definidos no AdapterRepository; total zero mostra só o ícone. -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/likeRepository"
             style="@style/Widget.Material3.Button.TextButton.Icon"

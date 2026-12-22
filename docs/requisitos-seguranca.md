@@ -6,7 +6,7 @@ Complementa o [roadmap de segurança e testes](roadmap-seguranca-testes.md) e os
 Cada requisito tem um ID (`SEC-xx`), a referência de onde veio, a situação atual do GoodLink e
 como provar que foi cumprido (de preferência com teste automatizado).
 
-Legenda: ✅ atende · ⚠️ parcial · ❌ não atende · ➖ não se aplica hoje · 🔗 item do roadmap.
+Legenda: ✅ atende · ⚠️ parcial · ❌ não atende · ⏳ aguardando a etapa da Play Store · ➖ não se aplica hoje · 🔗 item do roadmap.
 
 ---
 
@@ -125,7 +125,7 @@ O item mais importante: no Firebase, **quem protege os dados são as regras**, n
 | SEC-38 | Coletar só o necessário e declarar no **Data safety** | ⏳ Etapa da Play Store | Play Console |
 | SEC-39 | Usuário pode desligar coleta de falhas (Crashlytics) | ✅ Opção em Privacidade | — |
 | SEC-40 | **Excluir conta** no app e por link web, apagando os dados no Firestore | ✅ no app: apaga posts (com os comentários deles), comentários, curtidas, denúncias, favoritos e perfil; teste instrumentado `excluirConta_apagaOsDadosEALogin`; regras publicadas; link web fica para a etapa da Play Store | Teste + página web |
-| SEC-41 | Política de privacidade pública cobrindo LGPD (finalidade, direitos, contato) | ⏳ Etapa da Play Store | Página web |
+| SEC-41 | Política de privacidade pública cobrindo LGPD (finalidade, direitos, contato) | ⏳ Política reescrita (finalidade, bases legais, direitos, contato) e pronta como página em `site/privacidade.html`; entra no ar com o commit e o push (GitHub Pages) | Página web |
 
 ---
 
@@ -142,6 +142,6 @@ O item mais importante: no Firebase, **quem protege os dados são as regras**, n
 
 ## Resumo
 
-- **41 requisitos** · ✅ 8 · ⚠️ 13 · ❌ 18 · ➖ 2.
-- **Mais urgente:** SEC-01 a SEC-08 (regras do Firestore) — enquanto estiverem abertas, os demais
-  controles do app não protegem os dados.
+- **41 requisitos** · ✅ 35 · ⏳ 4 · ➖ 2 (atualizado em 22/12/2026).
+- **Faltam só os da etapa da Play Store:** SEC-09 e SEC-36 (enforcement do App Check / Play Integrity),
+  SEC-38 (Data safety no Console) e SEC-41 (política no ar pelo GitHub Pages).

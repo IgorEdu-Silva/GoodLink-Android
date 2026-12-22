@@ -14,23 +14,9 @@ import com.google.firebase.firestore.WriteBatch;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * SEC-40: ao excluir a conta, apaga do Firestore tudo o que é do usuário, antes de apagar o login.
- * Ordem (cada passo segue as regras do firestore.rules):
- * 1. os posts dele, junto com os comentários feitos neles (mesmo lote do post);
- * 2. os comentários dele em posts dos outros (cada um com -1 no contador do post);
- * 3. as curtidas e descurtidas dele (tira o id e desce o contador);
- * 4. as denúncias que ele fez (têm o e-mail dele);
- * 5. favoritos, avaliações, lista de posts, perfil privado e perfil público.
- * Fica só a marca de tempo em rateLimits/{uid} (sem dado pessoal; não pode ser apagada, senão o
- * limite de comentários seria burlado). Comentários antigos sem userId não têm como ser
- * identificados como dele, a não ser os que estão nos posts dele (apagados no passo 1).
- */
 public final class AccountDataEraser {
-
-    /** Abaixo do limite de 500 gravações por lote do Firestore. */
     private static final int BATCH_LIMIT = 450;
-    private static final String[] PRIVATE_SUBCOLLECTIONS = {"userFavorites", "userRatings", "userRepositories"};
+    private static final String[] PRIVATE_SUBCOLLECTIONS = {"userFavorites", "userRatings", "userRepositories", "blockedUsers"};
 
     private final FirebaseFirestore db;
 
@@ -47,8 +33,6 @@ public final class AccountDataEraser {
                 .onSuccessTask(x -> deletePrivateData(uid));
     }
 
-    // 1. Post + todos os comentários dele no mesmo lote (a regra só deixa apagar comentário de um
-    //    post que continua existindo se o contador descer junto).
     private Task<Void> deleteOwnPostsWithComments(String uid) {
         return db.collection("repository").whereEqualTo("nomeUsuario", uid).get()
                 .onSuccessTask(posts -> {
@@ -89,7 +73,6 @@ public final class AccountDataEraser {
         return Tasks.whenAll(commits);
     }
 
-    // 2. Um por vez: cada um aponta o post (lastCommentId) para o comentário apagado.
     private Task<Void> deleteOwnCommentsOnOtherPosts(String uid) {
         return db.collection("userComments").whereEqualTo("userId", uid).get()
                 .onSuccessTask(comments -> {
@@ -116,7 +99,6 @@ public final class AccountDataEraser {
         });
     }
 
-    // 3. Curtidas em posts e curtidas/descurtidas em comentários (contadores andam 1 por vez).
     private Task<Void> removeReactions(String uid) {
         return removeFromList("repository", "likedBy", "likesCount", uid)
                 .onSuccessTask(x -> removeFromList("userComments", "likedBy", "likesCount", uid))
@@ -143,13 +125,11 @@ public final class AccountDataEraser {
                 });
     }
 
-    // 4. Denúncias feitas pelo usuário.
     private Task<Void> deleteOwnReports(String uid) {
         return db.collection("reports").whereEqualTo("reporterId", uid).get()
                 .onSuccessTask(this::deleteAll);
     }
 
-    // 5. Dados privados: subcoleções, perfil privado e perfil público.
     private Task<Void> deletePrivateData(String uid) {
         DocumentReference user = db.collection("users").document(uid);
         List<Task<Void>> subcollections = new ArrayList<>();

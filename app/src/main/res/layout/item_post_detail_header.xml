@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Cabeçalho da tela da publicação: o "card" completo no topo e, abaixo, o título da seção de comentários. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -57,7 +56,6 @@
         android:textIsSelectable="true"
         tools:text="A história do Tetris e os conceitos por trás das peças…" />
 
-    <!-- Engajamento: 👍 + total e 💬 + total (mesmo padrão do card). -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -99,7 +97,6 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp" />
 
-    <!-- Seção de comentários: título com o total e botão de ordenar. -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

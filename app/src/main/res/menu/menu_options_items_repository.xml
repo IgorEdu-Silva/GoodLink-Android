@@ -4,7 +4,6 @@
         android:id="@+id/favority"
         android:title="@string/adicionar_aos_favoritos" />
 
-    <!-- Só o link do repositório (escondido no AdapterRepository quando a publicação não tem esse link). -->
     <item
         android:id="@+id/copyLinkRepository"
         android:title="@string/copiar_link_da_repositorio" />
@@ -12,4 +11,8 @@
     <item
         android:id="@+id/report"
         android:title="@string/reportar" />
+
+    <item
+        android:id="@+id/blockUser"
+        android:title="@string/bloquear_autor" />
 </menu>
