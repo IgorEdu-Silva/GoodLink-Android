@@ -2,7 +2,7 @@
 agp = "9.5.3"
 coreKtx = "1.12.0"
 emoji2 = "1.5.0"
-emoji2Bundled = "1.5.0"
+emoji2Bundled = "1.7.0"
 firebaseAppdistribution = "16.0.0-beta15"
 firebaseAppdistributionApi = "16.0.0-beta15"
 firebaseBomVersion = "33.1.0"
