@@ -20,7 +20,7 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - uses: gradle/actions/setup-gradle@v5
+      - uses: gradle/actions/setup-gradle@v6
 
       - name: Configuração do Firebase para o CI
         run: cp ci/google-services.ci.json app/google-services.json
